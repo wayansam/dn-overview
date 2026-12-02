@@ -11,7 +11,11 @@ import { CHARACTER_STORE_VERSION } from "../../../constants/Character.constants"
 import { TASK_STORE_VERSION } from "../../../constants/Task.constants";
 import { LS_KEYS } from "../../../constants/localStorage.constants";
 import { chooseOption, renderScreen } from "../../../testUtils";
-import { addTask, applyWeeklyReset } from "../../../slice/Task.reducer";
+import {
+  addTask,
+  applyWeeklyReset,
+  setActivityFloor,
+} from "../../../slice/Task.reducer";
 import { formatGold } from "../../../utils/reward.util";
 import { saveCharacterStore } from "../../../utils/characterStorage.util";
 import {
@@ -407,12 +411,35 @@ describe.each(LAYOUTS)("Weekly Character (%s)", (_, isWide) => {
     ]);
   });
 
+  test("a saved floor shows before its dropdown is opened", () => {
+    const { store } = renderScreen(TAB_KEY.mainTask);
+    act(() => {
+      store.dispatch(
+        setActivityFloor({
+          characterId: "c1",
+          activityId: "arkOfTranscendence",
+          floor: "12",
+        }),
+      );
+    });
+    const field = within(row("Alice")).getByRole("combobox", {
+      name: "Ark of Transcendence floor",
+    });
+    expect(field).toHaveTextContent("12F");
+    // Still the light button: the dropdown only mounts once used.
+    expect(field.closest(".ant-select")).toBeNull();
+  });
+
   test("picking a floor saves it, Reset keeps it, Details shows it", () => {
     const { store } = renderScreen(TAB_KEY.mainTask);
-    const floorSelect = (label: string) =>
-      within(row("Alice"))
-        .getByRole("combobox", { name: label })
-        .closest<HTMLElement>(".ant-select")!;
+    // The floor shows as a light button until first used, then becomes the
+    // dropdown.
+    const floorSelect = (label: string) => {
+      const field = () =>
+        within(row("Alice")).getByRole("combobox", { name: label });
+      if (!field().closest(".ant-select")) click(field());
+      return field().closest<HTMLElement>(".ant-select")!;
+    };
     chooseOption(floorSelect("Ark of Transcendence floor"), "12F");
     expect(store.getState().Task.characterFloors).toEqual({
       c1: { arkOfTranscendence: "12" },

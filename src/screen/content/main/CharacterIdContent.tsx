@@ -9,6 +9,7 @@ import {
   Tag,
   Tooltip,
   Typography,
+  theme,
 } from "antd";
 import { ColumnsType } from "antd/es/table";
 import { useState } from "react";
@@ -32,6 +33,68 @@ import {
 } from "../../../slice/Character.reducer";
 import { isNameTaken } from "../../../utils/characterStorage.util";
 const { Text } = Typography;
+
+// An ID's characters, under its row. A plain table rather than an antd
+// Table: every ID is expanded at once, and a nested antd Table each was most
+// of this screen's render time.
+const MemberTable = ({
+  members,
+  mainCharacterId,
+  onDetails,
+}: {
+  members: Character[];
+  mainCharacterId?: string;
+  onDetails: (characterId: string) => void;
+}) => {
+  const { token } = theme.useToken();
+  const cell: React.CSSProperties = {
+    padding: "6px 8px",
+    borderBottom: `1px solid ${token.colorBorderSecondary}`,
+    textAlign: "left",
+  };
+  const head: React.CSSProperties = {
+    ...cell,
+    fontWeight: 600,
+    background: token.colorFillAlter,
+  };
+  return (
+    <table
+      style={{
+        width: "100%",
+        borderCollapse: "collapse",
+        color: token.colorText,
+      }}
+    >
+      <thead>
+        <tr>
+          <th style={head}>Name</th>
+          <th style={head}>Level</th>
+          <th style={head}>Class</th>
+          <th style={head}>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {members.map(({ id, name, level, classId }) => (
+          <tr key={id}>
+            <td style={cell}>
+              <Space size={4}>
+                {name}
+                {id === mainCharacterId && <Tag color="gold">Main</Tag>}
+              </Space>
+            </td>
+            <td style={cell}>{level}</td>
+            <td style={cell}>{getClassById(classId)?.name ?? classId}</td>
+            <td style={cell}>
+              <Button size="small" onClick={() => onDetails(id)}>
+                Details
+              </Button>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+};
 
 interface GroupFormValues {
   name: string;
@@ -122,36 +185,6 @@ const CharacterIdContent = () => {
     },
   ];
 
-  const characterColumns: ColumnsType<Character> = [
-    {
-      title: "Name",
-      dataIndex: "name",
-      render: (_, { id, name }) => (
-        <Space size={4}>
-          <Text>{name}</Text>
-          {id === mainCharacterId && <Tag color="gold">Main</Tag>}
-        </Space>
-      ),
-    },
-    { title: "Level", dataIndex: "level" },
-    {
-      title: "Class",
-      dataIndex: "classId",
-      render: (_, { classId }) => getClassById(classId)?.name ?? classId,
-    },
-    {
-      title: "Action",
-      key: "action",
-      render: (_, { id }) => (
-        <Button
-          size="small"
-          onClick={() => openCharacterScreen({ characterId: id })}
-        >
-          Details
-        </Button>
-      ),
-    },
-  ];
 
   return (
     <div style={{ overflowX: "auto" }}>
@@ -215,12 +248,10 @@ const CharacterIdContent = () => {
           expandedRowRender: (group) => {
             const members = getMembers(group.id);
             return members.length ? (
-              <Table
-                columns={characterColumns}
-                dataSource={members}
-                rowKey="id"
-                size="small"
-                pagination={false}
+              <MemberTable
+                members={members}
+                mainCharacterId={mainCharacterId}
+                onDetails={(id) => openCharacterScreen({ characterId: id })}
               />
             ) : (
               <Text type="secondary">No character attached</Text>

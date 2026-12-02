@@ -78,13 +78,14 @@ const TaskTable = ({ category, title }: TaskTableProps) => {
     },
   };
 
-  // Icon-only on small screens; the aria-label keeps the button named.
+  // Icon-only on small screens; the aria-label keeps the button named, and
+  // only then is there a tooltip (one per button adds up over every row).
   const actionButton = (
     label: string,
     icon: ReactNode,
     props: ComponentProps<typeof Button>,
-  ) => (
-    <Tooltip title={isCompact ? label : ""}>
+  ) => {
+    const button = (
       <Button
         size="small"
         aria-label={label}
@@ -93,8 +94,11 @@ const TaskTable = ({ category, title }: TaskTableProps) => {
       >
         {!isCompact && label}
       </Button>
-    </Tooltip>
-  );
+    );
+    return isCompact ? <Tooltip title={label}>{button}</Tooltip> : button;
+  };
+  // The delete confirmation mounts for the row being deleted only.
+  const [confirmingId, setConfirmingId] = useState<string>();
 
   const actionColumn: TaskColumn = {
     title: "Action",
@@ -109,17 +113,29 @@ const TaskTable = ({ category, title }: TaskTableProps) => {
           disabled: !lastCleared,
           onClick: () => dispatch(resetTask(id)),
         })}
-        <Popconfirm
-          title="Delete this task?"
-          okText="Delete"
-          okButtonProps={{ danger: true }}
-          onConfirm={() => dispatch(deleteTask(id))}
-        >
-          {/* Wrapped so the Popconfirm attaches to the button, not the tooltip. */}
+        {confirmingId === id ? (
+          <Popconfirm
+            open
+            title="Delete this task?"
+            okText="Delete"
+            okButtonProps={{ danger: true }}
+            onConfirm={() => dispatch(deleteTask(id))}
+            onOpenChange={(open) => !open && setConfirmingId(undefined)}
+          >
+            {/* Wrapped so the Popconfirm attaches to the button, not the
+                tooltip. */}
+            <span>
+              {actionButton("Delete", <DeleteOutlined />, { danger: true })}
+            </span>
+          </Popconfirm>
+        ) : (
           <span>
-            {actionButton("Delete", <DeleteOutlined />, { danger: true })}
+            {actionButton("Delete", <DeleteOutlined />, {
+              danger: true,
+              onClick: () => setConfirmingId(id),
+            })}
           </span>
-        </Popconfirm>
+        )}
       </Space>
     ),
   };

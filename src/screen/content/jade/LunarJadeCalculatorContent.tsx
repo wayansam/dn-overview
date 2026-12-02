@@ -12,10 +12,9 @@ import {
   Table,
   theme,
 } from "antd";
-import type { FormInstance } from "antd/es/form";
 import { ColumnGroupType, ColumnType } from "antd/es/table";
 import Title from "antd/es/typography/Title";
-import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import CalcCard from "../../../components/CalcCard";
 import FlagAlert from "../../../components/FlagAlert";
 import JadeEnhanceListForm from "../../../components/JadeEnhanceListForm";
@@ -101,23 +100,6 @@ enum TAB {
   TO = "To",
 }
 
-const EditableContext = React.createContext<FormInstance<any> | null>(null);
-
-interface EditableRowProps {
-  index: number;
-}
-
-const EditableRow: React.FC<EditableRowProps> = ({ index, ...props }) => {
-  const [form] = Form.useForm();
-  return (
-    <Form form={form} component={false}>
-      <EditableContext.Provider value={form}>
-        <tr {...props} />
-      </EditableContext.Provider>
-    </Form>
-  );
-};
-
 interface optItem {
   value: ITEM_RARITY;
   label: ITEM_RARITY;
@@ -188,7 +170,6 @@ const EditableCell: React.FC<EditableCellProps> = ({
   const [editing, setEditing] = useState(false);
   const [inputNumb, setInputNumb] = useState<number>(0);
   const [selectItem, setSelectItem] = useState<ITEM_RARITY>(ITEM_RARITY.CRAFT);
-  const form = useContext(EditableContext)!;
 
   useEffect(() => {
     if (record?.defaultValue && title === TAB.QT) {
@@ -202,10 +183,7 @@ const EditableCell: React.FC<EditableCellProps> = ({
     }
   }, [record, title]);
 
-  const toggleEdit = () => {
-    setEditing(!editing);
-    form.setFieldsValue({ [dataIndex]: record[dataIndex] });
-  };
+  const toggleEdit = () => setEditing(!editing);
 
   const onChange = (value: number | null) => {
     if (typeof value === "number") {
@@ -500,7 +478,6 @@ const LunarJadeCalculatorContent = () => {
 
   const components = {
     body: {
-      row: EditableRow,
       cell: EditableCell,
     },
   };

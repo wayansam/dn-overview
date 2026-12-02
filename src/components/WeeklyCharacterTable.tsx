@@ -1,4 +1,5 @@
 import {
+  DownOutlined,
   EyeInvisibleOutlined,
   EyeOutlined,
   SettingOutlined,
@@ -14,11 +15,10 @@ import {
   Select,
   Space,
   Table,
-  Tooltip,
   Typography,
 } from "antd";
 import { ColumnsType } from "antd/es/table";
-import { useState } from "react";
+import { memo, useState } from "react";
 import { getTasksByCategory } from "../data/task/TaskData";
 import { useAppDispatch, useAppSelector } from "../hooks";
 import { Character } from "../interface/Account.interface";
@@ -37,11 +37,133 @@ type Activity = (typeof ACTIVITIES)[number];
 
 const FLOOR_WIDTH: Record<string, number> = { fissionMaze: 150 };
 
+// A table of every character re-renders often (each tick), so the cells are
+// memoized and kept light: a cell only re-renders when its own values change.
+
+// The browser's own tooltip (title) shows the clear date: an antd Tooltip
+// per checkbox adds up over every character and activity.
+const ActivityCheckbox = memo(function ActivityCheckbox({
+  activity,
+  characterId,
+  date,
+  label,
+}: {
+  activity: Activity;
+  characterId: string;
+  date?: string;
+  // Shows the activity name next to the box (card layout).
+  label?: string;
+}) {
+  const dispatch = useAppDispatch();
+  return (
+    <span title={date ? `Cleared ${formatDate(date)}` : undefined}>
+      <Checkbox
+        aria-label={activity.name}
+        checked={!!date}
+        onChange={(e) =>
+          dispatch(
+            setActivityCleared(characterId, activity.id, e.target.checked),
+          )
+        }
+      >
+        {label}
+      </Checkbox>
+    </span>
+  );
+});
+
+// Starts as a plain button showing the floor and becomes the antd Select,
+// already open, when first used: a full account has dozens of floor
+// dropdowns, and most are never touched in a visit.
+const FloorSelect = memo(function FloorSelect({
+  activity,
+  characterId,
+  floor,
+}: {
+  activity: Activity;
+  characterId: string;
+  floor?: string;
+}) {
+  const dispatch = useAppDispatch();
+  const [isActive, setIsActive] = useState(false);
+  const width = FLOOR_WIDTH[activity.id] ?? 80;
+  const label = `${activity.name} floor`;
+  if (!activity.floors) return null;
+  if (!isActive) {
+    const floorLabel = activity.floors.find(
+      (item) => item.value === floor,
+    )?.label;
+    return (
+      <Button
+        size="small"
+        role="combobox"
+        aria-expanded={false}
+        aria-label={label}
+        onClick={() => setIsActive(true)}
+        style={{ width, justifyContent: "space-between", paddingInline: 7 }}
+      >
+        {floorLabel ?? <Text type="secondary">Floor</Text>}
+        <DownOutlined style={{ fontSize: 10, opacity: 0.5 }} />
+      </Button>
+    );
+  }
+  return (
+    <Select
+      size="small"
+      allowClear
+      showSearch
+      defaultOpen
+      autoFocus
+      optionFilterProp="label"
+      placeholder="Floor"
+      aria-label={label}
+      options={activity.floors}
+      value={floor}
+      onChange={(value?: string) =>
+        dispatch(
+          setActivityFloor({
+            characterId,
+            activityId: activity.id,
+            floor: value,
+          }),
+        )
+      }
+      popupMatchSelectWidth={false}
+      style={{ width }}
+    />
+  );
+});
+
+const RowActions = memo(function RowActions({
+  character,
+  hasClears,
+  onDetails,
+}: {
+  character: Character;
+  hasClears: boolean;
+  onDetails: (character: Character) => void;
+}) {
+  const dispatch = useAppDispatch();
+  return (
+    <Space size={4}>
+      <Button size="small" onClick={() => onDetails(character)}>
+        Details
+      </Button>
+      <Button
+        size="small"
+        disabled={!hasClears}
+        onClick={() => dispatch(resetCharacterActivities(character.id))}
+      >
+        Reset
+      </Button>
+    </Space>
+  );
+});
+
 // Every character as a row, with a checkbox per activity. Excluded
 // characters show "-" for that activity. Small screens show one card per
 // character instead, with one line per activity.
 const WeeklyCharacterTable = () => {
-  const dispatch = useAppDispatch();
   const isCompact = !useBreakpoint().md;
   const characters = useAppSelector((state) => state.Character.characters);
   const {
@@ -67,68 +189,34 @@ const WeeklyCharacterTable = () => {
     (activity) => !hiddenActivities.includes(activity.id),
   );
 
-  // `label` shows the activity name next to the box (card layout).
   const renderCheckbox = (
     activity: Activity,
     characterId: string,
     label?: string,
-  ) => {
-    const date = characterClears[characterId]?.[activity.id];
-    return (
-      <Tooltip title={date ? `Cleared ${formatDate(date)}` : ""}>
-        <Checkbox
-          aria-label={activity.name}
-          checked={!!date}
-          onChange={(e) =>
-            dispatch(
-              setActivityCleared(characterId, activity.id, e.target.checked),
-            )
-          }
-        >
-          {label}
-        </Checkbox>
-      </Tooltip>
-    );
-  };
+  ) => (
+    <ActivityCheckbox
+      activity={activity}
+      characterId={characterId}
+      date={characterClears[characterId]?.[activity.id]}
+      label={label}
+    />
+  );
 
   const renderFloor = (activity: Activity, id: string) =>
     activity.floors && (
-      <Select
-        size="small"
-        allowClear
-        showSearch
-        optionFilterProp="label"
-        placeholder="Floor"
-        aria-label={`${activity.name} floor`}
-        options={activity.floors}
-        value={characterFloors[id]?.[activity.id]}
-        onChange={(floor?: string) =>
-          dispatch(
-            setActivityFloor({
-              characterId: id,
-              activityId: activity.id,
-              floor,
-            }),
-          )
-        }
-        popupMatchSelectWidth={false}
-        style={{ width: FLOOR_WIDTH[activity.id] ?? 80 }}
+      <FloorSelect
+        activity={activity}
+        characterId={id}
+        floor={characterFloors[id]?.[activity.id]}
       />
     );
 
   const renderActions = (character: Character) => (
-    <Space size={4}>
-      <Button size="small" onClick={() => setDetailCharacter(character)}>
-        Details
-      </Button>
-      <Button
-        size="small"
-        disabled={!characterClears[character.id]}
-        onClick={() => dispatch(resetCharacterActivities(character.id))}
-      >
-        Reset
-      </Button>
-    </Space>
+    <RowActions
+      character={character}
+      hasClears={!!characterClears[character.id]}
+      onDetails={setDetailCharacter}
+    />
   );
 
   const columns: ColumnsType<Character> = [

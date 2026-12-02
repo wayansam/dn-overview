@@ -1,25 +1,8 @@
-import { Form, FormInstance, Select, Switch } from "antd";
+import { Select, Switch } from "antd";
 import Table, { ColumnGroupType, ColumnType } from "antd/es/table";
-import React, { useContext } from "react";
+import React from "react";
 import { useEffect, useState } from "react";
 import { EQUIPMENT } from "../constants/InGame.constants";
-
-const EditableContext = React.createContext<FormInstance<any> | null>(null);
-
-interface EditableRowProps {
-  index: number;
-}
-
-const EditableRow: React.FC<EditableRowProps> = ({ index, ...props }) => {
-  const [form] = Form.useForm();
-  return (
-    <Form form={form} component={false}>
-      <EditableContext.Provider value={form}>
-        <tr {...props} />
-      </EditableContext.Provider>
-    </Form>
-  );
-};
 
 export interface EquipmentTableCalculator {
   key: string;
@@ -94,6 +77,130 @@ export const getListOpt = (
 
 type RangeKind = "from" | "to";
 
+interface EditableCellProps<T extends EquipmentTableCalculator> {
+  title: React.ReactNode;
+  editable: boolean;
+  children: React.ReactNode;
+  dataIndex: keyof T;
+  record: T;
+  handleSave: (record: T) => void;
+  rangeKind?: RangeKind;
+  selectConfig?: SelectColumnConfig<T>;
+  isSwitch?: boolean;
+  customLabeling?: (item: number) => string;
+  isBadRange: (from: number, to: number) => boolean;
+}
+
+// Defined outside EquipmentTable so React keeps the same cell component
+// between renders; inside, every change rebuilt every cell. The table's
+// labelling and range rule come in through onCell.
+const EditableCell = <T extends EquipmentTableCalculator>({
+  title,
+  editable,
+  children,
+  dataIndex,
+  record,
+  handleSave,
+  rangeKind,
+  selectConfig,
+  isSwitch,
+  customLabeling,
+  isBadRange,
+  ...restProps
+}: EditableCellProps<T>) => {
+  const [editing, setEditing] = useState(false);
+  const [selectItem, setSelectItem] = useState<number>(0);
+
+  useEffect(() => {
+    if (rangeKind === "from") {
+      setSelectItem(record.from);
+    }
+    if (rangeKind === "to") {
+      setSelectItem(record.to);
+    }
+    if (selectConfig) {
+      setSelectItem(Number(record[selectConfig.dataIndex]) || 0);
+    }
+  }, [record, rangeKind, selectConfig]);
+
+  const toggleEdit = () => setEditing(!editing);
+
+  const handleChange = (value: number) => {
+    setSelectItem(value);
+  };
+
+  const saveSelect = () => {
+    toggleEdit();
+    handleSave({ ...record, [dataIndex]: selectItem });
+  };
+
+  let childNode = children;
+
+  const findFr = record?.from ?? 0;
+  const findTo = record?.to ?? 0;
+
+  const renderCustom = (cust: any) => {
+    if (Array.isArray(cust) && cust.length > 0 && typeof cust[1] === "number") {
+      if (selectConfig) {
+        const found = selectConfig
+          .getOptions(record)
+          .find((it) => it.value === cust[1]);
+        return found ? found.label : "No Option";
+      }
+      if (rangeKind) {
+        return customLabeling ? customLabeling(cust[1]) : getLabel(cust[1]);
+      }
+    }
+    return cust;
+  };
+
+  if (isSwitch) {
+    childNode = (
+      <Switch
+        checked={!!record[dataIndex]}
+        onChange={(checked) =>
+          handleSave({ ...record, [dataIndex]: checked } as T)
+        }
+      />
+    );
+  } else if (editable) {
+    childNode = editing ? (
+      <Select
+        defaultValue={selectItem}
+        style={{ width: 120 }}
+        onChange={handleChange}
+        options={
+          rangeKind
+            ? getListOpt(record.min, record.max, customLabeling)
+            : selectConfig?.getOptions(record)
+        }
+        onBlur={saveSelect}
+        autoFocus
+        status={
+          rangeKind && isBadRange(findFr, findTo) ? "error" : undefined
+        }
+        size="small"
+      ></Select>
+    ) : (
+      <div
+        className="editable-cell-value-wrap"
+        style={{
+          paddingRight: 24,
+          color: rangeKind && isBadRange(findFr, findTo) ? "red" : "unset",
+          minWidth: 120,
+          paddingTop: 1,
+          paddingBottom: 1,
+        }}
+        onClick={toggleEdit}
+      >
+        {renderCustom(children)}
+      </div>
+    );
+  }
+
+  return <td {...restProps}>{childNode}</td>;
+};
+
 const EquipmentTable = <T extends EquipmentTableCalculator>({
   selectedRowKeys,
   setSelectedRowKeys,
@@ -106,126 +213,6 @@ const EquipmentTable = <T extends EquipmentTableCalculator>({
   const isBadRange = (from: number, to: number) =>
     allowSameRange ? to < from : to <= from;
 
-  interface EditableCellProps {
-    title: React.ReactNode;
-    editable: boolean;
-    children: React.ReactNode;
-    dataIndex: keyof T;
-    record: T;
-    handleSave: (record: T) => void;
-    rangeKind?: RangeKind;
-    selectConfig?: SelectColumnConfig<T>;
-    isSwitch?: boolean;
-  }
-
-  const EditableCell: React.FC<EditableCellProps> = ({
-    title,
-    editable,
-    children,
-    dataIndex,
-    record,
-    handleSave,
-    rangeKind,
-    selectConfig,
-    isSwitch,
-    ...restProps
-  }) => {
-    const [editing, setEditing] = useState(false);
-    const [selectItem, setSelectItem] = useState<number>(0);
-    const form = useContext(EditableContext)!;
-
-    useEffect(() => {
-      if (rangeKind === "from") {
-        setSelectItem(record.from);
-      }
-      if (rangeKind === "to") {
-        setSelectItem(record.to);
-      }
-      if (selectConfig) {
-        setSelectItem(Number(record[selectConfig.dataIndex]) || 0);
-      }
-    }, [record, rangeKind, selectConfig]);
-
-    const toggleEdit = () => {
-      setEditing(!editing);
-      form.setFieldsValue({ [dataIndex]: record[dataIndex] });
-    };
-
-    const handleChange = (value: number) => {
-      setSelectItem(value);
-    };
-
-    const saveSelect = () => {
-      toggleEdit();
-      handleSave({ ...record, [dataIndex]: selectItem });
-    };
-
-    let childNode = children;
-
-    const findFr = record?.from ?? 0;
-    const findTo = record?.to ?? 0;
-
-    const renderCustom = (cust: any) => {
-      if (Array.isArray(cust) && cust.length > 0 && typeof cust[1] === "number") {
-        if (selectConfig) {
-          const found = selectConfig
-            .getOptions(record)
-            .find((it) => it.value === cust[1]);
-          return found ? found.label : "No Option";
-        }
-        if (rangeKind) {
-          return customLabeling ? customLabeling(cust[1]) : getLabel(cust[1]);
-        }
-      }
-      return cust;
-    };
-
-    if (isSwitch) {
-      childNode = (
-        <Switch
-          checked={!!record[dataIndex]}
-          onChange={(checked) =>
-            handleSave({ ...record, [dataIndex]: checked } as T)
-          }
-        />
-      );
-    } else if (editable) {
-      childNode = editing ? (
-        <Select
-          defaultValue={selectItem}
-          style={{ width: 120 }}
-          onChange={handleChange}
-          options={
-            rangeKind
-              ? getListOpt(record.min, record.max, customLabeling)
-              : selectConfig?.getOptions(record)
-          }
-          onBlur={saveSelect}
-          autoFocus
-          status={
-            rangeKind && isBadRange(findFr, findTo) ? "error" : undefined
-          }
-          size="small"
-        ></Select>
-      ) : (
-        <div
-          className="editable-cell-value-wrap"
-          style={{
-            paddingRight: 24,
-            color: rangeKind && isBadRange(findFr, findTo) ? "red" : "unset",
-            minWidth: 120,
-            paddingTop: 1,
-            paddingBottom: 1,
-          }}
-          onClick={toggleEdit}
-        >
-          {renderCustom(children)}
-        </div>
-      );
-    }
-
-    return <td {...restProps}>{childNode}</td>;
-  };
 
   type ColumnTypes = (ColumnGroupType<T> | ColumnType<T>)[];
 
@@ -243,7 +230,6 @@ const EquipmentTable = <T extends EquipmentTableCalculator>({
 
   const components = {
     body: {
-      row: EditableRow,
       cell: EditableCell,
     },
   };
@@ -318,6 +304,8 @@ const EquipmentTable = <T extends EquipmentTableCalculator>({
         rangeKind: col.rangeKind,
         selectConfig: col.selectConfig,
         isSwitch: col.isSwitch,
+        customLabeling,
+        isBadRange,
       }),
     };
   });
