@@ -1,7 +1,16 @@
 // Saving a calculator to the Todo list and loading it back.
-import { act, fireEvent, screen, within } from "@testing-library/react";
+import { configureStore } from "@reduxjs/toolkit";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
+import { Provider } from "react-redux";
 import { TAB_KEY } from "../../../constants/Common.constants";
 import { LS_KEYS } from "../../../constants/localStorage.constants";
+import allReducers from "../../../slice";
 import { addCharacter } from "../../../slice/Character.reducer";
 import { addTodo, importTodos } from "../../../slice/Todo.reducer";
 import { setSelectedSideBar } from "../../../slice/UIState.reducer";
@@ -12,6 +21,7 @@ import {
   renderScreen,
   selectAllRows,
 } from "../../../testUtils";
+import TodoContent from "./TodoContent";
 
 vi.mock("@ant-design/charts", () => ({
   Line: () => <div data-testid="chart" />,
@@ -401,6 +411,56 @@ describe("Todo screen", () => {
     } finally {
       window.matchMedia = matchMedia;
     }
+  });
+
+  test("fills the page area so only the list scrolls", () => {
+    // An 800px page area, scrolled in by the layout, with the screen
+    // starting 100px down it.
+    const scroller = document.createElement("div");
+    scroller.style.overflowY = "auto";
+    Object.defineProperty(scroller, "clientHeight", { value: 800 });
+    document.body.appendChild(scroller);
+    const rect = vi
+      .spyOn(HTMLElement.prototype, "getBoundingClientRect")
+      .mockImplementation(function (this: HTMLElement) {
+        return { top: this === scroller ? 0 : 100 } as DOMRect;
+      });
+    try {
+      const store = configureStore({ reducer: allReducers });
+      seed(store);
+      render(
+        <Provider store={store}>
+          <TodoContent />
+        </Provider>,
+        { container: scroller },
+      );
+      const root = scroller.firstElementChild as HTMLElement;
+      // 800 - 100 above it - 44 for the content card's bottom space.
+      expect(root.style.height).toBe("656px");
+      const list = screen.getAllByLabelText(/^Todo /)[0].closest(
+        "[style*='overflow-y']",
+      ) as HTMLElement;
+      expect(list.style.overflowY).toBe("auto");
+    } finally {
+      rect.mockRestore();
+      scroller.remove();
+    }
+  });
+
+  test("deletes a todo from its menu after confirming", async () => {
+    const { store } = renderScreen(TAB_KEY.mainTodo);
+    seed(store);
+    click(
+      screen.getByRole("button", { name: "More actions for Skill jade" }),
+    );
+    click(await screen.findByRole("menuitem", { name: /Delete/ }));
+    const dialog = await screen.findByRole("dialog");
+    await act(async () => {
+      fireEvent.click(within(dialog).getByRole("button", { name: "Delete" }));
+    });
+    expect(store.getState().Todo.entries.map((it) => it.title)).toEqual([
+      "Ancient armor",
+    ]);
   });
 
   test("sums the materials of the todos shown", () => {

@@ -20,12 +20,24 @@ import {
   Row,
   Segmented,
   Select,
+  Skeleton,
   Space,
+  Spin,
   Tooltip,
   Typography,
   theme,
 } from "antd";
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  memo,
+  startTransition,
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import CharacterNameLabel from "../../../components/CharacterNameLabel";
 import TodoTransfer from "../../../components/TodoTransfer";
 import { TAB_GROUP_LIST } from "../../../constants/Common.constants";
@@ -51,6 +63,8 @@ type StatusFilter = "active" | "done" | "all";
 const NO_CHARACTER = "__none__";
 
 // "Name ...... 1,234" on one line; the name wraps, the amount doesn't.
+// Plain spans rather than Typography: a long list has hundreds of these.
+// Colours come from --todo-text(-secondary), set by the screen.
 // `warnedBy` (the summary only): the todos with warnings that need this
 // material, by name, marking the amount as one that may need to be higher.
 const MaterialLine = ({
@@ -62,13 +76,14 @@ const MaterialLine = ({
   amount: number;
   warnedBy?: string[];
 }) => {
-  const { token } = theme.useToken();
   const total = (
-    <Text style={{ whiteSpace: "nowrap" }}>{amount.toLocaleString()}</Text>
+    <span style={{ whiteSpace: "nowrap", color: "var(--todo-text)" }}>
+      {amount.toLocaleString()}
+    </span>
   );
   return (
     <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
-      <Text type="secondary">{name}</Text>
+      <span style={{ color: "var(--todo-text-secondary)" }}>{name}</span>
       {warnedBy.length === 0 ? (
         total
       ) : (
@@ -77,8 +92,9 @@ const MaterialLine = ({
           title={`May need more for: ${countNames(warnedBy).join(", ")}`}
         >
           <Text
+            type="warning"
             aria-label={`${amount.toLocaleString()}, may need more`}
-            style={{ whiteSpace: "nowrap", color: token.colorWarningText }}
+            style={{ whiteSpace: "nowrap" }}
           >
             <WarningOutlined /> {amount.toLocaleString()}
           </Text>
@@ -106,8 +122,9 @@ const getCalculatorLabel = ({ tabKey, section }: TodoEntry) => {
   return [group?.name, tabKey, section].filter(Boolean).join(" · ");
 };
 
-// Space kept under the wide-screen summary when it scrolls on its own.
-const SUMMARY_BOTTOM_GAP = 16;
+// Space kept under the screen inside the page area: the content card's
+// bottom padding and margin (MainContent).
+const PAGE_BOTTOM_GAP = 44;
 
 // The element the page scrolls in (the layout's content area).
 const getScrollParent = (element: HTMLElement) => {
@@ -208,31 +225,53 @@ const TodoEditModal = ({
   );
 };
 
+// Placeholder cards shown while the list renders for the first time.
+const TodoListSkeleton = () => (
+  <Space
+    direction="vertical"
+    size={8}
+    aria-label="Loading todos"
+    style={{ width: "100%" }}
+  >
+    {[0, 1, 2].map((key) => (
+      <Card size="small" key={key}>
+        <Skeleton active title={{ width: "40%" }} paragraph={{ rows: 3 }} />
+      </Card>
+    ))}
+  </Space>
+);
+
+// The actions take the todo, so the screen passes the same functions to
+// every card and a memoized card only re-renders when its own todo changes.
 interface TodoCardProps {
   entry: TodoEntry;
   character?: Character;
   isMain: boolean;
-  onEdit: () => void;
+  onOpen: (entry: TodoEntry) => void;
+  onEdit: (entry: TodoEntry) => void;
+  onDelete: (entry: TodoEntry) => void;
 }
 
-const TodoCard = ({
+const TodoCard = memo(function TodoCard({
   entry,
   character,
   isMain,
+  onOpen,
   onEdit,
-}: TodoCardProps) => {
+  onDelete,
+}: TodoCardProps) {
   const dispatch = useAppDispatch();
-  const openTodo = useTodoNavigation();
-  const { token } = theme.useToken();
-  const [modal, modalContextHolder] = Modal.useModal();
-
-  const confirmDelete = () =>
-    modal.confirm({
-      title: `Delete "${entry.title}"?`,
-      okText: "Delete",
-      okButtonProps: { danger: true },
-      onOk: () => dispatch(deleteTodo(entry.id)),
-    });
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const menuButton = (
+    <Button
+      size="small"
+      type="text"
+      aria-label={`More actions for ${entry.title}`}
+      icon={<MoreOutlined />}
+      // Once mounted, the Dropdown opens and closes it.
+      onClick={isMenuOpen ? undefined : () => setIsMenuOpen(true)}
+    />
+  );
 
   return (
     <Card
@@ -240,7 +279,6 @@ const TodoCard = ({
       aria-label={`Todo ${entry.title}`}
       style={{ opacity: entry.done ? 0.6 : 1 }}
     >
-      {modalContextHolder}
       <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
         <Checkbox
           aria-label={`Done ${entry.title}`}
@@ -257,23 +295,24 @@ const TodoCard = ({
             {entry.title}
           </Text>
           {/* A text link, unlike a link Button, wraps long calculator names. */}
-          <Tooltip title="Open in the calculator with these inputs">
-            <Link
-              role="button"
-              tabIndex={0}
-              aria-label={`Open ${entry.title} in calculator`}
-              onClick={() => openTodo(entry)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  openTodo(entry);
-                }
-              }}
-              style={{ display: "block", fontSize: 12 }}
-            >
-              {getCalculatorLabel(entry)} <ExportOutlined />
-            </Link>
-          </Tooltip>
+          {/* The browser's own tooltip (title) is far lighter than an antd
+              Tooltip per card. */}
+          <Link
+            role="button"
+            tabIndex={0}
+            title="Open in the calculator with these inputs"
+            aria-label={`Open ${entry.title} in calculator`}
+            onClick={() => onOpen(entry)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onOpen(entry);
+              }
+            }}
+            style={{ display: "block", fontSize: 12 }}
+          >
+            {getCalculatorLabel(entry)} <ExportOutlined />
+          </Link>
           <div
             style={{
               display: "flex",
@@ -289,14 +328,14 @@ const TodoCard = ({
                 isMain={isMain}
               />
             )}
-            <Text type="secondary" style={{ fontSize: 12 }}>
+            <span style={{ fontSize: 12, color: "var(--todo-text-secondary)" }}>
               {formatDate(entry.updatedAt)}
-            </Text>
+            </span>
           </div>
           {entry.details && (
-            <Text style={{ display: "block", marginTop: 4, fontSize: 13 }}>
+            <div style={{ marginTop: 4, fontSize: 13, color: "var(--todo-text)" }}>
               {entry.details.join(" · ")}
-            </Text>
+            </div>
           )}
           {entry.note && (
             <Text
@@ -310,18 +349,19 @@ const TodoCard = ({
           {entry.warnings?.map((warning) => (
             <Text
               key={warning}
-              style={{
-                display: "block",
-                marginTop: 4,
-                fontSize: 12,
-                color: token.colorWarningText,
-              }}
+              type="warning"
+              style={{ display: "block", marginTop: 4, fontSize: 12 }}
             >
               <WarningOutlined /> {warning}
             </Text>
           ))}
         </div>
-        <Dropdown
+        {/* The menu mounts on first use: a Dropdown per card adds up on a
+            long list. */}
+        {isMenuOpen ? (
+          <Dropdown
+            open
+            onOpenChange={setIsMenuOpen}
             trigger={["click"]}
             menu={{
               items: [
@@ -329,31 +369,29 @@ const TodoCard = ({
                   key: "open",
                   label: "Open in calculator",
                   icon: <ExportOutlined />,
-                  onClick: () => openTodo(entry),
+                  onClick: () => onOpen(entry),
                 },
                 {
                   key: "edit",
                   label: "Edit",
                   icon: <EditOutlined />,
-                  onClick: onEdit,
+                  onClick: () => onEdit(entry),
                 },
                 {
                   key: "delete",
                   label: "Delete",
                   icon: <DeleteOutlined />,
                   danger: true,
-                  onClick: confirmDelete,
+                  onClick: () => onDelete(entry),
                 },
               ],
             }}
           >
-            <Button
-              size="small"
-              type="text"
-              aria-label={`More actions for ${entry.title}`}
-              icon={<MoreOutlined />}
-            />
+            {menuButton}
           </Dropdown>
+        ) : (
+          menuButton
+        )}
       </div>
       <div
         style={{
@@ -371,7 +409,7 @@ const TodoCard = ({
       </div>
     </Card>
   );
-};
+});
 
 const TodoContent = () => {
   const entries = useAppSelector((state) => state.Todo.entries);
@@ -382,37 +420,80 @@ const TodoContent = () => {
   const [status, setStatus] = useState<StatusFilter>("active");
   const [characterFilter, setCharacterFilter] = useState("");
   const [editing, setEditing] = useState<TodoEntry>();
+  const dispatch = useAppDispatch();
+  const openTodo = useTodoNavigation();
+  const [modal, modalContextHolder] = Modal.useModal();
+  const confirmDelete = useCallback(
+    (entry: TodoEntry) =>
+      modal.confirm({
+        title: `Delete "${entry.title}"?`,
+        okText: "Delete",
+        okButtonProps: { danger: true },
+        onOk: () => dispatch(deleteTodo(entry.id)),
+      }),
+    [modal, dispatch],
+  );
+  // Filtering follows the search in the background, so typing never waits
+  // for the cards; the box shows a spinner until the list catches up.
+  const query = useDeferredValue(search);
+  const isSearching = query !== search;
+  // The first paint shows a skeleton, then the cards fill in, so opening
+  // the screen responds at once even with a long list.
+  const [isReady, setIsReady] = useState(false);
+  useEffect(() => {
+    startTransition(() => setIsReady(true));
+  }, []);
   const { token } = theme.useToken();
   // Small screens show the list or the summary, so the summary isn't
   // pushed below a long list.
   const isWide = !!useBreakpoint().lg;
   const [view, setView] = useState<"todos" | "items">("todos");
-  // The filters stay pinned at the top while the page scrolls (one scroll
-  // bar, whatever the screen size); on wide screens the summary stays in
-  // view just below them.
-  const filterBar = useRef<HTMLDivElement>(null);
-  const [filterBarHeight, setFilterBarHeight] = useState(0);
-  // Sticky elements stop below the page area's top padding, which would
-  // leave a gap the cards show through, so the bar is pulled up by it.
-  const [pageTopPadding, setPageTopPadding] = useState(0);
-  // The page area's visible height, to fit a long summary beside the list.
-  const [pageHeight, setPageHeight] = useState(0);
+  // The screen fills the visible page area exactly, so the page itself
+  // never scrolls: the filters stay put and only the list (and, on wide
+  // screens, the summary) scrolls, each in its own box.
+  const root = useRef<HTMLDivElement>(null);
+  const [height, setHeight] = useState<number>();
   useLayoutEffect(() => {
-    // Re-measured after each render and resize, as the filters may wrap.
+    const element = root.current;
+    const scroller = element && getScrollParent(element);
+    if (!element || !scroller) return;
+    // Re-measured on resize; setting the same value doesn't re-render.
     const update = () => {
-      const bar = filterBar.current;
-      if (!bar) return;
-      setFilterBarHeight(bar.offsetHeight);
-      const scroller = getScrollParent(bar);
-      setPageTopPadding(
-        scroller ? parseFloat(getComputedStyle(scroller).paddingTop) || 0 : 0,
+      const top =
+        element.getBoundingClientRect().top -
+        scroller.getBoundingClientRect().top +
+        scroller.scrollTop;
+      const available = Math.floor(
+        scroller.clientHeight - top - PAGE_BOTTOM_GAP,
       );
-      setPageHeight(scroller?.clientHeight ?? 0);
+      // No room measured (e.g. not laid out): keep the normal flow.
+      setHeight(available > 0 ? available : undefined);
     };
     update();
     window.addEventListener("resize", update);
-    return () => window.removeEventListener("resize", update);
-  });
+    const observer =
+      typeof ResizeObserver === "undefined"
+        ? undefined
+        : new ResizeObserver(update);
+    observer?.observe(scroller);
+    return () => {
+      window.removeEventListener("resize", update);
+      observer?.disconnect();
+    };
+  }, []);
+  // A box of the remaining height that scrolls its own content, with a thin
+  // scroll bar (.thin-scroll in index.css) in the theme's colours.
+  const scrollBox = {
+    className: "thin-scroll",
+    style: {
+      height: "100%",
+      overflowY: "auto",
+      // Room for the scroll bar beside the cards.
+      paddingRight: 6,
+      "--thin-scroll-thumb": token.colorFillSecondary,
+      "--thin-scroll-thumb-hover": token.colorTextQuaternary,
+    } as React.CSSProperties,
+  };
 
   const getCharacter = (id?: string) =>
     characters.find((item) => item.id === id);
@@ -423,7 +504,7 @@ const TodoContent = () => {
   };
 
   const filtered = useMemo(() => {
-    const query = search.trim().toLowerCase();
+    const text = query.trim().toLowerCase();
     return entries.filter((entry) => {
       if (status === "active" && entry.done) return false;
       if (status === "done" && !entry.done) return false;
@@ -436,7 +517,7 @@ const TodoContent = () => {
       ) {
         return false;
       }
-      if (!query) return true;
+      if (!text) return true;
       return [
         entry.title,
         entry.note,
@@ -444,9 +525,9 @@ const TodoContent = () => {
         getCalculatorLabel(entry),
         character?.name,
         ...Object.keys(entry.materials),
-      ].some((text) => text?.toLowerCase().includes(query));
+      ].some((field) => field?.toLowerCase().includes(text));
     });
-  }, [entries, characters, search, status, characterFilter]);
+  }, [entries, characters, query, status, characterFilter]);
 
   // Done todos are already taken care of, so they never add to the total.
   const pending = useMemo(
@@ -456,101 +537,116 @@ const TodoContent = () => {
   const summary = useMemo(() => sumTodoMaterials(pending), [pending]);
   const warnedCount = pending.filter((entry) => entry.warnings).length;
 
-  const todoList =
-    filtered.length === 0 ? (
-      <Empty description="No todo matches the search" />
-    ) : (
-      <Space direction="vertical" size={8} style={{ width: "100%" }}>
-        {filtered.map((entry) => {
-          const character = getCharacter(entry.characterId);
-          return (
-            <TodoCard
-              key={entry.id}
-              entry={entry}
-              character={character}
-              isMain={!!character && character.id === mainCharacterId}
-              onEdit={() => setEditing(entry)}
-            />
-          );
-        })}
-      </Space>
-    );
-
-  const itemsNeeded = (
-    <section
-      aria-label="Items needed"
+  const todoList = !isReady ? (
+    <TodoListSkeleton />
+  ) : filtered.length === 0 ? (
+    <Empty description="No todo matches the search" />
+  ) : (
+    <Space
+      direction="vertical"
+      size={8}
+      aria-busy={isSearching}
       style={{
-        padding: 12,
-        borderRadius: token.borderRadiusLG,
-        background: token.colorFillQuaternary,
+        width: "100%",
+        // Dimmed while a search catches up, so it reads as loading.
+        opacity: isSearching ? 0.6 : 1,
+        transition: "opacity 0.15s",
       }}
     >
-      <div
+      {filtered.map((entry) => {
+        const character = getCharacter(entry.characterId);
+        return (
+          <TodoCard
+            key={entry.id}
+            entry={entry}
+            character={character}
+            isMain={!!character && character.id === mainCharacterId}
+            onOpen={openTodo}
+            onEdit={setEditing}
+            onDelete={confirmDelete}
+          />
+        );
+      })}
+    </Space>
+  );
+
+const itemsNeeded = (
+  <section
+    aria-label="Items needed"
+    style={{
+      padding: 12,
+      borderRadius: token.borderRadiusLG,
+      background: token.colorFillQuaternary,
+    }}
+  >
+    <div
+      style={{
+        display: "flex",
+        justifyContent: "space-between",
+        marginBottom: 8,
+      }}
+    >
+      <Text strong>Items needed</Text>
+      <Text type="secondary" style={{ fontSize: 12 }}>
+        {pending.length} active todo(s)
+      </Text>
+    </div>
+    {summary.length === 0 ? (
+      <Text type="secondary">Nothing needed</Text>
+    ) : (
+      <Space direction="vertical" size={4} style={{ width: "100%" }}>
+        {summary.map(({ name, amount, warnedBy }) => (
+          <MaterialLine
+            key={name}
+            name={name}
+            amount={amount}
+            warnedBy={warnedBy.map(getTodoName)}
+          />
+        ))}
+      </Space>
+    )}
+    {warnedCount > 0 && (
+      <Text
         style={{
-          display: "flex",
-          justifyContent: "space-between",
-          marginBottom: 8,
+          display: "block",
+          marginTop: 8,
+          fontSize: 12,
+          color: token.colorWarningText,
         }}
       >
-        <Text strong>Items needed</Text>
-        <Text type="secondary" style={{ fontSize: 12 }}>
-          {pending.length} active todo(s)
-        </Text>
-      </div>
-      {summary.length === 0 ? (
-        <Text type="secondary">Nothing needed</Text>
-      ) : (
-        <Space direction="vertical" size={4} style={{ width: "100%" }}>
-          {summary.map(({ name, amount, warnedBy }) => (
-            <MaterialLine
-              key={name}
-              name={name}
-              amount={amount}
-              warnedBy={warnedBy.map(getTodoName)}
-            />
-          ))}
-        </Space>
-      )}
-      {warnedCount > 0 && (
-        <Text
-          style={{
-            display: "block",
-            marginTop: 8,
-            fontSize: 12,
-            color: token.colorWarningText,
-          }}
-        >
-          <WarningOutlined /> Marked items may need more: {warnedCount}{" "}
-          todo(s) have warnings, e.g. an attempt might fail. Tap an amount to
-          see which.
-        </Text>
-      )}
-    </section>
+        <WarningOutlined /> Marked items may need more: {warnedCount}{" "}
+        todo(s) have warnings, e.g. an attempt might fail. Tap an amount to
+        see which.
+      </Text>
+    )}
+  </section>
   );
 
   return (
-    <div>
-      <div
-        ref={filterBar}
-        style={{
-          position: "sticky",
-          top: -pageTopPadding,
-          zIndex: 2,
-          // Covers the cards scrolling underneath, with a little room above
-          // once pinned.
-          background: token.colorBgContainer,
-          paddingTop: 8,
-          marginTop: -8,
-          paddingBottom: 12,
-        }}
-      >
+    <div
+      ref={root}
+      style={
+        {
+          ...(height !== undefined && {
+            height,
+            display: "flex",
+            flexDirection: "column",
+          }),
+          // Text colours for the plain material lines (MaterialLine).
+          "--todo-text": token.colorText,
+          "--todo-text-secondary": token.colorTextSecondary,
+        } as React.CSSProperties
+      }
+    >
+      <div style={{ flex: "none", paddingBottom: 12 }}>
         <div
           style={{
             display: "flex",
             flexWrap: "wrap",
             gap: 8,
             alignItems: "center",
-            marginBottom: 12,
+            // Room for the small-screen switch below it.
+            marginBottom: isWide ? 0 : 12,
           }}
         >
           <Input
@@ -559,6 +655,7 @@ const TodoContent = () => {
             prefix={<SearchOutlined />}
             placeholder="Search title, item, note, material..."
             value={search}
+            suffix={isSearching ? <Spin size="small" /> : <span />}
             onChange={(e) => setSearch(e.target.value)}
             style={isWide ? { width: 320 } : { flex: "1 1 100%" }}
           />
@@ -621,33 +718,25 @@ const TodoContent = () => {
             </>
           }
         />
-      ) : isWide ? (
-        <Row gutter={[16, 16]}>
-          <Col lg={16} xxl={17}>
-            {todoList}
-          </Col>
-          <Col lg={8} xxl={7}>
-            <div
-              style={{
-                position: "sticky",
-                top: filterBarHeight - pageTopPadding,
-                // A summary taller than the space under the filters scrolls
-                // on its own, rather than only once the list ends.
-                maxHeight: pageHeight
-                  ? pageHeight - filterBarHeight - SUMMARY_BOTTOM_GAP
-                  : undefined,
-                overflowY: "auto",
-              }}
-            >
-              {itemsNeeded}
-            </div>
-          </Col>
-        </Row>
-      ) : view === "todos" ? (
-        todoList
       ) : (
-        itemsNeeded
+        <div style={{ flex: 1, minHeight: 0 }}>
+          {isWide ? (
+            <Row gutter={16} style={{ height: "100%" }}>
+              <Col lg={16} xxl={17} style={{ height: "100%" }}>
+                <div {...scrollBox}>{todoList}</div>
+              </Col>
+              <Col lg={8} xxl={7} style={{ height: "100%" }}>
+                <div {...scrollBox}>{itemsNeeded}</div>
+              </Col>
+            </Row>
+          ) : (
+            <div {...scrollBox}>
+              {view === "todos" ? todoList : itemsNeeded}
+            </div>
+          )}
+        </div>
       )}
+      {modalContextHolder}
       {editing && (
         <TodoEditModal entry={editing} onClose={() => setEditing(undefined)} />
       )}

@@ -11,3 +11,28 @@ code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;
 }
+
+/* A thin, quiet scroll bar for boxes that scroll on their own (the Todo list
+   and its summary). Colours come from --thin-scroll-thumb(-hover), set from
+   the theme, so it follows light and dark mode. */
+.thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--thin-scroll-thumb) transparent;
+}
+.thin-scroll:hover {
+  scrollbar-color: var(--thin-scroll-thumb-hover) transparent;
+}
+/* Browsers without scrollbar-width/scrollbar-color (older Safari). */
+.thin-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.thin-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.thin-scroll::-webkit-scrollbar-thumb {
+  background: var(--thin-scroll-thumb);
+  border-radius: 3px;
+}
+.thin-scroll:hover::-webkit-scrollbar-thumb {
+  background: var(--thin-scroll-thumb-hover);
+}
