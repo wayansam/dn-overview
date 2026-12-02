@@ -1,0 +1,53 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project
+
+DN Overview: client-only utility tools for Dragon Nest SEA (material/cost calculators, character and weekly task tracking). React 18 + TypeScript + Ant Design 5 + Redux Toolkit, built with Vite. Deployed to GitHub Pages at https://wayansam.github.io/dn-overview/. No backend: all user data lives in the browser's localStorage. Requires Node.js 20.19+ or 22.12+.
+
+## Commands
+
+- `npm start`: dev server at http://localhost:3000/dn-overview/ (note the `/dn-overview/` base path from `vite.config.ts`)
+- `npm test`: Vitest in watch mode. `npx vitest run` for a single run.
+- Single file / single test: `npx vitest run src/utils/backup.util.test.ts` or `npx vitest run -t "test name"`
+- `npm run coverage`: fails below 80% lines/statements
+- `npm run lint`: ESLint over `src` with `--max-warnings=0`, so any warning (including `react-hooks/exhaustive-deps` and unused vars) fails
+- `npm run build`: `tsc --noEmit` then `vite build` into `build/`
+- `npm run deploy`: builds and publishes `build/` to GitHub Pages
+
+## Architecture
+
+### Navigation is Redux state, not a router
+There is no URL routing. The current screen is `UIState.selectedSideBar` (a `SideBarTab`: `key`, `name`, optional `payload`).
+- `TAB_KEY` and `TAB_GROUP_LIST` in `src/constants/Common.constants.tsx` define every tab and the sidebar grouping.
+- `src/screen/content/MainContent.tsx` switches on `selectedSideBar.key` to render the screen.
+- `payload` (`ExtraPayload` in `src/interface/Common.interface.tsx`) passes cross-screen intent, such as opening a specific skill-jade panel, a character, or loading a saved todo (`todoLoad`).
+
+**Adding a new calculator tab** touches: `TAB_KEY` + `TAB_GROUP_LIST`, a case in `MainContent.tsx`, a screen in `src/screen/content/<group>/`, its data in `src/data/<group>/`, help text in `src/screen/content/drawerHelp/<group>Help.tsx`, and usually an entry in `RELEASE_NOTES` (`src/constants/ReleaseNotes.constants.tsx`, dates as `DD-MM-YYYY`, sorted by date at render).
+
+### Layering
+- `src/data/<group>/`: static game tables (materials per enhance level, etc.). Calculators sum slices of these tables.
+- `src/screen/content/<group>/`: one `*Content.tsx` per tab. The groups (equipment, jade, heraldry, talisman, brooch, paradox, stage, misc, main) are mirrored across `data/`, `screen/content/`, and `drawerHelp/`.
+- `src/components/`: shared UI (calculator panels, material tables, modals, widgets).
+- `src/hooks/`: calculator logic (`useEquipmentCalculator`, `useJadeCalculator`), navigation helpers, and todo loading (`useTodoCalculator`).
+- `src/slice/`: Redux slices `UIState`, `Character`, `Task`, `Todo`. Use the typed `useAppSelector`/`useAppDispatch` from `src/hooks.tsx`. The saga middleware is wired up but `rootSaga` is empty.
+
+### Persistence
+- `src/store.tsx` subscribes to the store and saves the `Character`, `Task`, and `Todo` slices to localStorage whenever their reference changes, via `src/utils/{character,task,todo}Storage.util`.
+- The loaders validate and migrate stored data defensively, with versioned stores such as `CHARACTER_STORE_VERSION`.
+- All keys are in `LS_KEYS` (`src/constants/localStorage.constants.tsx`).
+- Backup export/import (`src/utils/backup.util.ts`) covers every `LS_KEYS` value except `last_screen`. A new key is included automatically, so make sure its loader tolerates bad or old data.
+
+### Todos (saved calculator state)
+Calculator screens can save their inputs as a todo (`TodoSaveButton`) and restore them when opened from the Todo tab.
+- `useTodoLoad(tabKey, section?)` reads the todo once on mount.
+- Restored values go through the `read*` helpers in `src/utils/todoState.util.ts`, which clamp or fall back to defaults because saved state may be old, from another device, or hand-edited.
+- `useEffectUnlessLoaded` stops "copy screen-wide From/To into every row" effects from overwriting restored rows on mount. It also handles StrictMode's double mount.
+
+## Testing
+
+- Vitest + Testing Library + jsdom with globals enabled. Setup is in `src/setupTests.ts`.
+- Screen-level tests use `renderScreen(TAB_KEY.x)` from `src/testUtils.tsx`. It mounts `MainContent` with a fresh store on that tab and includes helpers for driving antd Selects by their label.
+- Full antd screens are slow, so `testTimeout` is 30s.
+- Pin time with `vi.useFakeTimers({ toFake: ["Date"] })` when output depends on "today" (release notes, weekly reset / server time).
