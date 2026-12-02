@@ -1,8 +1,9 @@
 import { Typography } from "antd";
 import Collapse, { CollapseProps } from "antd/es/collapse";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { CraftMaterialField } from "../../../components/CraftMaterialColumns";
 import EquipmentCalculatorPanel from "../../../components/EquipmentCalculatorPanel";
+import TodoSaveButton from "../../../components/TodoSaveButton";
 import { ItemList } from "../../../components/ListingCard";
 import MatsReferenceTables from "../../../components/MatsReferenceTables";
 import StatReferenceTables from "../../../components/StatReferenceTables";
@@ -12,6 +13,10 @@ import {
   useEquipmentStatDiff,
   useInvalidRange,
 } from "../../../hooks/useEquipmentCalculator";
+import {
+  useEffectUnlessLoaded,
+  useTodoLoad,
+} from "../../../hooks/useTodoCalculator";
 import {
   dataRubinartCalculator,
   RubinartEqEnhanceMaterialTable,
@@ -24,6 +29,12 @@ import { buildRateSummary } from "../../../utils/rateSummary";
 import { TAB_KEY } from "../../../constants/Common.constants";
 import ChartsCard, { ChartItem } from "../../../components/ChartsCard";
 import { getResource } from "../../../utils/resource.util";
+import {
+  pickRows,
+  readKeys,
+  readNumber,
+  restoreRows,
+} from "../../../utils/todoState.util";
 
 const { Text } = Typography;
 
@@ -47,12 +58,23 @@ interface TableMaterialList {
 }
 
 const RubinartAccContent = () => {
-  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
-  const [dataSource, setDataSource] = useState<CommonEquipmentCalculator[]>(
-    dataRubinartCalculator
+  const loaded = useTodoLoad(TAB_KEY.eqRubinartAcc);
+  const saved = loaded?.state ?? {};
+  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>(() =>
+    readKeys(
+      saved.selectedRowKeys,
+      dataRubinartCalculator.map((it) => it.key)
+    )
   );
-  const [selectFrom, setSelectFrom] = useState<number>(0);
-  const [selectTo, setSelectTo] = useState<number>(1);
+  const [dataSource, setDataSource] = useState<CommonEquipmentCalculator[]>(() =>
+    restoreRows(saved.rows, dataRubinartCalculator, ["from", "to"])
+  );
+  const [selectFrom, setSelectFrom] = useState<number>(() =>
+    readNumber(saved.from, 0, 0, 8)
+  );
+  const [selectTo, setSelectTo] = useState<number>(() =>
+    readNumber(saved.to, 1, 0, 8)
+  );
   const [selectStat, setSelectStat] = useState<{
     label: string;
     value: string;
@@ -64,15 +86,19 @@ const RubinartAccContent = () => {
 
   const invalidDtSrc = useInvalidRange(selectedRowKeys, dataSource);
 
-  useEffect(() => {
-    setDataSource((prev) =>
-      prev.map((item) => ({
-        ...item,
-        from: selectFrom,
-        to: selectTo,
-      }))
-    );
-  }, [selectFrom, selectTo]);
+  useEffectUnlessLoaded(
+    () => {
+      setDataSource((prev) =>
+        prev.map((item) => ({
+          ...item,
+          from: selectFrom,
+          to: selectTo,
+        }))
+      );
+    },
+    [selectFrom, selectTo],
+    !!loaded
+  );
 
   const getRubinartMatsTable = useCallback(
     (equipment: EQUIPMENT): RubinartEqEnhanceMaterial[] => {
@@ -218,6 +244,20 @@ const RubinartAccContent = () => {
         max: 8,
       }}
       mats={{ data: tableResource.res1, hideZero: true }}
+      todo={
+        <TodoSaveButton
+          tabKey={TAB_KEY.eqRubinartAcc}
+          loaded={loaded}
+          materials={tableResource.res1}
+          disabled={invalidDtSrc}
+          state={{
+            selectedRowKeys,
+            rows: pickRows(dataSource, ["from", "to"]),
+            from: selectFrom,
+            to: selectTo,
+          }}
+        />
+      }
       rateSummary={{ items: extraInfo }}
       stats={{ statDif }}
       extra={

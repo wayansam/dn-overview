@@ -1,8 +1,10 @@
 import { Collapse, CollapseProps, Table, Typography } from "antd";
 import { ColumnsType } from "antd/es/table";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { CraftMaterialField } from "../../../components/CraftMaterialColumns";
 import EquipmentCalculatorPanel from "../../../components/EquipmentCalculatorPanel";
+import TodoSaveButton from "../../../components/TodoSaveButton";
+import { TAB_KEY } from "../../../constants/Common.constants";
 import MatsReferenceTables from "../../../components/MatsReferenceTables";
 import StatReferenceTables from "../../../components/StatReferenceTables";
 import { EQUIPMENT } from "../../../constants/InGame.constants";
@@ -11,6 +13,10 @@ import {
   useEquipmentStatDiff,
   useInvalidRange,
 } from "../../../hooks/useEquipmentCalculator";
+import {
+  useEffectUnlessLoaded,
+  useTodoLoad,
+} from "../../../hooks/useTodoCalculator";
 import {
   dataParadoxCalculator,
   getParadoxMaterialTable,
@@ -40,6 +46,12 @@ import {
 } from "../../../data/paradox/ParadoxShopData";
 import { CommonEquipmentCalculator } from "../../../interface/Common.interface";
 import { columnCommonItemFlag } from "../../../interface/ItemStat.interface";
+import {
+  pickRows,
+  readKeys,
+  readNumber,
+  restoreRows,
+} from "../../../utils/todoState.util";
 
 const { Text } = Typography;
 
@@ -104,23 +116,38 @@ const NOTES = [
 ];
 
 const ParadoxEquipmentContent = () => {
-  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
-  const [dataSource, setDataSource] = useState<CommonEquipmentCalculator[]>(
-    dataParadoxCalculator
+  const loaded = useTodoLoad(TAB_KEY.paradoxEquipment);
+  const saved = loaded?.state ?? {};
+  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>(() =>
+    readKeys(
+      saved.selectedRowKeys,
+      dataParadoxCalculator.map((it) => it.key)
+    )
   );
-  const [selectFrom, setSelectFrom] = useState<number>(0);
-  const [selectTo, setSelectTo] = useState<number>(1);
+  const [dataSource, setDataSource] = useState<CommonEquipmentCalculator[]>(() =>
+    restoreRows(saved.rows, dataParadoxCalculator, ["from", "to"])
+  );
+  const [selectFrom, setSelectFrom] = useState<number>(() =>
+    readNumber(saved.from, 0, 0, MAX_POSITION)
+  );
+  const [selectTo, setSelectTo] = useState<number>(() =>
+    readNumber(saved.to, 1, 0, MAX_POSITION)
+  );
 
   // Armor/weapon stop at Unique +0, so clamp the shared range per row.
-  useEffect(() => {
-    setDataSource((prev) =>
-      prev.map((item) => ({
-        ...item,
-        from: Math.min(selectFrom, item.max),
-        to: Math.min(selectTo, item.max),
-      }))
-    );
-  }, [selectFrom, selectTo]);
+  useEffectUnlessLoaded(
+    () => {
+      setDataSource((prev) =>
+        prev.map((item) => ({
+          ...item,
+          from: Math.min(selectFrom, item.max),
+          to: Math.min(selectTo, item.max),
+        }))
+      );
+    },
+    [selectFrom, selectTo],
+    !!loaded
+  );
 
   const invalidEnhanceSteps = useInvalidRange(selectedRowKeys, dataSource);
 
@@ -302,6 +329,20 @@ const ParadoxEquipmentContent = () => {
         customLabeling: getParadoxPositionLabel,
       }}
       mats={{ data: tableResource, hideZero: true }}
+      todo={
+        <TodoSaveButton
+          tabKey={TAB_KEY.paradoxEquipment}
+          loaded={loaded}
+          materials={tableResource}
+          disabled={invalidEnhanceSteps}
+          state={{
+            selectedRowKeys,
+            rows: pickRows(dataSource, ["from", "to"]),
+            from: selectFrom,
+            to: selectTo,
+          }}
+        />
+      }
       stats={{ statDif }}
     />
   );

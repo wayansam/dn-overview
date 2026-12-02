@@ -30,6 +30,7 @@ import GeneralContent from "./main/GeneralContent";
 import CompareEqContent from "./main/CompareEqContent";
 import CharacterContent from "./main/CharacterContent";
 import TaskContent from "./main/TaskContent";
+import TodoContent from "./main/TodoContent";
 import CharacterIdContent from "./main/CharacterIdContent";
 import KilosEqContent from "./equipment/KilosEqContent";
 import LunarJadeCalculatorContent from "./jade/LunarJadeCalculatorContent";
@@ -103,6 +104,9 @@ const MainContent = () => {
 
       case TAB_KEY.mainTask:
         return <TaskContent />;
+
+      case TAB_KEY.mainTodo:
+        return <TodoContent />;
 
       case TAB_KEY.mainCompare:
         return <CompareEqContent />;

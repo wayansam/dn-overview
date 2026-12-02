@@ -20,16 +20,21 @@ import CalcCard from "../../../components/CalcCard";
 import FlagAlert from "../../../components/FlagAlert";
 import JadeEnhanceListForm from "../../../components/JadeEnhanceListForm";
 import ListingCard from "../../../components/ListingCard";
-import MaterialListTable from "../../../components/MaterialListTable";
+import MaterialListTable, {
+  MaterialListHeader,
+} from "../../../components/MaterialListTable";
+import TodoSaveButton from "../../../components/TodoSaveButton";
 import TradingHouseCalc from "../../../components/TradingHouseCalc";
 import TypeFilterToggle from "../../../components/TypeFilterToggle";
 import {
   EmptyCommonnStat,
+  TAB_KEY,
   TableResource,
 } from "../../../constants/Common.constants";
 import {
   EQUIPMENT,
   ITEM_RARITY,
+  LUNAR_FRAGMENT_TYPE,
   LUNAR_JADE_TYPE,
 } from "../../../constants/InGame.constants";
 import { dataCalculator } from "../../../data/jade/lunarCalculatorData";
@@ -50,6 +55,11 @@ import {
 } from "../../../data/jade/lunarData";
 import { useAppSelector } from "../../../hooks";
 import { reduceJadeEnhanceList } from "../../../hooks/useJadeCalculator";
+import {
+  useEffectUnlessLoaded,
+  useTodoLoad,
+  useTodoLoadSection,
+} from "../../../hooks/useTodoCalculator";
 import { LunarJadeCalculator } from "../../../interface/Common.interface";
 import { LunarFragmentData } from "../../../interface/Item.interface";
 import { CommonItemStats } from "../../../interface/ItemStat.interface";
@@ -62,6 +72,16 @@ import {
   multiplyEqStats,
   typedEntries,
 } from "../../../utils/common.util";
+import { describeEnhanceGroups } from "../../../utils/todoDetails.util";
+import {
+  pickRows,
+  readBoolean,
+  readEnhanceGroups,
+  readKeys,
+  readNumber,
+  readOption,
+  restoreRows,
+} from "../../../utils/todoState.util";
 import {
   columnsCraft,
   columnsEnhance,
@@ -370,6 +390,20 @@ interface MatsTableRes {
   errorDt?: string[];
 }
 
+const RARITIES = equipmentCraftOpt.map((it) => it.value);
+// Calculator panel of each todo section.
+const SECTION_PANEL: Record<string, string> = { Craft: "2", Enhance: "4" };
+// Fragment names as the Enhance material list shows them, so Craft and
+// Enhance todos add up in the Todo summary.
+const FRAGMENT_NAME: Record<LUNAR_FRAGMENT_TYPE, string> = {
+  [LUNAR_FRAGMENT_TYPE.HOLY]: "Holy Lunar",
+  [LUNAR_FRAGMENT_TYPE.CRYSTAL]: "Crystal Clear Lunar",
+  [LUNAR_FRAGMENT_TYPE.BURNING]: "Burning Lunar",
+  [LUNAR_FRAGMENT_TYPE.PITCH]: "Pitch Black Lunar",
+  [LUNAR_FRAGMENT_TYPE.TAILWIND]: "Tailwind Lunar",
+  [LUNAR_FRAGMENT_TYPE.ARDENT]: "Ardent Lunar",
+};
+
 const LunarJadeCalculatorContent = () => {
   const {
     token: { colorText },
@@ -381,17 +415,65 @@ const LunarJadeCalculatorContent = () => {
   const lunarScreen = useAppSelector(
     (state) => state.UIState.selectedSideBar.payload?.lunarScreen
   );
-  const activeKey = useRef(lunarScreen?.tabOpen || ["2", "4"]);
+  const tab = TAB_KEY.jadeLunar;
+  const loadedSection = useTodoLoadSection(tab);
+  const activeKey = useRef(
+    lunarScreen?.tabOpen ||
+      (loadedSection && SECTION_PANEL[loadedSection]
+        ? [SECTION_PANEL[loadedSection]]
+        : ["2", "4"])
+  );
+  const craftLoaded = useTodoLoad(tab, "Craft");
+  const enhanceLoaded = useTodoLoad(tab, "Enhance");
+  const saved = craftLoaded?.state ?? {};
 
-  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
-  const [dataSource, setDataSource] =
-    useState<LunarJadeCalculator[]>(dataCalculator);
-  const [qtVal, setQtVal] = useState<string>("min");
-  const [selectFrom, setSelectFrom] = useState<ITEM_RARITY>(ITEM_RARITY.CRAFT);
-  const [selectTo, setSelectTo] = useState<ITEM_RARITY>(ITEM_RARITY.NORMAL);
-  const [changeOrb, setChangeOrb] = useState<boolean>(false);
-  const [changeEnergy, setChangeEnergy] = useState<boolean>(false);
+  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>(() =>
+    readKeys(
+      saved.selectedRowKeys,
+      dataCalculator.map((it) => it.key)
+    )
+  );
+  const [dataSource, setDataSource] = useState<LunarJadeCalculator[]>(() =>
+    restoreRows(saved.rows, dataCalculator, ["defaultValue", "from", "to"]).map(
+      (row, idx) => ({
+        ...row,
+        defaultValue: readNumber(
+          row.defaultValue,
+          dataCalculator[idx].defaultValue,
+          row.min,
+          row.max
+        ),
+        from: readOption(row.from, RARITIES, dataCalculator[idx].from),
+        to: readOption(row.to, RARITIES, dataCalculator[idx].to),
+      })
+    )
+  );
+  const [qtVal, setQtVal] = useState<string>(() =>
+    readOption(saved.quantity, ["min", "mid", "max"], "min")
+  );
+  const [selectFrom, setSelectFrom] = useState<ITEM_RARITY>(() =>
+    readOption(saved.from, RARITIES, ITEM_RARITY.CRAFT)
+  );
+  const [selectTo, setSelectTo] = useState<ITEM_RARITY>(() =>
+    readOption(saved.to, RARITIES, ITEM_RARITY.NORMAL)
+  );
+  const [changeOrb, setChangeOrb] = useState<boolean>(() =>
+    readBoolean(saved.changeOrb, false)
+  );
+  const [changeEnergy, setChangeEnergy] = useState<boolean>(() =>
+    readBoolean(saved.changeEnergy, false)
+  );
 
+  const [initialItems] = useState(() =>
+    readEnhanceGroups<LunarEnhanceItem>(enhanceLoaded?.state.items, {
+      types: Object.values(LUNAR_JADE_TYPE),
+      rangeMax: 20,
+      amountMax: 20,
+      toggle: "evolve",
+    })
+  );
+  // The form's values, kept for Save to Todo.
+  const [enhanceItems, setEnhanceItems] = useState(initialItems);
   const [enhanceDataSource, setEnhanceDataSource] = useState<MatsTableRes>({});
 
   const onSelectChange = (
@@ -617,15 +699,46 @@ const LunarJadeCalculatorContent = () => {
     }
   };
 
-  useEffect(() => {
-    setDataSource((prev) =>
-      prev.map((item) => ({
-        ...item,
-        from: selectFrom,
-        to: selectTo,
-      }))
+  useEffectUnlessLoaded(
+    () => {
+      setDataSource((prev) =>
+        prev.map((item) => ({
+          ...item,
+          from: selectFrom,
+          to: selectTo,
+        }))
+      );
+    },
+    [selectFrom, selectTo],
+    !!craftLoaded
+  );
+
+  // "Helm ×2: Craft → Legend" per group of selected rows, and the toggles.
+  const craftTodoDetails = [
+    ...Object.entries(
+      dataSource
+        .filter((row) => selectedRowKeys.includes(row.key))
+        .reduce<Record<string, string[]>>((groups, row) => {
+          const text = `${row.from} → ${row.to}`;
+          const name = `${row.equipment} ×${row.defaultValue}`;
+          return { ...groups, [text]: [...(groups[text] ?? []), name] };
+        }, {})
+    ).map(([text, names]) => `${names.join(", ")}: ${text}`),
+    ...(changeOrb ? ["Change Tiger Orb to Mats"] : []),
+    ...(changeEnergy ? ["Change Conc. Dim. Energy to Mats"] : []),
+  ];
+
+  const craftTodoMaterials = useMemo(() => {
+    const mats: Record<string, number> = { ...craftResource.mats };
+    craftResource.fragments.forEach(
+      ({ lunarFragment, amountFragment, amountHGFragment }) => {
+        const name = FRAGMENT_NAME[lunarFragment.type];
+        mats[name] = (mats[name] ?? 0) + amountFragment;
+        mats[`HG ${name}`] = (mats[`HG ${name}`] ?? 0) + amountHGFragment;
+      }
     );
-  }, [selectFrom, selectTo]);
+    return mats;
+  }, [craftResource]);
 
   const getCalculator = () => {
     return (
@@ -726,7 +839,29 @@ const LunarJadeCalculatorContent = () => {
               Change Conc. Dim. Energy to Mats
             </Checkbox>
           </div>
-          <MaterialListTable data={craftResource.mats} hideZero />
+          <MaterialListTable
+            data={craftResource.mats}
+            hideZero
+            extra={
+              <TodoSaveButton
+                tabKey={tab}
+                section="Craft"
+                loaded={craftLoaded}
+                materials={craftTodoMaterials}
+                disabled={invalidDtSrc}
+                state={{
+                  selectedRowKeys,
+                  rows: pickRows(dataSource, ["defaultValue", "from", "to"]),
+                  quantity: qtVal,
+                  from: selectFrom,
+                  to: selectTo,
+                  changeOrb,
+                  changeEnergy,
+                }}
+                details={craftTodoDetails}
+              />
+            }
+          />
           <Table
             size={"small"}
             rowKey={({ lunarFragment }) => lunarFragment.type}
@@ -896,9 +1031,20 @@ const LunarJadeCalculatorContent = () => {
 
   useEffect(() => {
     setEnhanceDataSource(
-      calcEnhanceDataSource([{ type: null, listEnhance: null }])
+      calcEnhanceDataSource(initialItems ?? [{ type: null, listEnhance: null }])
     );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // HG fragments are { amt, type } for their colour; the todo keeps amounts.
+  const enhanceTodoMaterials = enhanceDataSource.matsData
+    ? Object.fromEntries(
+        typedEntries(enhanceDataSource.matsData).map(([name, value]) => [
+          name,
+          typeof value === "number" ? value : value.amt,
+        ])
+      )
+    : {};
 
   const getWidthSetting = () => {
     if (screens.xs) {
@@ -916,9 +1062,11 @@ const LunarJadeCalculatorContent = () => {
             { label: "Attack", value: LUNAR_JADE_TYPE.ATT },
             { label: "Defense", value: LUNAR_JADE_TYPE.DEF },
           ]}
-          onValuesChange={(values) =>
-            setEnhanceDataSource(calcEnhanceDataSource(values.items))
-          }
+          onValuesChange={(values) => {
+            setEnhanceItems(values.items);
+            setEnhanceDataSource(calcEnhanceDataSource(values.items));
+          }}
+          initialItems={initialItems}
           errors={enhanceDataSource.errorDt}
           width={getWidthSetting()}
           itemToggle={{
@@ -930,7 +1078,21 @@ const LunarJadeCalculatorContent = () => {
       </CalcCard>
 
       <CalcCard>
-        <Divider orientation="left">Material List</Divider>
+        <MaterialListHeader
+          extra={
+            <TodoSaveButton
+              tabKey={tab}
+              section="Enhance"
+              loaded={enhanceLoaded}
+              materials={enhanceTodoMaterials}
+              state={{ items: enhanceItems }}
+              details={describeEnhanceGroups(enhanceItems, {
+                name: "evolve",
+                label: "Evolve",
+              })}
+            />
+          }
+        />
         <FlagAlert
           show={!!enhanceDataSource.errorDt}
           message="Some of the item you input is not valid"

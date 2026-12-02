@@ -3,6 +3,8 @@ import { SliderMarks } from "antd/es/slider";
 import Table, { ColumnsType } from "antd/es/table";
 import { useMemo, useState } from "react";
 import RangeCalculatorPanel from "../../../components/RangeCalculatorPanel";
+import TodoSaveButton from "../../../components/TodoSaveButton";
+import { TAB_KEY } from "../../../constants/Common.constants";
 import { ITEM_RARITY } from "../../../constants/InGame.constants";
 import {
   BDAncientElementTalismanStatTable,
@@ -16,6 +18,10 @@ import {
   BDUmbalaTalismanMatsTable,
   BDUmbalaTalismanStatTable,
 } from "../../../data/talisman/BlackDragonTalismanData";
+import {
+  useTodoLoad,
+  useTodoLoadSection,
+} from "../../../hooks/useTodoCalculator";
 import { BlackDragonTalismanCraftMaterial } from "../../../interface/Item.interface";
 import {
   BDAncientElementTalismanStat,
@@ -33,6 +39,7 @@ import {
   getComparedData,
   getTextEmpty,
 } from "../../../utils/common.util";
+import { readRange } from "../../../utils/todoState.util";
 const { Text } = Typography;
 
 interface TalismanTableMaterialList {
@@ -52,16 +59,38 @@ const marks: SliderMarks = {
   "7": "Ancient",
 };
 
+// Calculator panel of each todo section.
+const SECTION_PANEL: Record<string, string> = {
+  Baofa: "3",
+  Umbala: "4",
+  Meluka: "5",
+  Titanion: "6",
+};
+
 const BlackDragonTalismanContent = () => {
   const {
     token: { colorText },
   } = theme.useToken();
 
-  const defaultRange: number[] = [0, 5];
-  const [baofaRange, setBaofaRange] = useState(defaultRange);
-  const [umbalaRange, setUmbalaRange] = useState(defaultRange);
-  const [melukaRange, setMelukaRange] = useState(defaultRange);
-  const [titanRange, setTitanRange] = useState(defaultRange);
+  const defaultRange: [number, number] = [0, 5];
+  const tab = TAB_KEY.talismanBlackDragon;
+  const loadedSection = useTodoLoadSection(tab);
+  const baofaLoaded = useTodoLoad(tab, "Baofa");
+  const umbalaLoaded = useTodoLoad(tab, "Umbala");
+  const melukaLoaded = useTodoLoad(tab, "Meluka");
+  const titanLoaded = useTodoLoad(tab, "Titanion");
+  const [baofaRange, setBaofaRange] = useState<number[]>(() =>
+    readRange(baofaLoaded?.state.range, defaultRange, 0, 6)
+  );
+  const [umbalaRange, setUmbalaRange] = useState<number[]>(() =>
+    readRange(umbalaLoaded?.state.range, defaultRange, 0, 6)
+  );
+  const [melukaRange, setMelukaRange] = useState<number[]>(() =>
+    readRange(melukaLoaded?.state.range, defaultRange, 0, 6)
+  );
+  const [titanRange, setTitanRange] = useState<number[]>(() =>
+    readRange(titanLoaded?.state.range, defaultRange, 0, 6)
+  );
 
   const getMarkKey = (from: number, to: number) => {
     const markKey = ["0", "1", "2", "3", "4", "5", "6", "7"];
@@ -640,6 +669,15 @@ const BlackDragonTalismanContent = () => {
         },
       ]}
       mats={{ data: baofaDataSource ?? {} }}
+      todo={
+        <TodoSaveButton
+          tabKey={tab}
+          section="Baofa"
+          loaded={baofaLoaded}
+          materials={baofaDataSource ?? {}}
+          state={{ range: baofaRange }}
+        />
+      }
       tradingHouse={
         baofaDataSource && {
           data: [
@@ -692,6 +730,15 @@ const BlackDragonTalismanContent = () => {
         },
       ]}
       mats={{ data: umbalaDataSource ?? {} }}
+      todo={
+        <TodoSaveButton
+          tabKey={tab}
+          section="Umbala"
+          loaded={umbalaLoaded}
+          materials={umbalaDataSource ?? {}}
+          state={{ range: umbalaRange }}
+        />
+      }
       tradingHouse={
         umbalaDataSource && {
           data: [
@@ -744,6 +791,15 @@ const BlackDragonTalismanContent = () => {
         },
       ]}
       mats={{ data: melukaDataSource ?? {} }}
+      todo={
+        <TodoSaveButton
+          tabKey={tab}
+          section="Meluka"
+          loaded={melukaLoaded}
+          materials={melukaDataSource ?? {}}
+          state={{ range: melukaRange }}
+        />
+      }
       tradingHouse={
         melukaDataSource && {
           data: [
@@ -800,6 +856,15 @@ const BlackDragonTalismanContent = () => {
         },
       ]}
       mats={{ data: titanionDataSource ?? {} }}
+      todo={
+        <TodoSaveButton
+          tabKey={tab}
+          section="Titanion"
+          loaded={titanLoaded}
+          materials={titanionDataSource ?? {}}
+          state={{ range: titanRange }}
+        />
+      }
       tradingHouse={
         titanionDataSource && {
           data: [
@@ -851,7 +916,11 @@ const BlackDragonTalismanContent = () => {
   ];
   return (
     <div>
-      <Collapse items={items} size="small" defaultActiveKey={["3"]} />
+      <Collapse
+        items={items}
+        size="small"
+        defaultActiveKey={[SECTION_PANEL[loadedSection ?? ""] ?? "3"]}
+      />
     </div>
   );
 };

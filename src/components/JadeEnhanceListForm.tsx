@@ -41,6 +41,8 @@ interface JadeEnhanceListFormProps<TItem extends JadeEnhanceListItem> {
   maxTypes?: number;
   maxItems?: number;
   itemToggle?: JadeEnhanceToggle;
+  // Values the form starts with, e.g. a todo being loaded.
+  initialItems?: Array<JadeEnhanceGroup<TItem>>;
 }
 
 // The "Enhance List" form shared by the jade calculators: one card per jade
@@ -58,6 +60,7 @@ const JadeEnhanceListForm = <TItem extends JadeEnhanceListItem>({
   maxTypes = 2,
   maxItems = 20,
   itemToggle,
+  initialItems,
 }: JadeEnhanceListFormProps<TItem>) => {
   const renderToggle = (name: number, idx: number) =>
     itemToggle ? (
@@ -96,7 +99,7 @@ const JadeEnhanceListForm = <TItem extends JadeEnhanceListItem>({
         name="dynamic_form_complex"
         style={{ maxWidth: 600 }}
         autoComplete="off"
-        initialValues={{ items: [{}] }}
+        initialValues={{ items: initialItems ?? [{}] }}
         onValuesChange={(_, allValues) => onValuesChange(allValues)}
       >
         <Form.List name="items">

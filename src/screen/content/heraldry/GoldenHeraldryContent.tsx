@@ -7,7 +7,8 @@ import ListingCard, { ItemList } from "../../../components/ListingCard";
 import MatsReferenceTables from "../../../components/MatsReferenceTables";
 import RangeCalculatorPanel from "../../../components/RangeCalculatorPanel";
 import StatReferenceTables from "../../../components/StatReferenceTables";
-import { EmptyCommonnStat } from "../../../constants/Common.constants";
+import TodoSaveButton from "../../../components/TodoSaveButton";
+import { EmptyCommonnStat, TAB_KEY } from "../../../constants/Common.constants";
 import {
   GOLDEN_HERALDRIES,
   GOLDEN_HERALDRY_LEVELS,
@@ -15,9 +16,15 @@ import {
   GoldenHeraldryPlate,
   GoldenHeraldryPlateTable,
 } from "../../../data/heraldry/GoldenHeraldryData";
+import { useTodoLoad } from "../../../hooks/useTodoCalculator";
 import { GoldenHeraldryCraftMats } from "../../../interface/Item.interface";
 import { CommonItemStats } from "../../../interface/ItemStat.interface";
 import { combineEqStats, getStatDif } from "../../../utils/common.util";
+import {
+  readBoolean,
+  readOption,
+  readRange,
+} from "../../../utils/todoState.util";
 
 // Slider points: 0 = Don't have, 1..4 = Lv.1..Lv.4, 5 = Blessed. Blessed
 // sits on top like Black Dragon's Legend so its stat difference can still be
@@ -74,10 +81,28 @@ const getCraftFields = (
 ];
 
 const GoldenHeraldryContent = () => {
-  const [range, setRange] = useState([0, CRAFTABLE_MAX]);
-  const [heraldryKey, setHeraldryKey] = useState(GOLDEN_HERALDRIES[0].key);
-  const [plateGrade, setPlateGrade] = useState(PLATE_OPTIONS[1].grade);
-  const [countFailures, setCountFailures] = useState(false);
+  const loaded = useTodoLoad(TAB_KEY.heraldryGolden);
+  const saved = loaded?.state ?? {};
+  const [range, setRange] = useState<number[]>(() =>
+    readRange(saved.range, [0, CRAFTABLE_MAX], 0, BLESSED_LEVEL),
+  );
+  const [heraldryKey, setHeraldryKey] = useState(() =>
+    readOption(
+      saved.heraldryKey,
+      GOLDEN_HERALDRIES.map((it) => it.key),
+      GOLDEN_HERALDRIES[0].key,
+    ),
+  );
+  const [plateGrade, setPlateGrade] = useState(() =>
+    readOption(
+      saved.plateGrade,
+      PLATE_OPTIONS.map((it) => it.grade),
+      PLATE_OPTIONS[1].grade,
+    ),
+  );
+  const [countFailures, setCountFailures] = useState(() =>
+    readBoolean(saved.countFailures, false),
+  );
   const blessedInRange = range[1] === BLESSED_LEVEL;
 
   const heraldry =
@@ -268,6 +293,14 @@ const GoldenHeraldryContent = () => {
         },
       ]}
       mats={{ data: matsData, hideZero: true }}
+      todo={
+        <TodoSaveButton
+          tabKey={TAB_KEY.heraldryGolden}
+          loaded={loaded}
+          materials={matsData}
+          state={{ range, heraldryKey, plateGrade, countFailures }}
+        />
+      }
       shrinkSettings
       extra={
         <>

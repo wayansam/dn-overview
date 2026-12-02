@@ -452,10 +452,17 @@ export const RELEASE_NOTES: ReleaseNote[] = [
     link: tab(TAB_KEY.paradoxEquipment),
     date: "16-11-2026",
   },
+  {
+    type: ReleaseType.N,
+    category: "app",
+    label:
+      "Todo tab: save any calculator to a todo (optionally for a character), search them, see the total items needed, and Load one back into its calculator. Export & import included",
+    link: tab(TAB_KEY.mainTodo),
+    date: "30-11-2026",
+  },
 ];
 
 export const PLANNED_NOTES: PlannedNote[] = [
-  { type: ReleaseType.P, label: "To Do List" },
   { type: ReleaseType.P, label: "Future feature (beta)" },
   { type: ReleaseType.P, label: "Gear Info" },
 ];

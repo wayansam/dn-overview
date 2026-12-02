@@ -3,6 +3,7 @@ import Table from "antd/es/table";
 import { useCallback, useMemo, useState } from "react";
 import { makeCraftMaterialColumns } from "../../../components/CraftMaterialColumns";
 import EquipmentCalculatorPanel from "../../../components/EquipmentCalculatorPanel";
+import TodoSaveButton from "../../../components/TodoSaveButton";
 import StatReferenceTables from "../../../components/StatReferenceTables";
 import { TAB_KEY } from "../../../constants/Common.constants";
 import { EQUIPMENT } from "../../../constants/InGame.constants";
@@ -11,6 +12,7 @@ import {
   useEquipmentStatDiff,
   useInvalidRange,
 } from "../../../hooks/useEquipmentCalculator";
+import { useTodoLoad } from "../../../hooks/useTodoCalculator";
 import {
   dataNamedEODCalculator,
   NamedEODMainStatTable,
@@ -20,6 +22,12 @@ import {
 import { CommonEquipmentCalculator } from "../../../interface/Common.interface";
 import { NamedEODMaterial } from "../../../interface/Item.interface";
 import { getResource } from "../../../utils/resource.util";
+import {
+  pickRows,
+  readBoolean,
+  readKeys,
+  restoreRows,
+} from "../../../utils/todoState.util";
 
 interface NamedEODTableMaterialList {
   "Guide Star": number;
@@ -28,11 +36,20 @@ interface NamedEODTableMaterialList {
 }
 
 const NamedEODEqContent = () => {
-  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
-  const [dataSource, setDataSource] = useState<CommonEquipmentCalculator[]>(
-    dataNamedEODCalculator
+  const loaded = useTodoLoad(TAB_KEY.eqNamedEOD);
+  const saved = loaded?.state ?? {};
+  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>(() =>
+    readKeys(
+      saved.selectedRowKeys,
+      dataNamedEODCalculator.map((it) => it.key)
+    )
   );
-  const [checkedCraft, setCheckedCraft] = useState(false);
+  const [dataSource, setDataSource] = useState<CommonEquipmentCalculator[]>(() =>
+    restoreRows(saved.rows, dataNamedEODCalculator, ["from", "to"])
+  );
+  const [checkedCraft, setCheckedCraft] = useState(() =>
+    readBoolean(saved.craft, false)
+  );
 
   const invalidDtSrc = useInvalidRange(selectedRowKeys, dataSource);
 
@@ -163,6 +180,19 @@ const NamedEODEqContent = () => {
         },
       ]}
       mats={{ data: tableResource }}
+      todo={
+        <TodoSaveButton
+          tabKey={TAB_KEY.eqNamedEOD}
+          loaded={loaded}
+          materials={tableResource}
+          disabled={invalidDtSrc}
+          state={{
+            selectedRowKeys,
+            rows: pickRows(dataSource, ["from", "to"]),
+            craft: checkedCraft,
+          }}
+        />
+      }
       stats={{ statDif }}
     />
   );

@@ -6,6 +6,8 @@ import ListingCard, { ItemList } from "../../../components/ListingCard";
 import MatsReferenceTables from "../../../components/MatsReferenceTables";
 import RangeCalculatorPanel from "../../../components/RangeCalculatorPanel";
 import StatReferenceTables from "../../../components/StatReferenceTables";
+import TodoSaveButton from "../../../components/TodoSaveButton";
+import { TAB_KEY } from "../../../constants/Common.constants";
 import {
   BlueFrostBlessedTalismanStatTable,
   BlueFrostTalismanStatTable,
@@ -30,7 +32,13 @@ import {
   getStatDif,
   getSuccessRateTag,
 } from "../../../utils/common.util";
+import { useTodoLoad } from "../../../hooks/useTodoCalculator";
 import { buildRateSummary } from "../../../utils/rateSummary";
+import {
+  readBoolean,
+  readOption,
+  readRange,
+} from "../../../utils/todoState.util";
 const { Text } = Typography;
 
 interface TalismanTableMaterialList {
@@ -155,9 +163,21 @@ const marks: SliderMarks = Array.from(
 ).reduce((obj, lvl) => ({ ...obj, [lvl]: `+${lvl}` }), {});
 
 const ParadoxTalismanContent = () => {
-  const [range, setRange] = useState([0, MAX_LEVEL]);
-  const [talismanKey, setTalismanKey] = useState(PARADOX_TALISMANS[0].key);
-  const [blessed, setBlessed] = useState(false);
+  const loaded = useTodoLoad(TAB_KEY.talismanParadox);
+  const saved = loaded?.state ?? {};
+  const [range, setRange] = useState<number[]>(() =>
+    readRange(saved.range, [0, MAX_LEVEL], 0, MAX_LEVEL),
+  );
+  const [talismanKey, setTalismanKey] = useState(() =>
+    readOption(
+      saved.talismanKey,
+      PARADOX_TALISMANS.map((it) => it.key),
+      PARADOX_TALISMANS[0].key,
+    ),
+  );
+  const [blessed, setBlessed] = useState(() =>
+    readBoolean(saved.blessed, false),
+  );
 
   const talisman =
     PARADOX_TALISMANS.find((it) => it.key === talismanKey) ??
@@ -434,6 +454,14 @@ const ParadoxTalismanContent = () => {
         },
       ]}
       mats={{ data: dataSource, hideZero: true }}
+      todo={
+        <TodoSaveButton
+          tabKey={TAB_KEY.talismanParadox}
+          loaded={loaded}
+          materials={dataSource}
+          state={{ range, talismanKey, blessed }}
+        />
+      }
       rateSummary={{ items: extraInfo }}
       // Status Increase is rendered here instead of via the `stats` prop so it
       // shares one card with the Blessed cards; separate cards wrap apart on

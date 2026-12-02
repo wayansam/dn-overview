@@ -32,13 +32,19 @@ test("exports every saved part except the last opened screen", () => {
 test("round-trips through text and replaces this browser's data", () => {
   localStorage.setItem(LS_KEYS.characters, characters);
   localStorage.setItem(LS_KEYS.tasks, '{"entries":[{}, {}, {}]}');
+  localStorage.setItem(LS_KEYS.todos, '{"entries":[{}, {}]}');
   const text = backupToText(createBackup());
 
   localStorage.clear();
   localStorage.setItem(LS_KEYS.general_widgets, "old");
   localStorage.setItem(LS_KEYS.last_screen, "kept");
   const backup = parseBackup(text);
-  expect(describeBackup(backup)).toEqual({ characters: 2, ids: 1, tasks: 3 });
+  expect(describeBackup(backup)).toEqual({
+    characters: 2,
+    ids: 1,
+    tasks: 3,
+    todos: 2,
+  });
 
   restoreBackup(backup);
   expect(localStorage.getItem(LS_KEYS.characters)).toBe(characters);
@@ -85,5 +91,5 @@ test("counts nothing from broken parts", () => {
       exportedAt: "",
       data: { [LS_KEYS.characters]: "{broken" },
     })
-  ).toEqual({ characters: 0, ids: 0, tasks: 0 });
+  ).toEqual({ characters: 0, ids: 0, tasks: 0, todos: 0 });
 });

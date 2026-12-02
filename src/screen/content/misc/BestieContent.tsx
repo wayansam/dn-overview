@@ -8,6 +8,7 @@ import {
   Form,
   Grid,
   Radio,
+  Select,
   Space,
   Typography,
 } from "antd";
@@ -21,7 +22,7 @@ import {
   BestieSpiritV2TableStats,
 } from "../../../data/misc/BestieCalculatorData";
 import { CommonItemStats } from "../../../interface/ItemStat.interface";
-import { EmptyCommonnStat } from "../../../constants/Common.constants";
+import { EmptyCommonnStat, TAB_KEY } from "../../../constants/Common.constants";
 import {
   combineEqStats,
   getComparedData,
@@ -33,6 +34,13 @@ import ListingCard from "../../../components/ListingCard";
 import MaterialListTable from "../../../components/MaterialListTable";
 import MatsReferenceTables from "../../../components/MatsReferenceTables";
 import StatReferenceTables from "../../../components/StatReferenceTables";
+import TodoSaveButton from "../../../components/TodoSaveButton";
+import { useTodoLoad } from "../../../hooks/useTodoCalculator";
+import { describeRange } from "../../../utils/todoDetails.util";
+import {
+  readEnhanceGroups,
+  readOption,
+} from "../../../utils/todoState.util";
 const { Text } = Typography;
 const { useBreakpoint } = Grid;
 
@@ -51,6 +59,13 @@ interface GrowthMaterialList {
   "Shining Bestie Star": number;
   "Unbeatable Bestie Star": number;
 }
+
+// Growth uses one star type, so a todo counts only the one picked.
+const STAR_TYPES: (keyof GrowthMaterialList)[] = [
+  "Faded Bestie Star",
+  "Shining Bestie Star",
+  "Unbeatable Bestie Star",
+];
 
 interface GrowthTableRes {
   growthData?: GrowthMaterialList;
@@ -79,6 +94,23 @@ const spiritFlags = {
 const BestieContent = () => {
   const screens = useBreakpoint();
   const [formEnhance] = Form.useForm<{ items: Array<FormEnhance> }>();
+  const loaded = useTodoLoad(TAB_KEY.miscBestie);
+  const [initialItems] = useState(() =>
+    readEnhanceGroups<NonNullable<FormEnhance["listEnhance"]>[number]>(
+      loaded?.state.items,
+      {
+        types: Object.values(BESTIE_TYPE),
+        rangeMax: 30,
+        amountMax: 0,
+        choices: { version: BestieVersion },
+      }
+    )
+  );
+  // The form's values, kept for Save to Todo.
+  const [growItems, setGrowItems] = useState(initialItems);
+  const [todoStar, setTodoStar] = useState(() =>
+    readOption(loaded?.state.star, STAR_TYPES, STAR_TYPES[0])
+  );
   const [enhanceDataSource, setEnhanceDataSource] = useState<GrowthTableRes>(
     {}
   );
@@ -272,11 +304,17 @@ const BestieContent = () => {
 
   useEffect(() => {
     setEnhanceDataSource(
-      calcEnhanceDataSource([{ type: null, listEnhance: null }])
+      calcEnhanceDataSource(
+        (initialItems as FormEnhance[] | undefined) ?? [
+          { type: null, listEnhance: null },
+        ]
+      )
     );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const onValuesChange = (_: any, allValues: { items: Array<FormEnhance> }) => {
+    setGrowItems(allValues.items);
     setEnhanceDataSource(calcEnhanceDataSource(allValues.items));
   };
 
@@ -299,7 +337,7 @@ const BestieContent = () => {
             name="dynamic_form_complex"
             style={{ maxWidth: 600 }}
             autoComplete="off"
-            initialValues={{ items: [{}] }}
+            initialValues={{ items: initialItems ?? [{}] }}
             onValuesChange={onValuesChange}
           >
             <Form.List name="items">
@@ -465,7 +503,43 @@ const BestieContent = () => {
             title="Growth Material List"
             data={enhanceDataSource.growthData ?? {}}
             footer="* Growth only use one of the Bestie Star type, same for both Mount & Spirit"
+            extra={
+              <TodoSaveButton
+                tabKey={TAB_KEY.miscBestie}
+                loaded={loaded}
+                materials={{ [todoStar]: enhanceDataSource.growthData?.[todoStar] }}
+                state={{ items: growItems, star: todoStar }}
+                details={[
+                  // "Mount v2: +0 → +20" per filled row.
+                  ...(growItems ?? []).flatMap((group) =>
+                    group?.type
+                      ? (group.listEnhance ?? []).flatMap((item) =>
+                          item?.version && item.range
+                            ? [
+                                `${group.type} ${item.version}: ${describeRange(
+                                  ...item.range
+                                )}`,
+                              ]
+                            : []
+                        )
+                      : []
+                  ),
+                  `Counted as ${todoStar}`,
+                ]}
+              />
+            }
           />
+          <div style={{ marginTop: 8 }}>
+            Count in Todo as
+            <Divider type="vertical" />
+            <Select
+              aria-label="Star type for Todo"
+              value={todoStar}
+              onChange={setTodoStar}
+              style={{ width: 200 }}
+              options={STAR_TYPES.map((name) => ({ label: name, value: name }))}
+            />
+          </div>
         </div>
         <div style={{ marginRight: 10, marginBottom: 10, overflowX: "auto" }}>
           <ListingCard

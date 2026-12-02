@@ -1,7 +1,6 @@
 import type { CollapseProps } from "antd";
 import {
   Collapse,
-  Divider,
   Form,
   Grid,
   Table,
@@ -13,13 +12,17 @@ import { useEffect, useState } from "react";
 import FlagAlert from "../../../components/FlagAlert";
 import JadeEnhanceListForm from "../../../components/JadeEnhanceListForm";
 import ListingCard from "../../../components/ListingCard";
+import { MaterialListHeader } from "../../../components/MaterialListTable";
+import TodoSaveButton from "../../../components/TodoSaveButton";
 import TradingHouseCalc from "../../../components/TradingHouseCalc";
 import {
   EmptyCommonnStat,
+  TAB_KEY,
   TableResource,
 } from "../../../constants/Common.constants";
 import { COLLAPSE_JADE_TYPE } from "../../../constants/InGame.constants";
 import { reduceJadeEnhanceList } from "../../../hooks/useJadeCalculator";
+import { useTodoLoad } from "../../../hooks/useTodoCalculator";
 import { CollapseJadeCraftEnhanceMaterial } from "../../../interface/Item.interface";
 import { CommonItemStats } from "../../../interface/ItemStat.interface";
 import {
@@ -32,6 +35,8 @@ import {
   multiplyEqStats,
   typedEntries,
 } from "../../../utils/common.util";
+import { readEnhanceGroups } from "../../../utils/todoState.util";
+import { describeEnhanceGroups } from "../../../utils/todoDetails.util";
 import {
   CollapseJadeAttackStatsTable,
   CollapseJadeCraftMats,
@@ -70,6 +75,17 @@ const CollapseJadeContent = () => {
   const screens = useBreakpoint();
 
   const [formEnhance] = Form.useForm<{ items: Array<FormEnhance> }>();
+  const loaded = useTodoLoad(TAB_KEY.jadeCollapse);
+  const [initialItems] = useState(() =>
+    readEnhanceGroups<CollapseEnhanceItem>(loaded?.state.items, {
+      types: Object.values(COLLAPSE_JADE_TYPE),
+      rangeMax: 15,
+      amountMax: 20,
+      toggle: "craft",
+    })
+  );
+  // The form's values, kept for Save to Todo.
+  const [enhanceItems, setEnhanceItems] = useState(initialItems);
 
   const [enhanceDataSource, setEnhanceDataSource] = useState<MatsTableRes>({});
 
@@ -219,8 +235,9 @@ const CollapseJadeContent = () => {
 
   useEffect(() => {
     setEnhanceDataSource(
-      calcEnhanceDataSource([{ type: null, listEnhance: null }])
+      calcEnhanceDataSource(initialItems ?? [{ type: null, listEnhance: null }])
     );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const getWidthSetting = () => {
@@ -240,9 +257,11 @@ const CollapseJadeContent = () => {
               { label: "Attack", value: COLLAPSE_JADE_TYPE.ATT },
               { label: "Defense", value: COLLAPSE_JADE_TYPE.DEF },
             ]}
-            onValuesChange={(values) =>
-              setEnhanceDataSource(calcEnhanceDataSource(values.items))
-            }
+            onValuesChange={(values) => {
+              setEnhanceItems(values.items);
+              setEnhanceDataSource(calcEnhanceDataSource(values.items));
+            }}
+            initialItems={initialItems}
             errors={enhanceDataSource.errorDt}
             width={getWidthSetting()}
             range={{
@@ -259,7 +278,20 @@ const CollapseJadeContent = () => {
         </div>
 
         <div style={{ marginRight: 10, marginBottom: 10, overflowX: "auto" }}>
-          <Divider orientation="left">Material List</Divider>
+          <MaterialListHeader
+            extra={
+              <TodoSaveButton
+                tabKey={TAB_KEY.jadeCollapse}
+                loaded={loaded}
+                materials={enhanceDataSource.matsData ?? {}}
+                state={{ items: enhanceItems }}
+                details={describeEnhanceGroups(enhanceItems, {
+                  name: "craft",
+                  label: "Craft",
+                })}
+              />
+            }
+          />
           <FlagAlert
             show={!!enhanceDataSource.errorDt}
             message="Some of the item you input is not valid"

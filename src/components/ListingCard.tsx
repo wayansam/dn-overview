@@ -9,6 +9,8 @@ export interface ItemList {
   format?: boolean;
   children?: React.ReactNode;
   removeWidth?: boolean;
+  // Not shown here: warnings a calculator saves with a todo (rateSummary.tsx).
+  warnings?: string[];
 }
 interface ListingCardProps {
   title?: string;

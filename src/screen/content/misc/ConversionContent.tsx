@@ -1,5 +1,5 @@
 import { Collapse, CollapseProps, Typography } from "antd";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import ChartsCard, { ChartItem } from "../../../components/ChartsCard";
 import ConversionSuggestionPanel, {
   ConversionSuggestionMaterialInput,
@@ -8,14 +8,25 @@ import ConversionSuggestionPanel, {
 import EquipmentCalculatorPanel from "../../../components/EquipmentCalculatorPanel";
 import MaterialListTable from "../../../components/MaterialListTable";
 import StatReferenceTables from "../../../components/StatReferenceTables";
+import TodoSaveButton from "../../../components/TodoSaveButton";
 import { EmptyCommonnStat, TAB_KEY } from "../../../constants/Common.constants";
 import { EQUIPMENT } from "../../../constants/InGame.constants";
 import { useEquipmentAccumulator, useInvalidRange } from "../../../hooks/useEquipmentCalculator";
+import {
+  useEffectUnlessLoaded,
+  useTodoLoad,
+} from "../../../hooks/useTodoCalculator";
 import { dataConversionCalculator } from "../../../data/misc/ConversionCalculatorData";
 import { CommonEquipmentCalculator } from "../../../interface/Common.interface";
 import { CommonItemStats } from "../../../interface/ItemStat.interface";
 import { combineEqStats, getAllStatDesc, getComparedData } from "../../../utils/common.util";
 import { getResource } from "../../../utils/resource.util";
+import {
+  pickRows,
+  readKeys,
+  readNumber,
+  restoreRows,
+} from "../../../utils/todoState.util";
 
 const { Text } = Typography;
 
@@ -725,12 +736,23 @@ const computeSuggestionPlan = (
 };
 
 const ConversionContent = () => {
-  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
-  const [dataSource, setDataSource] = useState<CommonEquipmentCalculator[]>(
-    dataConversionCalculator
+  const loaded = useTodoLoad(TAB_KEY.miscConversion);
+  const saved = loaded?.state ?? {};
+  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>(() =>
+    readKeys(
+      saved.selectedRowKeys,
+      dataConversionCalculator.map((it) => it.key)
+    )
   );
-  const [selectFrom, setSelectFrom] = useState<number>(0);
-  const [selectTo, setSelectTo] = useState<number>(1);
+  const [dataSource, setDataSource] = useState<CommonEquipmentCalculator[]>(
+    () => restoreRows(saved.rows, dataConversionCalculator, ["from", "to"])
+  );
+  const [selectFrom, setSelectFrom] = useState<number>(() =>
+    readNumber(saved.from, 0, 0, 19)
+  );
+  const [selectTo, setSelectTo] = useState<number>(() =>
+    readNumber(saved.to, 1, 0, 19)
+  );
   const [selectStat, setSelectStat] = useState<{
     label: string;
     value: string;
@@ -743,9 +765,16 @@ const ConversionContent = () => {
   // Suggestion tool: what the player currently owns/holds. Current levels
   // are NOT tracked separately — they're read straight off `dataSource`'s
   // own "From" column, the same one the Calculate table already edits.
-  const [ownedResources, setOwnedResources] = useState<TableMaterialList>({
-    ...EMPTY_CONVERSION_MATS,
-  });
+  const [ownedResources, setOwnedResources] = useState<TableMaterialList>(
+    () => {
+      const owned = (saved.owned ?? {}) as Record<string, unknown>;
+      const next = { ...EMPTY_CONVERSION_MATS };
+      (Object.keys(next) as (keyof TableMaterialList)[]).forEach((name) => {
+        next[name] = readNumber(owned[name], next[name], 0);
+      });
+      return next;
+    }
+  );
   const [priorityStat, setPriorityStat] = useState<{
     label: string;
     value: string;
@@ -841,20 +870,24 @@ const ConversionContent = () => {
     return temp;
   }, [selectedRowKeys, dataSource, invalidDtSrc]);
 
-  useEffect(() => {
-    setDataSource((prev) =>
-      prev.map((item) => ({
-        ...item,
-        from:
-          selectFrom < item.min
-            ? item.min
-            : selectFrom >= item.max
-              ? item.max
-              : selectFrom,
-        to: selectTo > item.max ? item.max : selectTo,
-      }))
-    );
-  }, [selectFrom, selectTo]);
+  useEffectUnlessLoaded(
+    () => {
+      setDataSource((prev) =>
+        prev.map((item) => ({
+          ...item,
+          from:
+            selectFrom < item.min
+              ? item.min
+              : selectFrom >= item.max
+                ? item.max
+                : selectFrom,
+          to: selectTo > item.max ? item.max : selectTo,
+        }))
+      );
+    },
+    [selectFrom, selectTo],
+    !!loaded
+  );
 
   const chartItems = useMemo((): ChartItem[] => {
     const stat = selectStat?.value.replace("Desc", "") as keyof CommonItemStats;
@@ -978,6 +1011,21 @@ const ConversionContent = () => {
         customLabeling: getLabel,
       }}
       mats={{ data: tableResource, hideZero: true }}
+      todo={
+        <TodoSaveButton
+          tabKey={TAB_KEY.miscConversion}
+          loaded={loaded}
+          materials={tableResource}
+          disabled={invalidDtSrc}
+          state={{
+            selectedRowKeys,
+            rows: pickRows(dataSource, ["from", "to"]),
+            from: selectFrom,
+            to: selectTo,
+            owned: ownedResources,
+          }}
+        />
+      }
       stats={{ statDif }}
       extra={
         <>

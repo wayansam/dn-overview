@@ -54,15 +54,15 @@ const DataTransfer = () => {
 
   // Asks before replacing, then reloads so every screen reads the new data.
   const confirmImport = (backup: Backup) => {
-    const { characters, ids, tasks } = describeBackup(backup);
+    const { characters, ids, tasks, todos } = describeBackup(backup);
     modal.confirm({
       title: "Replace the data in this browser?",
       content: (
         <Space direction="vertical" size={4}>
           <Text>
             Backup from {formatDate(backup.exportedAt)}: {characters}{" "}
-            character(s), {ids} ID(s), {tasks} Weekly [Account] task(s), plus
-            weekly progress and settings.
+            character(s), {ids} ID(s), {tasks} Weekly [Account] task(s),{" "}
+            {todos} todo(s), plus weekly progress and settings.
           </Text>
           <Text type="secondary">
             Everything currently saved here is replaced, then the page reloads.
@@ -104,8 +104,8 @@ const DataTransfer = () => {
       {modalContextHolder}
       {messageContextHolder}
       <Text type="secondary" style={{ display: "block", marginBottom: 8 }}>
-        Move your characters, IDs, tasks and settings to another browser or
-        device. Data is only saved in this browser otherwise.
+        Move your characters, IDs, tasks, todos and settings to another
+        browser or device. Data is only saved in this browser otherwise.
       </Text>
       <Space wrap>
         <Button

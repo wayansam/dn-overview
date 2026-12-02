@@ -3,9 +3,11 @@ import { SliderMarks } from "antd/es/slider";
 import Table, { ColumnsType } from "antd/es/table";
 import { useMemo, useState } from "react";
 import RangeCalculatorPanel from "../../../components/RangeCalculatorPanel";
+import TodoSaveButton from "../../../components/TodoSaveButton";
 import TradingHouseCalc, {
   CalcDataMapped,
 } from "../../../components/TradingHouseCalc";
+import { TAB_KEY } from "../../../constants/Common.constants";
 import {
   AncientGoddesHeraDisassemblyItemTable,
   AncientGoddesHeraRequiredItemTable,
@@ -15,7 +17,13 @@ import {
   AncientGoddesHeraDisassemblyItem,
   AncientGoddesHeraRequiredItem,
 } from "../../../interface/Item.interface";
+import { useTodoLoad } from "../../../hooks/useTodoCalculator";
 import { AncientGoddesHeraStat } from "../../../interface/ItemStat.interface";
+import {
+  readBoolean,
+  readNumber,
+  readRange,
+} from "../../../utils/todoState.util";
 
 const { Text } = Typography;
 
@@ -37,11 +45,21 @@ interface BuyMaterialList {
 }
 
 const AncientHeraldryContent = () => {
-  const [heraldryData, setHeraldryData] = useState([0, 10]);
-  const [convertToFrag, setConvertToFrag] = useState<boolean>(false);
+  const loaded = useTodoLoad(TAB_KEY.heraldryAncientGoddes);
+  const saved = loaded?.state ?? {};
+  const [heraldryData, setHeraldryData] = useState<number[]>(() =>
+    readRange(saved.range, [0, 10], 0, 10)
+  );
+  const [convertToFrag, setConvertToFrag] = useState<boolean>(() =>
+    readBoolean(saved.convertToFrag, false)
+  );
   const [dt, setDt] = useState<CalcDataMapped[]>([]);
-  const [invenAB, setinvenAB] = useState<number>(0);
-  const [invenABF, setinvenABF] = useState<number>(0);
+  const [invenAB, setinvenAB] = useState<number>(() =>
+    readNumber(saved.invenAB, 0, 0)
+  );
+  const [invenABF, setinvenABF] = useState<number>(() =>
+    readNumber(saved.invenABF, 0, 0)
+  );
 
   const columnsRequired: ColumnsType<AncientGoddesHeraRequiredItem> = [
     {
@@ -279,6 +297,14 @@ const AncientHeraldryContent = () => {
         },
       ]}
       mats={{ data: ancDataSource }}
+      todo={
+        <TodoSaveButton
+          tabKey={TAB_KEY.heraldryAncientGoddes}
+          loaded={loaded}
+          materials={ancDataSource}
+          state={{ range: heraldryData, convertToFrag, invenAB, invenABF }}
+        />
+      }
       extra={
         <>
           <Card size="small" style={{ marginTop: 4, marginBottom: 4 }}>

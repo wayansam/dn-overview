@@ -12,7 +12,26 @@ interface MaterialListTableProps {
   // side-by-side under their own labels (e.g. Conversion's Enhancement/Evo
   // Legend/Enhancement Legend tables).
   title?: string;
+  // Shown at the end of the header, e.g. the Save to Todo button.
+  extra?: React.ReactNode;
 }
+
+// The "Material List" divider, with room for an action at its end so it
+// stays next to the totals it acts on.
+export const MaterialListHeader = ({
+  title = "Material List",
+  extra,
+}: {
+  title?: React.ReactNode;
+  extra?: React.ReactNode;
+}) => (
+  <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+    <Divider orientation="left" style={{ flex: 1, minWidth: 0 }}>
+      {title}
+    </Divider>
+    {extra}
+  </div>
+);
 
 // The repeated "Material List" divider + resource Table used by every
 // equipment calculator.
@@ -21,12 +40,29 @@ const MaterialListTable: React.FC<MaterialListTableProps> = ({
   hideZero,
   footer,
   title,
+  extra,
 }) => (
   <>
-    {!title && <Divider orientation="left">Material List</Divider>}
+    {!title && <MaterialListHeader extra={extra} />}
     <Table
       size={"small"}
-      title={title ? () => title : undefined}
+      title={
+        title
+          ? () => (
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  gap: 8,
+                }}
+              >
+                {title}
+                {extra}
+              </div>
+            )
+          : undefined
+      }
       dataSource={(Object.entries(data) as [string, number][])
         .filter(([, value]) => !hideZero || value !== 0)
         .map(([key, value]) => ({

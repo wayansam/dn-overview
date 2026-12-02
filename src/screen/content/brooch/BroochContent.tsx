@@ -7,6 +7,7 @@ import MatsReferenceTables, {
   MatsReferenceEntry,
 } from "../../../components/MatsReferenceTables";
 import RangeCalculatorPanel from "../../../components/RangeCalculatorPanel";
+import TodoSaveButton from "../../../components/TodoSaveButton";
 import { TAB_KEY } from "../../../constants/Common.constants";
 import {
   NerwinBroochCraftTable,
@@ -26,7 +27,9 @@ import {
   useRangeAccumulator,
   useRangeStatDiff,
 } from "../../../hooks/useJadeCalculator";
+import { useTodoLoad } from "../../../hooks/useTodoCalculator";
 import { BroochCraftMaterial } from "../../../interface/Item.interface";
+import { readBoolean, readNumber } from "../../../utils/todoState.util";
 import {
   BroochStats,
   columnCommonItemFlag,
@@ -117,9 +120,17 @@ interface BroochContentProps {
 
 const BroochContent = ({ tabKey }: BroochContentProps) => {
   const def = BROOCH_DEFINITIONS[tabKey];
-  const [from, setFrom] = useState<number>(0);
-  const [to, setTo] = useState<number>(1);
-  const [craftPower, setCraftPower] = useState(false);
+  const loaded = useTodoLoad(tabKey);
+  const saved = loaded?.state ?? {};
+  const [from, setFrom] = useState<number>(() =>
+    readNumber(saved.from, 0, 0, def.craft.length)
+  );
+  const [to, setTo] = useState<number>(() =>
+    readNumber(saved.to, 1, 0, def.craft.length)
+  );
+  const [craftPower, setCraftPower] = useState(() =>
+    readBoolean(saved.craftPower, false)
+  );
 
   const range = useMemo((): [number, number] => [from, to], [from, to]);
   const invalid = from >= to;
@@ -289,6 +300,15 @@ const BroochContent = ({ tabKey }: BroochContentProps) => {
           : []
       }
       mats={{ data: mats, hideZero: true }}
+      todo={
+        <TodoSaveButton
+          tabKey={tabKey}
+          loaded={loaded}
+          materials={mats}
+          disabled={invalid}
+          state={{ from, to, craftPower }}
+        />
+      }
       stats={{ statDif }}
       extra={
         skillInfo.length > 0 && (

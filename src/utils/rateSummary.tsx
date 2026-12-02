@@ -1,5 +1,6 @@
 import Collapse, { CollapseProps } from "antd/es/collapse";
 import ListingCard, { ItemList } from "../components/ListingCard";
+import { RATE_TAG_WARNINGS } from "./common.util";
 
 export interface RateSummaryField {
   key: string;
@@ -19,11 +20,21 @@ export function buildRateSummary(
 ): ItemList[] {
   const list: ItemList[] = [];
   const items: CollapseProps["items"] = [];
+  // Warning -> the equipment it applies to, e.g. "might fail" -> Necklace.
+  const warned = new Map<string, string[]>();
 
   Object.entries(data).forEach(([key, value]) => {
     if (!value) {
       return;
     }
+    fields.forEach((field) => {
+      const values = value[field.key]?.filter(
+        (it): it is number => typeof it === "number",
+      );
+      const warning =
+        field.tag && values && RATE_TAG_WARNINGS.get(field.tag)?.(values);
+      if (warning) warned.set(warning, [...(warned.get(warning) ?? []), key]);
+    });
     items.push({
       key,
       styles: {
@@ -59,6 +70,11 @@ export function buildRateSummary(
     list.push({
       title: "Summary",
       isHeader: true,
+      // Saved with a todo, e.g. "Necklace, Earring might fail".
+      warnings: Array.from(
+        warned,
+        ([warning, keys]) => `${keys.join(", ")} ${warning}`,
+      ),
       children: (
         <Collapse ghost key={"summary-item"} items={items} size="small" />
       ),

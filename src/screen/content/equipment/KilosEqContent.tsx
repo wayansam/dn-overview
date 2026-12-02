@@ -1,12 +1,18 @@
 import { Collapse, CollapseProps, Table } from "antd";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { makeCraftMaterialColumns } from "../../../components/CraftMaterialColumns";
 import EquipmentCalculatorPanel from "../../../components/EquipmentCalculatorPanel";
+import TodoSaveButton from "../../../components/TodoSaveButton";
+import { TAB_KEY } from "../../../constants/Common.constants";
 import { EQUIPMENT } from "../../../constants/InGame.constants";
 import {
   useEquipmentAccumulator,
   useInvalidRange,
 } from "../../../hooks/useEquipmentCalculator";
+import {
+  useEffectUnlessLoaded,
+  useTodoLoad,
+} from "../../../hooks/useTodoCalculator";
 import { dataKilosCalculator } from "../../../data/equipment/KilosCalculatorData";
 import {
   KilosT1ArmorCraftMaterial,
@@ -16,6 +22,13 @@ import {
 } from "../../../data/equipment/KilosData";
 import { KilosCalculator } from "../../../interface/Common.interface";
 import { KilosArmorCraftMaterial } from "../../../interface/Item.interface";
+import {
+  pickRows,
+  readBoolean,
+  readKeys,
+  readNumber,
+  restoreRows,
+} from "../../../utils/todoState.util";
 
 interface TableMaterialList {
   "Helm Fragment": number;
@@ -34,15 +47,44 @@ const getLabel = (item: number) => {
   return item <= 20 ? `Tier 1 +${item}` : `Tier 2 +${item - 20}`;
 };
 
+const ENHANCE_MAX =
+  KilosT1ArmorEnhanceMaterialTable.length +
+  KilosT2ArmorEnhanceMaterialTable.length;
+// Row fields kept in a todo.
+const ROW_FIELDS: (keyof KilosCalculator)[] = [
+  "from",
+  "to",
+  "craft",
+  "evoTier2",
+];
+
 const KilosEqContent = () => {
-  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
-  const [dataSource, setDataSource] =
-    useState<KilosCalculator[]>(dataKilosCalculator);
-  const [selectFrom, setSelectFrom] = useState<number>(0);
-  const [selectTo, setSelectTo] = useState<number>(20);
-  const [checkedChange, setCheckedChange] = useState(false);
-  const [checkedCraft, setCheckedCraft] = useState(false);
-  const [checkedEvo, setCheckedEvo] = useState(false);
+  const loaded = useTodoLoad(TAB_KEY.eqKilos);
+  const saved = loaded?.state ?? {};
+  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>(() =>
+    readKeys(
+      saved.selectedRowKeys,
+      dataKilosCalculator.map((it) => it.key)
+    )
+  );
+  const [dataSource, setDataSource] = useState<KilosCalculator[]>(() =>
+    restoreRows(saved.rows, dataKilosCalculator, ROW_FIELDS)
+  );
+  const [selectFrom, setSelectFrom] = useState<number>(() =>
+    readNumber(saved.from, 0, 0, ENHANCE_MAX)
+  );
+  const [selectTo, setSelectTo] = useState<number>(() =>
+    readNumber(saved.to, 20, 0, ENHANCE_MAX)
+  );
+  const [checkedChange, setCheckedChange] = useState(() =>
+    readBoolean(saved.change, false)
+  );
+  const [checkedCraft, setCheckedCraft] = useState(() =>
+    readBoolean(saved.craft, false)
+  );
+  const [checkedEvo, setCheckedEvo] = useState(() =>
+    readBoolean(saved.evo, false)
+  );
 
   const encTable = [
     ...KilosT1ArmorEnhanceMaterialTable,
@@ -175,17 +217,21 @@ const KilosEqContent = () => {
     finalizeKilosMats
   );
 
-  useEffect(() => {
-    setDataSource((prev) =>
-      prev.map((item) => ({
-        ...item,
-        from: selectFrom,
-        to: selectTo,
-        craft: checkedCraft,
-        evoTier2: checkedEvo,
-      }))
-    );
-  }, [selectFrom, selectTo, checkedCraft, checkedEvo]);
+  useEffectUnlessLoaded(
+    () => {
+      setDataSource((prev) =>
+        prev.map((item) => ({
+          ...item,
+          from: selectFrom,
+          to: selectTo,
+          craft: checkedCraft,
+          evoTier2: checkedEvo,
+        }))
+      );
+    },
+    [selectFrom, selectTo, checkedCraft, checkedEvo],
+    !!loaded
+  );
 
   const getCalculator = () => (
     <EquipmentCalculatorPanel
@@ -229,6 +275,23 @@ const KilosEqContent = () => {
         },
       ]}
       mats={{ data: tableResource }}
+      todo={
+        <TodoSaveButton
+          tabKey={TAB_KEY.eqKilos}
+          loaded={loaded}
+          materials={tableResource}
+          disabled={invalidDtSrc}
+          state={{
+            selectedRowKeys,
+            rows: pickRows(dataSource, ROW_FIELDS),
+            from: selectFrom,
+            to: selectTo,
+            craft: checkedCraft,
+            evo: checkedEvo,
+            change: checkedChange,
+          }}
+        />
+      }
     />
   );
 

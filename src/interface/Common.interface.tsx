@@ -15,6 +15,10 @@ export interface ExtraPayload {
     characterId?: string;
     isNew?: boolean;
   };
+  // Opens a calculator with a saved todo's inputs.
+  todoLoad?: {
+    todoId: string;
+  };
 }
 export interface SideBarTab {
   key: string;

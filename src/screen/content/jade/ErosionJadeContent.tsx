@@ -3,9 +3,13 @@ import { SliderMarks } from "antd/es/slider";
 import Table, { ColumnsType } from "antd/es/table";
 import { useCallback, useState } from "react";
 import RangeCalculatorPanel from "../../../components/RangeCalculatorPanel";
+import TodoSaveButton from "../../../components/TodoSaveButton";
+import { TAB_KEY } from "../../../constants/Common.constants";
 import { useRangeAccumulator } from "../../../hooks/useJadeCalculator";
+import { useTodoLoad } from "../../../hooks/useTodoCalculator";
 import { ErosionConquerorJadeMaterialTable } from "../../../data/jade/ErosionData";
 import { ErosionConquerorJadeMaterial } from "../../../interface/Item.interface";
+import { readBoolean, readRange } from "../../../utils/todoState.util";
 
 const marks: SliderMarks = {
   0: "+0",
@@ -28,9 +32,17 @@ const emptyErosionMats: ErosionConquerorTableMaterialList = {
 };
 
 const ErosionJadeContent = () => {
-  const [erosionData, setErosionData] = useState<[number, number]>([0, 10]);
-  const [checkedCraft, setCheckedCraft] = useState(false);
-  const [checkedTier, setCheckedTier] = useState(false);
+  const loaded = useTodoLoad(TAB_KEY.jadeErosion);
+  const saved = loaded?.state ?? {};
+  const [erosionData, setErosionData] = useState<[number, number]>(() =>
+    readRange(saved.range, [0, 10], 0, 20)
+  );
+  const [checkedCraft, setCheckedCraft] = useState(() =>
+    readBoolean(saved.craft, false)
+  );
+  const [checkedTier, setCheckedTier] = useState(() =>
+    readBoolean(saved.tier, false)
+  );
 
   const columnsMats: ColumnsType<ErosionConquerorJadeMaterial> = [
     {
@@ -141,6 +153,18 @@ const ErosionJadeContent = () => {
         },
       ]}
       mats={{ data: ancDataSource }}
+      todo={
+        <TodoSaveButton
+          tabKey={TAB_KEY.jadeErosion}
+          loaded={loaded}
+          materials={ancDataSource}
+          state={{
+            range: erosionData,
+            craft: checkedCraft,
+            tier: checkedTier,
+          }}
+        />
+      }
     />
   );
 

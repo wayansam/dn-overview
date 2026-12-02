@@ -4,6 +4,7 @@ import createSagaMiddleware from "redux-saga";
 import rootSaga from "./sagas";
 import { saveCharacterStore } from "./utils/characterStorage.util";
 import { saveTaskStore } from "./utils/taskStorage.util";
+import { saveTodoStore } from "./utils/todoStorage.util";
 
 const rootReducer = combineReducers(allReducers);
 const sagaMiddleware = createSagaMiddleware();
@@ -15,12 +16,13 @@ const store = configureStore({
 });
 sagaMiddleware.run(rootSaga);
 
-// Persist character and task data whenever their slice changes (immutable
+// Persist character, task and todo data whenever their slice changes (immutable
 // updates mean a reference check is enough).
 let lastCharacterState = store.getState().Character;
 let lastTaskState = store.getState().Task;
+let lastTodoState = store.getState().Todo;
 store.subscribe(() => {
-  const { Character, Task } = store.getState();
+  const { Character, Task, Todo } = store.getState();
   if (Character !== lastCharacterState) {
     lastCharacterState = Character;
     saveCharacterStore(Character);
@@ -28,6 +30,10 @@ store.subscribe(() => {
   if (Task !== lastTaskState) {
     lastTaskState = Task;
     saveTaskStore(Task);
+  }
+  if (Todo !== lastTodoState) {
+    lastTodoState = Todo;
+    saveTodoStore(Todo);
   }
 });
 

@@ -1,8 +1,9 @@
 import { Typography } from "antd";
 import Collapse, { CollapseProps } from "antd/es/collapse";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { CraftMaterialField } from "../../../components/CraftMaterialColumns";
 import EquipmentCalculatorPanel from "../../../components/EquipmentCalculatorPanel";
+import TodoSaveButton from "../../../components/TodoSaveButton";
 import { ItemList } from "../../../components/ListingCard";
 import MatsReferenceTables from "../../../components/MatsReferenceTables";
 import StatReferenceTables from "../../../components/StatReferenceTables";
@@ -12,6 +13,10 @@ import {
   useEquipmentStatDiff,
   useInvalidRange,
 } from "../../../hooks/useEquipmentCalculator";
+import {
+  useEffectUnlessLoaded,
+  useTodoLoad,
+} from "../../../hooks/useTodoCalculator";
 import {
   dataIonaCalculator,
   IonaEqEnhanceMaterialTable,
@@ -24,6 +29,12 @@ import { buildRateSummary } from "../../../utils/rateSummary";
 import { TAB_KEY } from "../../../constants/Common.constants";
 import ChartsCard, { ChartItem } from "../../../components/ChartsCard";
 import { getResource } from "../../../utils/resource.util";
+import {
+  pickRows,
+  readKeys,
+  readNumber,
+  restoreRows,
+} from "../../../utils/todoState.util";
 
 const { Text } = Typography;
 
@@ -54,11 +65,23 @@ const getLabel = (item: number) =>
   item < WHITE_DRAGON_START ? `${item}` : `White Dragon +${item - 1}`;
 
 const IonaAccContent = () => {
-  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
-  const [dataSource, setDataSource] =
-    useState<CommonEquipmentCalculator[]>(dataIonaCalculator);
-  const [selectFrom, setSelectFrom] = useState<number>(0);
-  const [selectTo, setSelectTo] = useState<number>(1);
+  const loaded = useTodoLoad(TAB_KEY.eqIonaAcc);
+  const saved = loaded?.state ?? {};
+  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>(() =>
+    readKeys(
+      saved.selectedRowKeys,
+      dataIonaCalculator.map((it) => it.key)
+    )
+  );
+  const [dataSource, setDataSource] = useState<CommonEquipmentCalculator[]>(() =>
+    restoreRows(saved.rows, dataIonaCalculator, ["from", "to"])
+  );
+  const [selectFrom, setSelectFrom] = useState<number>(() =>
+    readNumber(saved.from, 0, 0, 21)
+  );
+  const [selectTo, setSelectTo] = useState<number>(() =>
+    readNumber(saved.to, 1, 0, 21)
+  );
   const [selectStat, setSelectStat] = useState<{
     label: string;
     value: string;
@@ -70,15 +93,19 @@ const IonaAccContent = () => {
 
   const invalidDtSrc = useInvalidRange(selectedRowKeys, dataSource);
 
-  useEffect(() => {
-    setDataSource((prev) =>
-      prev.map((item) => ({
-        ...item,
-        from: selectFrom,
-        to: selectTo,
-      }))
-    );
-  }, [selectFrom, selectTo]);
+  useEffectUnlessLoaded(
+    () => {
+      setDataSource((prev) =>
+        prev.map((item) => ({
+          ...item,
+          from: selectFrom,
+          to: selectTo,
+        }))
+      );
+    },
+    [selectFrom, selectTo],
+    !!loaded
+  );
 
   const getIonaMatsTable = useCallback(
     (equipment: EQUIPMENT): IonaEqEnhanceMaterial[] => {
@@ -227,6 +254,20 @@ const IonaAccContent = () => {
         width: 180,
       }}
       mats={{ data: tableResource.res1, hideZero: true }}
+      todo={
+        <TodoSaveButton
+          tabKey={TAB_KEY.eqIonaAcc}
+          loaded={loaded}
+          materials={tableResource.res1}
+          disabled={invalidDtSrc}
+          state={{
+            selectedRowKeys,
+            rows: pickRows(dataSource, ["from", "to"]),
+            from: selectFrom,
+            to: selectTo,
+          }}
+        />
+      }
       rateSummary={{ items: extraInfo }}
       stats={{ statDif }}
       extra={

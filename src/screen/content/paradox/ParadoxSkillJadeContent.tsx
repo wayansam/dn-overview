@@ -3,7 +3,10 @@ import { useCallback, useMemo, useState } from "react";
 import { CraftMaterialField } from "../../../components/CraftMaterialColumns";
 import MatsReferenceTables from "../../../components/MatsReferenceTables";
 import RangeCalculatorPanel from "../../../components/RangeCalculatorPanel";
+import TodoSaveButton from "../../../components/TodoSaveButton";
+import { TAB_KEY } from "../../../constants/Common.constants";
 import { useRangeAccumulator } from "../../../hooks/useJadeCalculator";
+import { useTodoLoad } from "../../../hooks/useTodoCalculator";
 import {
   PARADOX_FRAGMENT,
   PARADOX_SKILL_JADE_PRICE_STONE,
@@ -13,6 +16,11 @@ import {
   ParadoxSkillJadeMaterialTable,
   ParadoxSkillJadeType,
 } from "../../../data/paradox/ParadoxShopData";
+import {
+  readBoolean,
+  readNumber,
+  readOption,
+} from "../../../utils/todoState.util";
 
 const { Text } = Typography;
 
@@ -36,10 +44,23 @@ const NOTES = [
 ];
 
 const ParadoxSkillJadeContent = () => {
-  const [jadeType, setJadeType] = useState<ParadoxSkillJadeType>("dmv");
-  const [from, setFrom] = useState<number>(0);
-  const [to, setTo] = useState<number>(10);
-  const [includeBuy, setIncludeBuy] = useState(false);
+  const loaded = useTodoLoad(TAB_KEY.paradoxSkillJade);
+  const saved = loaded?.state ?? {};
+  const max = ParadoxSkillJadeMaterialTable.length;
+  const [jadeType, setJadeType] = useState<ParadoxSkillJadeType>(() =>
+    readOption(
+      saved.jadeType,
+      PARADOX_SKILL_JADE_TYPES.map((it) => it.value),
+      "dmv"
+    )
+  );
+  const [from, setFrom] = useState<number>(() =>
+    readNumber(saved.from, 0, 0, max)
+  );
+  const [to, setTo] = useState<number>(() => readNumber(saved.to, 10, 0, max));
+  const [includeBuy, setIncludeBuy] = useState(() =>
+    readBoolean(saved.includeBuy, false)
+  );
 
   const range = useMemo((): [number, number] => [from, to], [from, to]);
   const invalid = from >= to;
@@ -106,7 +127,7 @@ const ParadoxSkillJadeContent = () => {
         to,
         onFromChange: setFrom,
         onToChange: setTo,
-        max: ParadoxSkillJadeMaterialTable.length,
+        max,
       }}
       invalid={invalid}
       selects={[
@@ -129,6 +150,15 @@ const ParadoxSkillJadeContent = () => {
         },
       ]}
       mats={{ data: mats, hideZero: true }}
+      todo={
+        <TodoSaveButton
+          tabKey={TAB_KEY.paradoxSkillJade}
+          loaded={loaded}
+          materials={mats}
+          disabled={invalid}
+          state={{ jadeType, from, to, includeBuy }}
+        />
+      }
     />
   );
 

@@ -4,7 +4,8 @@ import Table, { ColumnsType } from "antd/es/table";
 import { useCallback, useMemo, useState } from "react";
 import RangeCalculatorPanel from "../../../components/RangeCalculatorPanel";
 import ListingCard, { ItemList } from "../../../components/ListingCard";
-import { EmptyCommonnStat } from "../../../constants/Common.constants";
+import TodoSaveButton from "../../../components/TodoSaveButton";
+import { EmptyCommonnStat, TAB_KEY } from "../../../constants/Common.constants";
 import {
   useRangeAccumulator,
   useRangeStatDiff,
@@ -15,6 +16,7 @@ import {
   DeeplyVariantUJadeEnhanceMaterialTable,
   DeeplyVariantUJadeStatsTable,
 } from "../../../data/jade/DeeplyVarJadeData";
+import { useTodoLoad } from "../../../hooks/useTodoCalculator";
 import { DeeplyVariantJadeEnhanceMaterial } from "../../../interface/Item.interface";
 import { CommonItemStats } from "../../../interface/ItemStat.interface";
 import {
@@ -23,8 +25,14 @@ import {
   getComparedData,
   getStatDif,
   getSuccessRateTag,
+  RATE_TAG_WARNINGS,
   getTextEmpty,
 } from "../../../utils/common.util";
+import {
+  readBoolean,
+  readNumber,
+  readRange,
+} from "../../../utils/todoState.util";
 const { Text } = Typography;
 const { useBreakpoint } = Grid;
 
@@ -69,12 +77,28 @@ const lJadeStatsTableWithBase: CommonItemStats[] = [
 
 const DeeplyVarJadeContent = () => {
   const screens = useBreakpoint();
-  const [deepData, setDeepData] = useState<[number, number]>([0, 10]);
-  const [checkedCraft, setCheckedCraft] = useState(false);
-  const [checkedEvoL, setCheckedEvoL] = useState(false);
-  const [checkedEvoA, setCheckedEvoA] = useState(false);
-  const [selectStart, setSelectStart] = useState<number>(0);
-  const [selectEnd, setSelectEnd] = useState<number>(1);
+  const tab = TAB_KEY.jadeDeepVariant;
+  const uLoaded = useTodoLoad(tab, "Unique");
+  const lLoaded = useTodoLoad(tab, "Legend / Ancient");
+  const uSaved = uLoaded?.state ?? {};
+  const [deepData, setDeepData] = useState<[number, number]>(() =>
+    readRange(uSaved.range, [0, 10], 0, 10)
+  );
+  const [checkedCraft, setCheckedCraft] = useState(() =>
+    readBoolean(uSaved.craft, false)
+  );
+  const [checkedEvoL, setCheckedEvoL] = useState(() =>
+    readBoolean(uSaved.evoLegend, false)
+  );
+  const [checkedEvoA, setCheckedEvoA] = useState(() =>
+    readBoolean(uSaved.evoAncient, false)
+  );
+  const [selectStart, setSelectStart] = useState<number>(() =>
+    readNumber(lLoaded?.state.from, 0, 0, 50)
+  );
+  const [selectEnd, setSelectEnd] = useState<number>(() =>
+    readNumber(lLoaded?.state.to, 1, 0, 50)
+  );
 
   const getWidthSetting = () => {
     if (screens.xs) {
@@ -264,6 +288,20 @@ const DeeplyVarJadeContent = () => {
         },
       ]}
       mats={{ data: encUDataSource, hideZero: true }}
+      todo={
+        <TodoSaveButton
+          tabKey={tab}
+          section="Unique"
+          loaded={uLoaded}
+          materials={encUDataSource}
+          state={{
+            range: deepData,
+            craft: checkedCraft,
+            evoLegend: checkedEvoL,
+            evoAncient: checkedEvoA,
+          }}
+        />
+      }
       extra={
         <>
           <ListingCard title="Status Increase" data={getStatDif(uStatDif)} />
@@ -400,13 +438,21 @@ const DeeplyVarJadeContent = () => {
 
   const extraInfo: ItemList[] = useMemo(() => {
     const list: ItemList[] = [];
+    const rates = [encLDataSource.res2.length !== 0 ? 0 : 100];
+    const warning = RATE_TAG_WARNINGS.get(getSuccessRateTag)?.(rates);
     list.push({
       title: "Summary ",
       isHeader: true,
       removeWidth: true,
-      children: getSuccessRateTag("sRate", [
-        encLDataSource.res2.length !== 0 ? 0 : 100,
-      ]),
+      children: getSuccessRateTag("sRate", rates),
+      // Saved with a todo, e.g. "Enhancing to +10, +20 might fail".
+      warnings: warning
+        ? [
+            `Enhancing to ${encLDataSource.res2
+              .map((it) => `+${it.enhance}`)
+              .join(", ")} ${warning}`,
+          ]
+        : undefined,
     });
     if (encLDataSource.res2.length !== 0) {
       encLDataSource.res2.forEach((it) => {
@@ -436,6 +482,16 @@ const DeeplyVarJadeContent = () => {
       }}
       invalid={isError}
       mats={{ data: encLDataSource.res1, hideZero: true }}
+      todo={
+        <TodoSaveButton
+          tabKey={tab}
+          section="Legend / Ancient"
+          loaded={lLoaded}
+          materials={encLDataSource.res1}
+          disabled={isError}
+          state={{ from: selectStart, to: selectEnd }}
+        />
+      }
       rateSummary={{ items: extraInfo }}
       stats={{ statDif: lStatDif }}
     />

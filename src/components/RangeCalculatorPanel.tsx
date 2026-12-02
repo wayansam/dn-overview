@@ -10,9 +10,16 @@ import FlagAlert from "./FlagAlert";
 import ListingCard, { ItemList } from "./ListingCard";
 import MaterialListTable from "./MaterialListTable";
 import RangeFromTo from "./RangeFromTo";
+import { TodoPanelContext } from "./TodoSaveButton";
 import TradingHouseCalc, { CalcData } from "./TradingHouseCalc";
 import { CommonItemStats } from "../interface/ItemStat.interface";
 import { getStatDif } from "../utils/common.util";
+import {
+  describeRange,
+  describeSelects,
+  describeToggles,
+  markLabel,
+} from "../utils/todoDetails.util";
 
 const sliderStyle: React.CSSProperties = {
   display: "inline-block",
@@ -63,6 +70,9 @@ interface RangeCalculatorPanelProps {
   selects?: EquipmentModuleSelect[];
 
   mats?: { data: object; hideZero?: boolean; footer?: string };
+  // The "Save to Todo" button (TodoSaveButton), shown in the mats header.
+  // It saves the warning/info flags showing at the time with the todo.
+  todo?: React.ReactNode;
   stats?: { statDif: CommonItemStats };
   rateSummary?: { items: ItemList[] };
   tradingHouse?: {
@@ -92,12 +102,46 @@ const RangeCalculatorPanel = ({
   toggles = [],
   selects = [],
   mats,
+  todo,
   stats,
   rateSummary,
   tradingHouse,
   extra,
   shrinkSettings = false,
 }: RangeCalculatorPanelProps) => {
+  const todoWarnings = [
+    ...flags
+      .filter(
+        (flag) =>
+          flag.show && (flag.type === "warning" || flag.type === "info")
+      )
+      .map((flag) => flag.message),
+    // e.g. "Necklace, Earring might fail" from the rate summary's tags.
+    ...(rateSummary?.items.flatMap((item) => item.warnings ?? []) ?? []),
+  ];
+  // e.g. "Lv.0 → Lv.4", "Heraldry: Attack", "Include expected failures".
+  const todoDetails = [
+    ...(rangeSlider
+      ? [
+          describeRange(
+            rangeSlider.value[0],
+            rangeSlider.value[1],
+            markLabel(rangeSlider.marks)
+          ),
+        ]
+      : []),
+    ...(rangeSelect
+      ? [
+          describeRange(
+            rangeSelect.from,
+            rangeSelect.to,
+            rangeSelect.customLabeling
+          ),
+        ]
+      : []),
+    ...describeSelects(selects),
+    ...describeToggles(toggles),
+  ];
   return (
     <div style={{ display: "flex", flexDirection: "row", flexWrap: "wrap" }}>
       {rangeSlider && (
@@ -171,6 +215,15 @@ const RangeCalculatorPanel = ({
             data={mats.data}
             hideZero={mats.hideZero}
             footer={mats.footer}
+            extra={
+              todo && (
+                <TodoPanelContext.Provider
+                  value={{ warnings: todoWarnings, details: todoDetails }}
+                >
+                  {todo}
+                </TodoPanelContext.Provider>
+              )
+            }
           />
         )}
       </CalcCard>

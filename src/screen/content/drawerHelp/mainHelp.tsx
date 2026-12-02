@@ -73,6 +73,41 @@ export const mainHelpItems: HelpItem[] = [
     ),
   },
   {
+    key: TAB_KEY.mainTodo,
+    label: TAB_KEY.mainTodo,
+    children: (
+      <div>
+        <p>
+          Fill in a calculator, then use Save to Todo at its Material List
+          heading. Give it a title, and optionally a character and a note.
+          It also keeps what the calculator was set to (items, levels,
+          options), and the warnings it shows (e.g. an attempt might fail),
+          since the materials assume every attempt succeeds.
+        </p>
+        <p>
+          Click the calculator name on a todo to open that calculator again
+          with the same inputs. Saving it from there offers to update the todo
+          instead of adding a new one. Tick a todo when it's done; Edit and
+          Delete are under the ⋯ menu.
+        </p>
+        <p>
+          Items needed adds up the materials of the todos shown: narrow it
+          with the search (title, note, calculator, character or material),
+          the character filter, or Active / Done. Done todos are not counted.
+        </p>
+        <p>
+          Materials are kept as they were when saved; Load and save again to
+          refresh them after an update to the calculator.
+        </p>
+        <p>
+          The Export / Import menu moves only the todo list. Add keeps your list, Replace
+          removes it first. The backup in Setting includes todos too. Data is
+          saved in this browser only.
+        </p>
+      </div>
+    ),
+  },
+  {
     key: TAB_KEY.mainCompare,
     label: TAB_KEY.mainCompare,
     children: (

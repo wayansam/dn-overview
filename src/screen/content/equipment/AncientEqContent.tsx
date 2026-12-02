@@ -1,13 +1,19 @@
 import { Collapse, CollapseProps, Table } from "antd";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useState } from "react";
 import { makeCraftMaterialColumns } from "../../../components/CraftMaterialColumns";
 import EquipmentCalculatorPanel from "../../../components/EquipmentCalculatorPanel";
+import TodoSaveButton from "../../../components/TodoSaveButton";
+import { TAB_KEY } from "../../../constants/Common.constants";
 import { EQUIPMENT } from "../../../constants/InGame.constants";
 import {
   useEquipmentAccumulator,
   useInvalidRange,
   useSelectionFlag,
 } from "../../../hooks/useEquipmentCalculator";
+import {
+  useEffectUnlessLoaded,
+  useTodoLoad,
+} from "../../../hooks/useTodoCalculator";
 import { dataAncCalculator } from "../../../data/equipment/AncientCalculatorData";
 import {
   AncientAccessoryCraftMaterialTable,
@@ -19,6 +25,13 @@ import {
 } from "../../../data/equipment/AncientData";
 import { AncientCalculator } from "../../../interface/Common.interface";
 import { AncientArmorCraftMaterial } from "../../../interface/Item.interface";
+import {
+  pickRows,
+  readKeys,
+  readNumber,
+  readOption,
+  restoreRows,
+} from "../../../utils/todoState.util";
 
 interface TableMaterialList {
   "Helm Fragment": number;
@@ -45,14 +58,30 @@ const versionOpt = [
 ];
 
 const AncientEqContent = () => {
-  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
-  const [dataSource, setDataSource] =
-    useState<AncientCalculator[]>(dataAncCalculator);
-  const [selectVersion, setSelectVersion] = useState<string>(
-    versionOpt[0].value
+  const loaded = useTodoLoad(TAB_KEY.eqAncient);
+  const saved = loaded?.state ?? {};
+  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>(() =>
+    readKeys(
+      saved.selectedRowKeys,
+      dataAncCalculator.map((it) => it.key)
+    )
   );
-  const [selectFrom, setSelectFrom] = useState<number>(0);
-  const [selectTo, setSelectTo] = useState<number>(20);
+  const [dataSource, setDataSource] = useState<AncientCalculator[]>(() =>
+    restoreRows(saved.rows, dataAncCalculator, ["from", "to"])
+  );
+  const [selectVersion, setSelectVersion] = useState<string>(() =>
+    readOption(
+      saved.version,
+      versionOpt.map((it) => it.value),
+      versionOpt[0].value
+    )
+  );
+  const [selectFrom, setSelectFrom] = useState<number>(() =>
+    readNumber(saved.from, 0, 0, 20)
+  );
+  const [selectTo, setSelectTo] = useState<number>(() =>
+    readNumber(saved.to, 20, 0, 20)
+  );
 
   const invalidDtSrc = useInvalidRange(selectedRowKeys, dataSource);
 
@@ -175,15 +204,19 @@ const AncientEqContent = () => {
     reduceAncientRow
   );
 
-  useEffect(() => {
-    setDataSource((prev) =>
-      prev.map((item) => ({
-        ...item,
-        from: selectFrom,
-        to: selectTo,
-      }))
-    );
-  }, [selectFrom, selectTo]);
+  useEffectUnlessLoaded(
+    () => {
+      setDataSource((prev) =>
+        prev.map((item) => ({
+          ...item,
+          from: selectFrom,
+          to: selectTo,
+        }))
+      );
+    },
+    [selectFrom, selectTo],
+    !!loaded
+  );
 
   const getCalculator = () => (
     <EquipmentCalculatorPanel
@@ -223,6 +256,21 @@ const AncientEqContent = () => {
         },
       ]}
       mats={{ data: tableResource }}
+      todo={
+        <TodoSaveButton
+          tabKey={TAB_KEY.eqAncient}
+          loaded={loaded}
+          materials={tableResource}
+          disabled={invalidDtSrc}
+          state={{
+            selectedRowKeys,
+            rows: pickRows(dataSource, ["from", "to"]),
+            version: selectVersion,
+            from: selectFrom,
+            to: selectTo,
+          }}
+        />
+      }
     />
   );
 

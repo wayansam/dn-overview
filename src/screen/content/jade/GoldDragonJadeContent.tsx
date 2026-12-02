@@ -1,9 +1,10 @@
 import { Collapse, CollapseProps, Typography } from "antd";
 import Table, { ColumnsType } from "antd/es/table";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import EquipmentCalculatorPanel from "../../../components/EquipmentCalculatorPanel";
+import TodoSaveButton from "../../../components/TodoSaveButton";
 import { ItemList } from "../../../components/ListingCard";
-import { EmptyCommonnStat } from "../../../constants/Common.constants";
+import { EmptyCommonnStat, TAB_KEY } from "../../../constants/Common.constants";
 import { EQUIPMENT } from "../../../constants/InGame.constants";
 import {
   GoldDragonJadeCraftMaterial,
@@ -17,6 +18,10 @@ import {
   useSelectedRows,
   useSelectionFlag,
 } from "../../../hooks/useEquipmentCalculator";
+import {
+  useEffectUnlessLoaded,
+  useTodoLoad,
+} from "../../../hooks/useTodoCalculator";
 import { GoldDragonJadeCalculator } from "../../../interface/Common.interface";
 import { GoldDragonJadeEnhanceMaterial } from "../../../interface/Item.interface";
 import { CommonItemStats } from "../../../interface/ItemStat.interface";
@@ -28,6 +33,13 @@ import {
   getTextEmpty,
 } from "../../../utils/common.util";
 import { buildRateSummary } from "../../../utils/rateSummary";
+import {
+  pickRows,
+  readBoolean,
+  readKeys,
+  readNumber,
+  restoreRows,
+} from "../../../utils/todoState.util";
 const { Text } = Typography;
 
 type JadePart =
@@ -150,13 +162,26 @@ const getStatsTable = (equipment: EQUIPMENT) =>
   partStatsTables[equipment as JadePart] ?? [];
 
 const GoldDragonJadeContent = () => {
-  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
-  const [dataSource, setDataSource] = useState<GoldDragonJadeCalculator[]>(
-    dataGoldDragonJadeCalculator
+  const loaded = useTodoLoad(TAB_KEY.jadeGoldDragon);
+  const saved = loaded?.state ?? {};
+  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>(() =>
+    readKeys(
+      saved.selectedRowKeys,
+      dataGoldDragonJadeCalculator.map((it) => it.key)
+    )
   );
-  const [selectFrom, setSelectFrom] = useState<number>(0);
-  const [selectTo, setSelectTo] = useState<number>(0);
-  const [checkedCraft, setCheckedCraft] = useState(false);
+  const [dataSource, setDataSource] = useState<GoldDragonJadeCalculator[]>(() =>
+    restoreRows(saved.rows, dataGoldDragonJadeCalculator, ["from", "to", "craft"])
+  );
+  const [selectFrom, setSelectFrom] = useState<number>(() =>
+    readNumber(saved.from, 0, 0, 10)
+  );
+  const [selectTo, setSelectTo] = useState<number>(() =>
+    readNumber(saved.to, 0, 0, 10)
+  );
+  const [checkedCraft, setCheckedCraft] = useState(() =>
+    readBoolean(saved.craft, false)
+  );
 
   // From === To is allowed: that row skips enhancing (e.g. craft only).
   const invalidDtSrc = useSelectionFlag(
@@ -170,16 +195,20 @@ const GoldDragonJadeContent = () => {
     (row) => row.to > 5
   );
 
-  useEffect(() => {
-    setDataSource((prev) =>
-      prev.map((item) => ({
-        ...item,
-        from: selectFrom,
-        to: selectTo,
-        craft: checkedCraft,
-      }))
-    );
-  }, [selectFrom, selectTo, checkedCraft]);
+  useEffectUnlessLoaded(
+    () => {
+      setDataSource((prev) =>
+        prev.map((item) => ({
+          ...item,
+          from: selectFrom,
+          to: selectTo,
+          craft: checkedCraft,
+        }))
+      );
+    },
+    [selectFrom, selectTo, checkedCraft],
+    !!loaded
+  );
 
   const reduceRow = useCallback(
     (
@@ -295,6 +324,21 @@ const GoldDragonJadeContent = () => {
         },
       ]}
       mats={{ data: tableResource.res1, hideZero: true }}
+      todo={
+        <TodoSaveButton
+          tabKey={TAB_KEY.jadeGoldDragon}
+          loaded={loaded}
+          materials={tableResource.res1}
+          disabled={invalidDtSrc}
+          state={{
+            selectedRowKeys,
+            rows: pickRows(dataSource, ["from", "to", "craft"]),
+            from: selectFrom,
+            to: selectTo,
+            craft: checkedCraft,
+          }}
+        />
+      }
       rateSummary={{ items: extraInfo }}
       stats={{ statDif }}
       tradingHouse={{

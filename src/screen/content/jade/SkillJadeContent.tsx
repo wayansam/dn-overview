@@ -11,7 +11,9 @@ import {
   DMFDJSkillMaterialTable,
   DMFDJSkillStatTable,
 } from "../../../data/jade/SkillJadeData";
+import { TAB_KEY } from "../../../constants/Common.constants";
 import { useAppSelector } from "../../../hooks";
+import { useTodoLoadSection } from "../../../hooks/useTodoCalculator";
 import { SkillJadeEnhanceMaterial } from "../../../interface/Item.interface";
 import { SkillJadeStat } from "../../../interface/ItemStat.interface";
 import { getTextEmpty } from "../../../utils/common.util";
@@ -22,7 +24,7 @@ const SkillJadeContent = () => {
   const skillJadeScreen = useAppSelector(
     (state) => state.UIState.selectedSideBar.payload?.skillJadeScreen
   );
-  const activeKey = useRef(skillJadeScreen?.tabOpen || ["8"]);
+  const loadedSection = useTodoLoadSection(TAB_KEY.jadeSkill);
   const getColumnsStats = (showCd?: boolean): ColumnsType<SkillJadeStat> => {
     const cdData: ColumnsType<SkillJadeStat> = showCd
       ? [
@@ -241,6 +243,7 @@ const SkillJadeContent = () => {
       label: "Dreamy Dragon Jade",
       children: (
         <SkillJadeCalcComp
+          todoSection="Dreamy Dragon Jade"
           matsTable={DMFDJSkillMaterialTable}
           statsTable={DMFDJSkillStatTable}
           lFragName={"Dreamy Core"}
@@ -253,6 +256,7 @@ const SkillJadeContent = () => {
       label: "Blood Moon Dragon Jade",
       children: (
         <SkillJadeCalcComp
+          todoSection="Blood Moon Dragon Jade"
           matsTable={DMFDJSkillMaterialTable}
           statsTable={DMFDJSkillStatTable}
           lFragName={"Blood Moon Core"}
@@ -265,6 +269,7 @@ const SkillJadeContent = () => {
       label: "Verdure Dragon Jade",
       children: (
         <SkillJadeCalcComp
+          todoSection="Verdure Dragon Jade"
           matsTable={DMFDJSkillMaterialTable}
           statsTable={DMFDJSkillStatTable}
           lFragName={"Verdure Core"}
@@ -277,6 +282,7 @@ const SkillJadeContent = () => {
       label: "Ancient Dragon Jade",
       children: (
         <SkillJadeCalcComp
+          todoSection="Ancient Dragon Jade"
           matsTable={AncientDJSkillMaterialTable}
           statsTable={AncientDJSkillStatTable}
           lFragName={"Ancient Broken Dragon Jade Fragments"}
@@ -291,6 +297,7 @@ const SkillJadeContent = () => {
       label: "Dimensional Dragon Jade",
       children: (
         <SkillJadeCalcComp
+          todoSection="Dimensional Dragon Jade"
           matsTable={DimeOtherDJSkillMaterialTable}
           statsTable={DimeOtherDJSkillStatTable}
           lFragName={"Dimensional Core"}
@@ -303,6 +310,7 @@ const SkillJadeContent = () => {
       label: "Otherworldly Dragon Jade",
       children: (
         <SkillJadeCalcComp
+          todoSection="Otherworldly Dragon Jade"
           matsTable={DimeOtherDJSkillMaterialTable}
           statsTable={DimeOtherDJSkillStatTable}
           lFragName={"Otherworldly Core"}
@@ -311,6 +319,12 @@ const SkillJadeContent = () => {
       ),
     },
   ];
+
+  // A loaded todo opens its jade's panel.
+  const loadedPanel = items.find((it) => it.label === loadedSection)?.key;
+  const activeKey = useRef(
+    skillJadeScreen?.tabOpen || [loadedPanel ? String(loadedPanel) : "8"]
+  );
 
   return (
     <div>

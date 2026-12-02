@@ -85,6 +85,7 @@ export const describeBackup = (backup: Backup) => ({
   characters: countOf(backup.data[LS_KEYS.characters], "characters"),
   ids: countOf(backup.data[LS_KEYS.characters], "groups"),
   tasks: countOf(backup.data[LS_KEYS.tasks], "entries"),
+  todos: countOf(backup.data[LS_KEYS.todos], "entries"),
 });
 
 // Replaces this browser's saved data with the backup's. Parts missing from

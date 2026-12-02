@@ -1,8 +1,9 @@
 import { Typography } from "antd";
 import Collapse, { CollapseProps } from "antd/es/collapse";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { CraftMaterialField } from "../../../components/CraftMaterialColumns";
 import EquipmentCalculatorPanel from "../../../components/EquipmentCalculatorPanel";
+import TodoSaveButton from "../../../components/TodoSaveButton";
 import { ItemList } from "../../../components/ListingCard";
 import MatsReferenceTables from "../../../components/MatsReferenceTables";
 import StatReferenceTables from "../../../components/StatReferenceTables";
@@ -26,6 +27,10 @@ import {
   useInvalidRange,
   useSelectionFlag,
 } from "../../../hooks/useEquipmentCalculator";
+import {
+  useEffectUnlessLoaded,
+  useTodoLoad,
+} from "../../../hooks/useTodoCalculator";
 import { BoneCalculator } from "../../../interface/Common.interface";
 import { GoldDragonEqEnhanceMaterial } from "../../../interface/Item.interface";
 import {
@@ -35,6 +40,12 @@ import {
 } from "../../../utils/common.util";
 import { buildRateSummary } from "../../../utils/rateSummary";
 import { getResource } from "../../../utils/resource.util";
+import {
+  pickRows,
+  readKeys,
+  readNumber,
+  restoreRows,
+} from "../../../utils/todoState.util";
 
 const { Text } = Typography;
 
@@ -85,24 +96,40 @@ const matsFields: CraftMaterialField<GoldDragonEqEnhanceMaterial>[] = [
 ];
 
 const GoldDragonEqContent = () => {
-  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
-  const [dataSource, setDataSource] =
-    useState<BoneCalculator[]>(dataGoldCalculator);
-  const [selectFrom, setSelectFrom] = useState<number>(0);
-  const [selectTo, setSelectTo] = useState<number>(1);
+  const loaded = useTodoLoad(TAB_KEY.eqGoldDragon);
+  const saved = loaded?.state ?? {};
+  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>(() =>
+    readKeys(
+      saved.selectedRowKeys,
+      dataGoldCalculator.map((it) => it.key)
+    )
+  );
+  const [dataSource, setDataSource] = useState<BoneCalculator[]>(() =>
+    restoreRows(saved.rows, dataGoldCalculator, ["from", "to"])
+  );
+  const [selectFrom, setSelectFrom] = useState<number>(() =>
+    readNumber(saved.from, 0, 0, 20)
+  );
+  const [selectTo, setSelectTo] = useState<number>(() =>
+    readNumber(saved.to, 1, 0, 20)
+  );
 
   const invalidDtSrc = useInvalidRange(selectedRowKeys, dataSource);
   const riskDtSrc = useSelectionFlag(selectedRowKeys, dataSource, (row) => row.to > 3);
 
-  useEffect(() => {
-    setDataSource((prev) =>
-      prev.map((item) => ({
-        ...item,
-        from: selectFrom,
-        to: selectTo,
-      }))
-    );
-  }, [selectFrom, selectTo]);
+  useEffectUnlessLoaded(
+    () => {
+      setDataSource((prev) =>
+        prev.map((item) => ({
+          ...item,
+          from: selectFrom,
+          to: selectTo,
+        }))
+      );
+    },
+    [selectFrom, selectTo],
+    !!loaded
+  );
 
   const emptyGoldDragonMats: { res1: TableMaterialList; res2: ExtraData } = {
     res1: { "Scale Powder": 0, "Plate Powder": 0, "Jewel Fragment": 0, Gold: 0 },
@@ -250,6 +277,20 @@ const GoldDragonEqContent = () => {
         },
       ]}
       mats={{ data: tableResource.res1, hideZero: true }}
+      todo={
+        <TodoSaveButton
+          tabKey={TAB_KEY.eqGoldDragon}
+          loaded={loaded}
+          materials={tableResource.res1}
+          disabled={invalidDtSrc}
+          state={{
+            selectedRowKeys,
+            rows: pickRows(dataSource, ["from", "to"]),
+            from: selectFrom,
+            to: selectTo,
+          }}
+        />
+      }
       rateSummary={{ items: extraInfo }}
       stats={{ statDif }}
       tradingHouse={{

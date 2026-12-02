@@ -757,8 +757,14 @@ export const getColumnsStats = ({
   ];
 };
 
+// What each rate tag warns about, shared by the tag and by the warnings a
+// todo keeps (rateSummary.tsx).
+const mightFail = (dt: number[]) => dt.some((it) => it < 100);
+const mightBreak = (dt: number[]) => dt.some((it) => it > 0);
+const mightDeduct = (dt: number[]) => dt.some((it) => it > 0);
+
 export const getSuccessRateTag = (key: string, dt: Array<number>) => {
-  const another100 = dt.some((it) => it < 100);
+  const another100 = mightFail(dt);
   return another100 ? (
     <Tag
       key={`tag-fail-${key}`}
@@ -779,7 +785,7 @@ export const getSuccessRateTag = (key: string, dt: Array<number>) => {
 };
 
 export const getBreakTag = (key: string, dt: number[]) => {
-  const canBreak = dt.some((it) => it > 0);
+  const canBreak = mightBreak(dt);
   return canBreak ? (
     <Tag key={`tag-break-${key}`} icon={<MinusCircleOutlined />} color="error">
       might break
@@ -788,7 +794,7 @@ export const getBreakTag = (key: string, dt: number[]) => {
 };
 
 export const getDeductTag = (key: string, dt: number[]) => {
-  const canReduce = dt.some((it) => it > 0);
+  const canReduce = mightDeduct(dt);
   return canReduce ? (
     <Tag
       key={`tag-minus-${key}`}
@@ -799,6 +805,16 @@ export const getDeductTag = (key: string, dt: number[]) => {
     </Tag>
   ) : undefined;
 };
+
+// The tag's warning text when its condition holds, e.g. "might fail".
+export const RATE_TAG_WARNINGS = new Map<
+  (key: string, dt: number[]) => React.ReactNode,
+  (dt: number[]) => string | undefined
+>([
+  [getSuccessRateTag, (dt) => (mightFail(dt) ? "might fail" : undefined)],
+  [getBreakTag, (dt) => (mightBreak(dt) ? "might break" : undefined)],
+  [getDeductTag, (dt) => (mightDeduct(dt) ? "might -1 on fail" : undefined)],
+]);
 
 export function combineEqStats(
   a: CommonItemStats,

@@ -3,6 +3,8 @@ import { ColumnsType } from "antd/es/table";
 import { useMemo, useState } from "react";
 import RangeCalculatorPanel from "../../../components/RangeCalculatorPanel";
 import ListingCard from "../../../components/ListingCard";
+import TodoSaveButton from "../../../components/TodoSaveButton";
+import { TAB_KEY } from "../../../constants/Common.constants";
 import {
   EternalChaosTalismanStatTable,
   EternalPainTalismanMatsTable,
@@ -19,7 +21,12 @@ import {
   EternalPainTalismanStat,
   EternalWorldTalismanStat,
 } from "../../../interface/ItemStat.interface";
+import {
+  useTodoLoad,
+  useTodoLoadSection,
+} from "../../../hooks/useTodoCalculator";
 import { getComparedData, getTextEmpty } from "../../../utils/common.util";
+import { readRange } from "../../../utils/todoState.util";
 const { Text } = Typography;
 
 interface WorldTableMaterialList {
@@ -32,9 +39,20 @@ interface PainTableMaterialList {
   Gold: number;
 }
 
+// Calculator panel of each todo section.
+const SECTION_PANEL: Record<string, string> = { World: "3", Pain: "4" };
+
 const ExternalTalismanContent = () => {
-  const [worldData, setWorldData] = useState([0, 10]);
-  const [painData, setPainData] = useState([0, 5]);
+  const tab = TAB_KEY.talismanEternal;
+  const loadedSection = useTodoLoadSection(tab);
+  const worldLoaded = useTodoLoad(tab, "World");
+  const painLoaded = useTodoLoad(tab, "Pain");
+  const [worldData, setWorldData] = useState<number[]>(() =>
+    readRange(worldLoaded?.state.range, [0, 10], 0, 10)
+  );
+  const [painData, setPainData] = useState<number[]>(() =>
+    readRange(painLoaded?.state.range, [0, 5], 0, 5)
+  );
 
   const getRemarks = (N: number) => {
     const temp = Array.from({ length: N }, (_, i) => (i + 1).toString());
@@ -458,6 +476,15 @@ const ExternalTalismanContent = () => {
         marks: getRemarks(10),
       }}
       mats={{ data: worldDataSource }}
+      todo={
+        <TodoSaveButton
+          tabKey={tab}
+          section="World"
+          loaded={worldLoaded}
+          materials={worldDataSource}
+          state={{ range: worldData }}
+        />
+      }
       tradingHouse={{
         data: [
           {
@@ -535,6 +562,15 @@ const ExternalTalismanContent = () => {
         marks: getRemarks(5),
       }}
       mats={{ data: painDataSource }}
+      todo={
+        <TodoSaveButton
+          tabKey={tab}
+          section="Pain"
+          loaded={painLoaded}
+          materials={painDataSource}
+          state={{ range: painData }}
+        />
+      }
       tradingHouse={{
         data: [
           {
@@ -585,7 +621,11 @@ const ExternalTalismanContent = () => {
   ];
   return (
     <div>
-      <Collapse items={items} size="small" defaultActiveKey={["3"]} />
+      <Collapse
+        items={items}
+        size="small"
+        defaultActiveKey={[SECTION_PANEL[loadedSection ?? ""] ?? "3"]}
+      />
     </div>
   );
 };

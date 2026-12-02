@@ -1,9 +1,15 @@
 import { Alert, Card, Slider, Space, Table, Typography } from "antd";
 import { SliderMarks } from "antd/es/slider";
 import { useMemo, useState } from "react";
+import { TAB_KEY } from "../constants/Common.constants";
+import { useTodoLoad } from "../hooks/useTodoCalculator";
 import { SkillJadeEnhanceMaterial } from "../interface/Item.interface";
 import { SkillJadeStat } from "../interface/ItemStat.interface";
 import { columnsResource } from "../utils/common.util";
+import { describeRange } from "../utils/todoDetails.util";
+import { readRange } from "../utils/todoState.util";
+import { MaterialListHeader } from "./MaterialListTable";
+import TodoSaveButton from "./TodoSaveButton";
 import TradingHouseCalc from "./TradingHouseCalc";
 
 const { Text } = Typography;
@@ -42,6 +48,8 @@ const marks: SliderMarks = {
     label: <strong>+15</strong>,
   },
 };
+
+const FAIL_WARNING = "From +11 onward, the enhancement might fail";
 
 const getStatDiff = (arr: SkillJadeStat[], min: number, max: number) => {
   const dt1 = arr.length > min ? arr[min] : undefined;
@@ -86,6 +94,8 @@ interface SkillJadeCalcCompProps {
   hFragName: string;
   hideCD?: boolean;
   hideTH?: boolean;
+  // Which jade this is in the Skill Jade tab's todos, e.g. "Dreamy Dragon Jade".
+  todoSection: string;
 }
 
 const SkillJadeCalcComp = ({
@@ -95,8 +105,12 @@ const SkillJadeCalcComp = ({
   hFragName,
   hideCD,
   hideTH,
+  todoSection,
 }: SkillJadeCalcCompProps) => {
-  const [data, setData] = useState([0, 10]);
+  const loaded = useTodoLoad(TAB_KEY.jadeSkill, todoSection);
+  const [data, setData] = useState<number[]>(() =>
+    readRange(loaded?.state.range, [0, 10], 0, 15)
+  );
 
   const showWarning = useMemo(() => {
     return data.some((dt) => dt > 10);
@@ -167,18 +181,35 @@ const SkillJadeCalcComp = ({
           vertical
           range
           marks={marks}
-          defaultValue={[0, 10]}
+          defaultValue={data}
           max={15}
           min={0}
           onChangeComplete={onAfterChange}
         />
       </div>
       <div>
+        <MaterialListHeader
+          extra={
+            <TodoSaveButton
+              tabKey={TAB_KEY.jadeSkill}
+              section={todoSection}
+              loaded={loaded}
+              materials={{
+                [lFragName]: dataSource.lFragName,
+                [hFragName]: dataSource.hFragName,
+                Gold: dataSource.Gold,
+              }}
+              state={{ range: data }}
+              details={[describeRange(data[0], data[1])]}
+              warnings={showWarning ? [FAIL_WARNING] : []}
+            />
+          }
+        />
         {showWarning && (
           <div>
             <Alert
               banner
-              message="From +11 onward, the enhancement might fail"
+              message={FAIL_WARNING}
               type="warning"
             />
           </div>

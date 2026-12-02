@@ -1,7 +1,8 @@
 import Collapse, { CollapseProps } from "antd/es/collapse";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { CraftMaterialField } from "../../../components/CraftMaterialColumns";
 import EquipmentCalculatorPanel from "../../../components/EquipmentCalculatorPanel";
+import TodoSaveButton from "../../../components/TodoSaveButton";
 import { BasicOpt, makeEquipmentSelectColumn } from "../../../components/EquipmentTable";
 import MatsReferenceTables from "../../../components/MatsReferenceTables";
 import StatReferenceTables from "../../../components/StatReferenceTables";
@@ -12,6 +13,10 @@ import {
   useEquipmentStatDiff,
   useInvalidRange,
 } from "../../../hooks/useEquipmentCalculator";
+import {
+  useEffectUnlessLoaded,
+  useTodoLoad,
+} from "../../../hooks/useTodoCalculator";
 import {
   SpunGoldEqEnhanceMaterialArmorTable,
   SpunGoldEqEnhanceMaterialWeapTable,
@@ -30,6 +35,12 @@ import {
 import { CommonEquipmentCalculator } from "../../../interface/Common.interface";
 import { SpunGoldEqEnhanceMaterial } from "../../../interface/Item.interface";
 import { getResource } from "../../../utils/resource.util";
+import {
+  pickRows,
+  readKeys,
+  readNumber,
+  restoreRows,
+} from "../../../utils/todoState.util";
 
 interface TableMaterialList {
   "Shattered Armor Crystal": number;
@@ -71,38 +82,57 @@ const matsFields: CraftMaterialField<SpunGoldEqEnhanceMaterial>[] = [
 ];
 
 const SpunGoldEqContent = () => {
-  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
+  const loaded = useTodoLoad(TAB_KEY.eqSpunGold);
+  const saved = loaded?.state ?? {};
+  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>(() =>
+    readKeys(
+      saved.selectedRowKeys,
+      dataGoldSpunCalculator.map((it) => it.key)
+    )
+  );
   const [dataSource, setDataSource] = useState<
     CommonEquipmentCalculator<{ craft: number }>[]
-  >(dataGoldSpunCalculator);
-  const [selectFrom, setSelectFrom] = useState<number>(0);
-  const [selectTo, setSelectTo] = useState<number>(0);
-  const [selectCr, setSelectCr] = useState<number>(0);
+  >(() =>
+    restoreRows(saved.rows, dataGoldSpunCalculator, ["from", "to", "craft"])
+  );
+  const [selectFrom, setSelectFrom] = useState<number>(() =>
+    readNumber(saved.from, 0, 0, 10)
+  );
+  const [selectTo, setSelectTo] = useState<number>(() =>
+    readNumber(saved.to, 0, 0, 10)
+  );
+  const [selectCr, setSelectCr] = useState<number>(() =>
+    readNumber(saved.craftTier, 0)
+  );
 
   const invalidEnhanceSteps = useInvalidRange(selectedRowKeys, dataSource);
 
-  useEffect(() => {
-    const getCraftValue = (
-      eq: EQUIPMENT,
-      selected: number,
-      current: number
-    ) => {
-      const craftOpt = SpunOption.find((it) => it.key.includes(eq));
-      if (craftOpt) {
-        const found = craftOpt?.option?.find((i) => i.value === selected);
-        return found ? found.value : current;
-      }
-      return 0;
-    };
-    setDataSource((prev) =>
-      prev.map((item) => ({
-        ...item,
-        from: selectFrom,
-        to: selectTo,
-        craft: getCraftValue(item.equipment, selectCr, item.craft),
-      }))
-    );
-  }, [selectFrom, selectTo, selectCr]);
+  useEffectUnlessLoaded(
+    () => {
+      const getCraftValue = (
+        eq: EQUIPMENT,
+        selected: number,
+        current: number
+      ) => {
+        const craftOpt = SpunOption.find((it) => it.key.includes(eq));
+        if (craftOpt) {
+          const found = craftOpt?.option?.find((i) => i.value === selected);
+          return found ? found.value : current;
+        }
+        return 0;
+      };
+      setDataSource((prev) =>
+        prev.map((item) => ({
+          ...item,
+          from: selectFrom,
+          to: selectTo,
+          craft: getCraftValue(item.equipment, selectCr, item.craft),
+        }))
+      );
+    },
+    [selectFrom, selectTo, selectCr],
+    !!loaded
+  );
 
   const getSpunGoldMatsTable = useCallback(
     (equipment: EQUIPMENT): SpunGoldEqEnhanceMaterial[] => {
@@ -262,6 +292,21 @@ const SpunGoldEqContent = () => {
         },
       ]}
       mats={{ data: tableResource, hideZero: true }}
+      todo={
+        <TodoSaveButton
+          tabKey={TAB_KEY.eqSpunGold}
+          loaded={loaded}
+          materials={tableResource}
+          disabled={invalidEnhanceSteps}
+          state={{
+            selectedRowKeys,
+            rows: pickRows(dataSource, ["from", "to", "craft"]),
+            from: selectFrom,
+            to: selectTo,
+            craftTier: selectCr,
+          }}
+        />
+      }
       stats={{ statDif }}
       tradingHouse={{
         data: [{ name: "Dim. Vestige", amt: tableResource["Dim. Vestige"] }],

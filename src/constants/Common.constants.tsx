@@ -10,6 +10,7 @@ export const TAB_KEY = {
   mainId: "ID",
   mainCharacter: "Character",
   mainTask: "Task",
+  mainTodo: "Todo",
   mainCompare: "Compare Equipment",
   setting: "Setting",
   stageNSTG: "Night Shadow Training Ground",
@@ -64,6 +65,10 @@ export const TAB_GROUP_LIST: SideBarGroupTab[] = [
       {
         key: TAB_KEY.mainTask,
         name: TAB_KEY.mainTask,
+      },
+      {
+        key: TAB_KEY.mainTodo,
+        name: TAB_KEY.mainTodo,
       },
       {
         key: TAB_KEY.mainCompare,

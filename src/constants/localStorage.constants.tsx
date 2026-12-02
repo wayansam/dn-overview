@@ -8,4 +8,5 @@ export enum LS_KEYS {
   character_columns = "CHARACTER_COLUMNS_DN",
   general_widgets = "GENERAL_WIDGETS_DN",
   tasks = "TASKS_DN",
+  todos = "TODOS_DN",
 }
