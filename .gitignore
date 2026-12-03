@@ -24,3 +24,4 @@ yarn-error.log*
 
 # ui-review skill: raw Lighthouse reports and screenshots
 /ui-review/raw
+/.playwright-mcp
