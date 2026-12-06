@@ -5,10 +5,12 @@ import { getServerTimestamp } from "./weeklyReset.util";
 const BACKUP_APP = "dn-overview";
 const BACKUP_VERSION = 1;
 
-// Everything saved in this browser except the last opened screen, which
-// belongs to the device.
+// Everything saved in this browser except what belongs to the device: the
+// last opened screen and the newest release note seen here.
+const DEVICE_KEYS: string[] = [LS_KEYS.last_screen, LS_KEYS.last_seen_release];
+
 export const BACKUP_KEYS: string[] = Object.values(LS_KEYS).filter(
-  (key) => key !== LS_KEYS.last_screen,
+  (key) => !DEVICE_KEYS.includes(key),
 );
 
 export interface Backup {

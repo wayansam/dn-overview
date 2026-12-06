@@ -56,7 +56,7 @@ import {
 } from "../../../data/jade/lunarData";
 import { useAppSelector } from "../../../hooks";
 import { PHONE_QUERY, useMediaQuery } from "../../../hooks/useMediaQuery";
-import { reduceJadeEnhanceList } from "../../../hooks/useJadeCalculator";
+import { isEnhanceListUntouched, reduceJadeEnhanceList } from "../../../hooks/useJadeCalculator";
 import {
   useEffectUnlessLoaded,
   useTodoLoad,
@@ -835,6 +835,11 @@ const LunarJadeCalculatorContent = () => {
     );
     const materials = (
       <>
+        <FlagAlert
+          show={selectedRowKeys.length === 0}
+          message="Tick the equipment you want to calculate"
+          type="info"
+        />
         <MaterialListTable
           data={craftResource.mats}
           hideZero
@@ -1115,6 +1120,11 @@ const LunarJadeCalculatorContent = () => {
           show={!!enhanceDataSource.errorDt}
           message="Some of the item you input is not valid"
           type="warning"
+        />
+        <FlagAlert
+          show={isEnhanceListUntouched(enhanceItems)}
+          message="Pick a Type and add an enhancement to see the materials"
+          type="info"
         />
         <Table
           size={"small"}

@@ -13,6 +13,7 @@ import {
   Typography,
 } from "antd";
 import FormRadioGroup from "../../../components/FormRadioGroup";
+import { isEnhanceListUntouched } from "../../../hooks/useJadeCalculator";
 import { CloseOutlined } from "@ant-design/icons";
 import React, { useEffect, useMemo, useState } from "react";
 import {
@@ -205,7 +206,9 @@ const BestieContent = () => {
 
     temp.forEach((enhItem, idx) => {
       if (!enhItem || (!enhItem?.type && !enhItem?.listEnhance)) {
-        errorMsg.push(`Nothing to calculate in Grow ${idx + 1}`);
+        // Untouched: nothing to calculate yet, not an error (see
+        // isEnhanceListUntouched).
+        return;
       } else if (
         enhItem?.type &&
         enhItem?.listEnhance &&
@@ -498,6 +501,11 @@ const BestieContent = () => {
                 message="Some of the item you input is not valid"
                 type="warning"
               />
+            </div>
+          )}
+          {isEnhanceListUntouched(growItems) && (
+            <div>
+              <Alert banner message="Pick a Type and add an enhancement to see the materials" type="info" />
             </div>
           )}
           <MaterialListTable

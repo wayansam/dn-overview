@@ -58,6 +58,15 @@ describe.each(screens)("$key", ({ key }) => {
     expect(total(container)).toBe(0);
   });
 
+  test("asks for equipment to be ticked until some is", () => {
+    const { container } = renderScreen(key);
+    const hint = "Tick the equipment you want to calculate";
+    expect(screen.getByText(hint)).toBeInTheDocument();
+
+    selectAllRows(container);
+    expect(screen.queryByText(hint)).not.toBeInTheDocument();
+  });
+
   test("every tab renders", () => {
     const { container } = renderScreen(key);
     for (const label of visitAllTabs(container)) {

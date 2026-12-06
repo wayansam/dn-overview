@@ -5,6 +5,9 @@ import { configureStore } from "@reduxjs/toolkit";
 import { render, screen } from "@testing-library/react";
 import { Provider } from "react-redux";
 import { TAB_GROUP_LIST } from "../../constants/Common.constants";
+import { LS_KEYS } from "../../constants/localStorage.constants";
+import { RELEASE_NOTES } from "../../constants/ReleaseNotes.constants";
+import { latestNoteDate } from "../../components/ReleaseNotes";
 import allReducers from "../../slice";
 import { setSelectedSideBar } from "../../slice/UIState.reducer";
 import MainContent from "./MainContent";
@@ -54,3 +57,34 @@ test.each(tabs.filter((tab) => WORK_IN_PROGRESS.includes(tab.key)))(
     expect(screen.getByText("Crafting...")).toBeInTheDocument();
   }
 );
+
+// The "What's new" popup: shown once per release to returning visitors.
+describe("what's new popup", () => {
+  const general = tabs[0];
+  const latest = latestNoteDate(RELEASE_NOTES);
+
+  test("a first visit only records the current release", () => {
+    renderTab(general);
+    expect(screen.queryByText("What's new")).not.toBeInTheDocument();
+    expect(localStorage.getItem(LS_KEYS.last_seen_release)).toBe(String(latest));
+  });
+
+  test("a returning visitor sees what changed since their last visit", async () => {
+    localStorage.setItem(LS_KEYS.last_seen_release, "20000101");
+    renderTab(general);
+    expect(await screen.findByText("What's new")).toBeInTheDocument();
+    expect(localStorage.getItem(LS_KEYS.last_seen_release)).toBe(String(latest));
+  });
+
+  test("nothing shows when there's nothing new", () => {
+    localStorage.setItem(LS_KEYS.last_seen_release, String(latest));
+    renderTab(general);
+    expect(screen.queryByText("What's new")).not.toBeInTheDocument();
+  });
+
+  test("an unreadable saved value counts as a first visit", () => {
+    localStorage.setItem(LS_KEYS.last_seen_release, "not a date");
+    renderTab(general);
+    expect(screen.queryByText("What's new")).not.toBeInTheDocument();
+  });
+});

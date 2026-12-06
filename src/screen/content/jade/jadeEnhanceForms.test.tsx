@@ -52,9 +52,13 @@ const total = (container: HTMLElement) =>
 beforeEach(() => localStorage.clear());
 
 describe("Lunar Jade", () => {
-  test("starts by asking for something to calculate", () => {
+  test("starts with a hint, not an error", () => {
     renderScreen(TAB_KEY.jadeLunar);
-    expect(screen.getByText("Nothing to calculate in Enhance 1")).toBeInTheDocument();
+    expect(screen.getByText("Pick a Type and add an enhancement to see the materials")).toBeInTheDocument();
+    expect(screen.queryByText("Nothing to calculate in Enhance 1")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Some of the item you input is not valid")
+    ).not.toBeInTheDocument();
   });
 
   test("flags a row without a range", () => {

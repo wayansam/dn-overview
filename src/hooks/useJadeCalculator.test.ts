@@ -3,6 +3,7 @@ import { CommonItemStats } from "../interface/ItemStat.interface";
 import {
   JadeEnhanceGroup,
   JadeEnhanceListItem,
+  isEnhanceListUntouched,
   reduceJadeEnhanceList,
   useRangeAccumulator,
   useRangeStatDiff,
@@ -107,17 +108,27 @@ describe("reduceJadeEnhanceList", () => {
     ]);
   });
 
-  test("reports empty groups", () => {
+  test("reports half-filled groups, but not untouched ones", () => {
     const { errors } = collect([
       { type: null, listEnhance: null },
       { type: null, listEnhance: [{ amt: 1, range: [0, 1] }] },
       { type: "Attack", listEnhance: [] },
     ]);
     expect(errors).toEqual([
-      "Nothing to calculate in Enhance 1",
       "Empty Type in Enhance 2",
       "Empty List in Enhance 3",
     ]);
+  });
+
+  test("knows when nothing has been entered yet", () => {
+    expect(isEnhanceListUntouched([{ type: null, listEnhance: null }])).toBe(true);
+    expect(isEnhanceListUntouched(null)).toBe(true);
+    expect(
+      isEnhanceListUntouched([
+        { type: null, listEnhance: null },
+        { type: "Attack", listEnhance: null },
+      ])
+    ).toBe(false);
   });
 
   test("reports untouched and half-filled rows by position", () => {

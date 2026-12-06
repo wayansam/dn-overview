@@ -7,7 +7,12 @@ import {
   ReleaseNote,
   ReleaseType,
 } from "../constants/ReleaseNotes.constants";
-import ReleaseNotes, { dateValue, getWhatsNew } from "./ReleaseNotes";
+import ReleaseNotes, {
+  dateValue,
+  getUnseenNotes,
+  getWhatsNew,
+  latestNoteDate,
+} from "./ReleaseNotes";
 
 // Pin "today" so What's New doesn't drift as real time passes.
 beforeEach(() => {
@@ -64,6 +69,22 @@ test("what's new falls back to the 5 latest when the month is quiet", () => {
   ];
   const result = getWhatsNew(notes, new Date(2026, 10, 7));
   expect(result.map((n) => n.label)).toEqual(["recent", "e", "d", "c", "b"]);
+});
+
+test("unseen notes are the ones dated after the last seen release, newest first", () => {
+  const notes = [
+    note("seen", "01-11-2026"),
+    note("newer", "05-11-2026"),
+    note("newest", "09-11-2026"),
+    { ...note("planned", ""), date: undefined },
+  ];
+  expect(getUnseenNotes(notes, 20261101).map((n) => n.label)).toEqual([
+    "newest",
+    "newer",
+  ]);
+  expect(getUnseenNotes(notes, 20261109)).toEqual([]);
+  expect(latestNoteDate(notes)).toBe(20261109);
+  expect(latestNoteDate([])).toBe(0);
 });
 
 test("widget is a plain list of what's new, newest first, with links", () => {

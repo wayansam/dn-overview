@@ -3,7 +3,6 @@ import {
   Button,
   Card,
   Divider,
-  Grid,
   Layout,
   Modal,
   Space,
@@ -20,22 +19,23 @@ import {
 } from "../slice/UIState.reducer";
 
 const { Sider } = Layout;
-const { useBreakpoint } = Grid;
 
-// The same queries antd uses for the Sider's "md" breakpoint and for "xs".
-// antd only reports them after mount, so the first render used the desktop
-// layout and then jumped (most of the mobile layout shift). Reading them up
-// front gets the first render right.
+// The same query antd uses for the Sider's "md" breakpoint. antd only
+// reports it after mount, so the first render used the desktop layout and
+// then jumped (most of the mobile layout shift). Reading it up front gets the
+// first render right.
 const BELOW_MD_QUERY = "(max-width: 767.98px)";
-const XS_QUERY = "(max-width: 575px)";
 const matchesNow = (query: string) =>
   typeof window !== "undefined" && window.matchMedia(query).matches;
+
+// The same width as the list panel inside it; any wider and the sider's dark
+// background showed as an empty strip beside the panel.
+const SIDER_WIDTH = 200;
 
 const SideBar = () => {
   const dispatch = useAppDispatch();
 
   const { token } = theme.useToken();
-  const screens = useBreakpoint();
 
   const selectedSideBar = useAppSelector(
     (state) => state.UIState.selectedSideBar,
@@ -61,12 +61,6 @@ const SideBar = () => {
     setCollapse(true);
   };
 
-  const getWidthSetting = () => {
-    if (screens.xs ?? matchesNow(XS_QUERY)) {
-      return 210;
-    }
-    return 250;
-  };
 
   const iscollapsed = useMemo(() => {
     return isSmall ? isCollapsedSideBar : false;
@@ -100,7 +94,7 @@ const SideBar = () => {
             }
           : undefined
       }
-      width={getWidthSetting()}
+      width={SIDER_WIDTH}
       // antd wraps the trigger in a plain clickable span; a real button inside
       // it gives screen readers and keyboards a named "menu" control.
       trigger={

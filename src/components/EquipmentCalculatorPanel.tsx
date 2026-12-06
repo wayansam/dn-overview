@@ -232,20 +232,28 @@ const EquipmentCalculatorPanel = <T extends EquipmentTableCalculator>({
   );
 
   const materials = mats && (
-    <MaterialListTable
-      data={mats.data}
-      hideZero={mats.hideZero}
-      footer={mats.footer}
-      extra={
-        todo && (
-          <TodoPanelContext.Provider
-            value={{ warnings: todoWarnings, details: todoDetails }}
-          >
-            {todo}
-          </TodoPanelContext.Provider>
-        )
-      }
-    />
+    <>
+      {/* Nothing is calculated until rows are ticked; say so. */}
+      <FlagAlert
+        show={selectedRowKeys.length === 0}
+        message="Tick the equipment you want to calculate"
+        type="info"
+      />
+      <MaterialListTable
+        data={mats.data}
+        hideZero={mats.hideZero}
+        footer={mats.footer}
+        extra={
+          todo && (
+            <TodoPanelContext.Provider
+              value={{ warnings: todoWarnings, details: todoDetails }}
+            >
+              {todo}
+            </TodoPanelContext.Provider>
+          )
+        }
+      />
+    </>
   );
 
   return (

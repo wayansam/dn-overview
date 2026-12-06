@@ -18,6 +18,9 @@ import {
 } from "antd";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { TAB_KEY } from "../../constants/Common.constants";
+import { LS_KEYS } from "../../constants/localStorage.constants";
+import { RELEASE_NOTES } from "../../constants/ReleaseNotes.constants";
+import { getUnseenNotes, latestNoteDate } from "../../components/ReleaseNotes";
 import { useAppSelector } from "../../hooks";
 import { PHONE_QUERY, useMediaQuery } from "../../hooks/useMediaQuery";
 import ScreenErrorBoundary from "../../components/ScreenErrorBoundary";
@@ -268,10 +271,31 @@ const MainContent = () => {
     <div></div>
   );
 
+  // Once per release: tell a returning visitor what changed since they were
+  // last here. A first visit just records the current release.
   useEffect(() => {
+    const lastSeen =
+      Number(localStorage.getItem(LS_KEYS.last_seen_release)) || 0;
+    localStorage.setItem(
+      LS_KEYS.last_seen_release,
+      String(latestNoteDate(RELEASE_NOTES))
+    );
+    const unseen = lastSeen ? getUnseenNotes(RELEASE_NOTES, lastSeen) : [];
+    if (unseen.length === 0) {
+      return;
+    }
     api.open({
-      message: "Don't miss out",
-      description: "Reload this page once in a while to get it latest content.",
+      message: "What's new",
+      description: (
+        <>
+          <ul style={{ paddingLeft: 18, margin: 0 }}>
+            {unseen.slice(0, 3).map((note) => (
+              <li key={note.label}>{note.label}</li>
+            ))}
+          </ul>
+          {unseen.length > 3 && `And ${unseen.length - 3} more in Setting.`}
+        </>
+      ),
       icon: <SmileOutlined style={{ color: "#108ee9" }} />,
     });
   }, [api]);

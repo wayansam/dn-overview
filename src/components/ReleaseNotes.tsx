@@ -71,6 +71,14 @@ export const getWhatsNew = (notes: ReleaseNote[], now = new Date()) => {
     : sorted.slice(0, WHATS_NEW_MIN);
 };
 
+// Release notes dated after `lastSeen` (YYYYMMDD), newest first.
+export const getUnseenNotes = (notes: ReleaseNote[], lastSeen: number) =>
+  notes.filter((note) => dateValue(note.date) > lastSeen).sort(byDateDesc);
+
+// The newest release note date (YYYYMMDD), 0 when none are dated.
+export const latestNoteDate = (notes: ReleaseNote[]) =>
+  Math.max(0, ...notes.map((note) => dateValue(note.date)));
+
 const sortedNotes = [...RELEASE_NOTES].sort(byDateDesc);
 const featureNotes = sortedNotes.filter((note) => note.category === "feature");
 const appNotes = sortedNotes.filter((note) => note.category === "app");

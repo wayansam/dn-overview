@@ -21,7 +21,7 @@ import {
   TableResource,
 } from "../../../constants/Common.constants";
 import { COLLAPSE_JADE_TYPE } from "../../../constants/InGame.constants";
-import { reduceJadeEnhanceList } from "../../../hooks/useJadeCalculator";
+import { isEnhanceListUntouched, reduceJadeEnhanceList } from "../../../hooks/useJadeCalculator";
 import { useTodoLoad } from "../../../hooks/useTodoCalculator";
 import { CollapseJadeCraftEnhanceMaterial } from "../../../interface/Item.interface";
 import { CommonItemStats } from "../../../interface/ItemStat.interface";
@@ -296,6 +296,11 @@ const CollapseJadeContent = () => {
             show={!!enhanceDataSource.errorDt}
             message="Some of the item you input is not valid"
             type="warning"
+          />
+          <FlagAlert
+            show={isEnhanceListUntouched(enhanceItems)}
+            message="Pick a Type and add an enhancement to see the materials"
+            type="info"
           />
           <Table
             size={"small"}

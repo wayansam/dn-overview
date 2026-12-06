@@ -46,11 +46,13 @@ describe("Bestie", () => {
     click(within(card).getAllByText(version).pop()!);
   };
 
-  test("starts by asking for something to calculate", () => {
+  test("starts with a hint, not an error", () => {
     renderScreen(TAB_KEY.miscBestie);
+    expect(screen.getByText("Pick a Type and add an enhancement to see the materials")).toBeInTheDocument();
+    expect(screen.queryByText("Nothing to calculate in Grow 1")).not.toBeInTheDocument();
     expect(
-      screen.getByText("Nothing to calculate in Grow 1"),
-    ).toBeInTheDocument();
+      screen.queryByText("Some of the item you input is not valid"),
+    ).not.toBeInTheDocument();
   });
 
   test("a type without rows is reported", () => {

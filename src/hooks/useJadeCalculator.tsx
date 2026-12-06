@@ -71,6 +71,16 @@ export interface JadeEnhanceGroup<
 // filled in to the caller. Only the per-row accumulation differs per jade,
 // so that stays in the screen as `onItem` — this owns the walk and the
 // warning messages shown under the form.
+type EnhanceGroupLike = { type?: unknown; listEnhance?: unknown } | null | undefined;
+
+const isUntouchedGroup = (group: EnhanceGroupLike) =>
+  !group || (!group.type && !group.listEnhance);
+
+// True while the player hasn't picked a type or added anything in any group,
+// e.g. on a fresh screen.
+export const isEnhanceListUntouched = (groups?: EnhanceGroupLike[] | null) =>
+  !groups || groups.every(isUntouchedGroup);
+
 export function reduceJadeEnhanceList<TItem extends JadeEnhanceListItem>(
   groups: Array<JadeEnhanceGroup<TItem>>,
   onItem: (ctx: {
@@ -96,8 +106,9 @@ export function reduceJadeEnhanceList<TItem extends JadeEnhanceListItem>(
   const pushError = (message: string) => errors.push(message);
 
   groups.forEach((group, idx) => {
-    if (!group || (!group?.type && !group?.listEnhance)) {
-      errors.push(`Nothing to calculate in Enhance ${idx + 1}`);
+    // An untouched group has nothing to calculate yet; that's not an error.
+    // (The screen shows a hint while nothing at all has been entered.)
+    if (isUntouchedGroup(group)) {
       return;
     }
     if (!group?.type || !group?.listEnhance || group.listEnhance.length === 0) {
