@@ -71,23 +71,32 @@ const MainPage = () => {
               colorLink: "#4096ff",
               colorTextPlaceholder: "rgba(255, 255, 255, 0.5)",
               colorTextQuaternary: "rgba(255, 255, 255, 0.5)",
+              // Red text (e.g. a negative difference) was 3.89:1.
+              colorErrorText: "#ff4d4f",
             }
           : {
               colorPrimary: "#0958d9",
               colorLink: "#0958d9",
               // Grey hints, empty states and placeholders were 3.36:1 and
-              // below; green and amber text were 2.26:1 and 1.9:1.
+              // below; green, amber and red text were 2.26:1, 1.9:1 and 3.27:1.
               colorTextSecondary: "rgba(0, 0, 0, 0.58)",
               colorTextDescription: "rgba(0, 0, 0, 0.58)",
               colorTextPlaceholder: "rgba(0, 0, 0, 0.58)",
               colorSuccessText: "#237804",
               colorWarningText: "#ad4e00",
+              colorErrorText: "#cf1322",
             },
         // The selected tab uses the primary colour, which is 3.55:1 on the
         // dark background; links use the lighter #4096ff instead.
+        // Form validation messages use colorError (also used for borders and
+        // buttons), so it's only changed for Form.
         components: isDarkMode
-          ? { Tabs: { itemSelectedColor: "#4096ff", itemActiveColor: "#4096ff" } }
+          ? {
+              Tabs: { itemSelectedColor: "#4096ff", itemActiveColor: "#4096ff" },
+              Form: { colorError: "#ff4d4f" },
+            }
           : {
+              Form: { colorError: "#cf1322" },
               // Empty-table text uses the disabled colour (1.83:1).
               Table: { colorTextDisabled: "rgba(0, 0, 0, 0.58)" },
               // Tag text: status tags use colorSuccess/Warning/Error, and
