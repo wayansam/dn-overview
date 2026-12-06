@@ -1,4 +1,4 @@
-import { Select, Switch, theme } from "antd";
+import { ConfigProvider, Select, Switch, theme } from "antd";
 import { CheckboxProps } from "antd/es/checkbox";
 import Table, { ColumnGroupType, ColumnType } from "antd/es/table";
 import React from "react";
@@ -60,6 +60,9 @@ interface EquipmentTableProps<T extends EquipmentTableCalculator> {
   // Treat From === To as valid (nothing to enhance) instead of an error, for
   // tables where a row can still be meaningful without enhancing, e.g. craft-only.
   allowSameRange?: boolean;
+  // Phones: smaller cells, so Equipment, From and To fit without scrolling
+  // the table sideways.
+  compact?: boolean;
 }
 
 const getLabel = (item: number) => {
@@ -90,6 +93,7 @@ interface EditableCellProps<T extends EquipmentTableCalculator> {
   isSwitch?: boolean;
   customLabeling?: (item: number) => string;
   isBadRange: (from: number, to: number) => boolean;
+  compact?: boolean;
 }
 
 // Defined outside EquipmentTable so React keeps the same cell component
@@ -107,6 +111,7 @@ const EditableCell = <T extends EquipmentTableCalculator>({
   isSwitch,
   customLabeling,
   isBadRange,
+  compact,
   ...restProps
 }: EditableCellProps<T>) => {
   const { token } = theme.useToken();
@@ -162,6 +167,7 @@ const EditableCell = <T extends EquipmentTableCalculator>({
     childNode = (
       <Switch
         aria-label={controlLabel}
+        size={compact ? "small" : "default"}
         checked={!!record[dataIndex]}
         onChange={(checked) =>
           handleSave({ ...record, [dataIndex]: checked } as T)
@@ -173,7 +179,7 @@ const EditableCell = <T extends EquipmentTableCalculator>({
       <Select
         aria-label={controlLabel}
         defaultValue={selectItem}
-        style={{ width: 120 }}
+        style={{ width: compact ? 96 : 120 }}
         onChange={handleChange}
         options={
           rangeKind
@@ -191,12 +197,12 @@ const EditableCell = <T extends EquipmentTableCalculator>({
       <div
         className="editable-cell-value-wrap"
         style={{
-          paddingRight: 24,
+          paddingRight: compact ? 4 : 24,
           color:
             rangeKind && isBadRange(findFr, findTo)
               ? token.colorErrorTextActive
               : "unset",
-          minWidth: 120,
+          minWidth: compact ? 0 : 120,
           paddingTop: 1,
           paddingBottom: 1,
         }}
@@ -218,6 +224,7 @@ const EquipmentTable = <T extends EquipmentTableCalculator>({
   customLabeling,
   extraColumns = [],
   allowSameRange = false,
+  compact = false,
 }: EquipmentTableProps<T>) => {
   const isBadRange = (from: number, to: number) =>
     allowSameRange ? to < from : to <= from;
@@ -319,11 +326,12 @@ const EquipmentTable = <T extends EquipmentTableCalculator>({
         isSwitch: col.isSwitch,
         customLabeling,
         isBadRange,
+        compact,
       }),
     };
   });
 
-  return (
+  const table = (
     <Table
       rowSelection={{
         type: "checkbox",
@@ -332,10 +340,21 @@ const EquipmentTable = <T extends EquipmentTableCalculator>({
       components={components}
       rowClassName={() => "editable-row"}
       bordered
+      size={compact ? "small" : undefined}
       dataSource={dataSource}
       columns={columns as ColumnTypes}
       pagination={false}
     />
+  );
+
+  // Half the usual cell padding on phones: with five or six columns, that's
+  // what lets From and To fit beside Equipment.
+  return compact ? (
+    <ConfigProvider theme={{ components: { Table: { cellPaddingInlineSM: 4 } } }}>
+      {table}
+    </ConfigProvider>
+  ) : (
+    table
   );
 };
 

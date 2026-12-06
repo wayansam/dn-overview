@@ -19,6 +19,8 @@ import {
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { TAB_KEY } from "../../constants/Common.constants";
 import { useAppSelector } from "../../hooks";
+import { PHONE_QUERY, useMediaQuery } from "../../hooks/useMediaQuery";
+import ScreenErrorBoundary from "../../components/ScreenErrorBoundary";
 import DrawerContent from "./DrawerContent";
 import {
   AncientEqContent,
@@ -81,6 +83,7 @@ const MainContent = () => {
 
   const [open, setOpen] = useState(false);
   const screens = useBreakpoint();
+  const isPhone = useMediaQuery(PHONE_QUERY);
   const isShowingImg = !!(isImgEnabled && imgData);
 
   useEffect(() => {
@@ -281,22 +284,25 @@ const MainContent = () => {
         <Col span={!screens.xs && isShowingImg ? 18 : 24}>
           <div
             style={{
-              padding: 24,
+              // Phones need the width for tables more than the margin.
+              padding: isPhone ? 12 : 24,
               background: colorBgContainer,
               borderRadius: 24,
               boxShadow: "10px 10px 10px 0px rgba(0,0,0,0.1)",
               marginBottom: 20,
             }}
           >
-            <Suspense
-              fallback={
-                <Spin>
-                  <div style={{ minHeight: 400 }} />
-                </Spin>
-              }
-            >
-              {content}
-            </Suspense>
+            <ScreenErrorBoundary key={selectedSideBar.key}>
+              <Suspense
+                fallback={
+                  <Spin>
+                    <div style={{ minHeight: 400 }} />
+                  </Spin>
+                }
+              >
+                {content}
+              </Suspense>
+            </ScreenErrorBoundary>
           </div>
         </Col>
         <Col span={!screens.xs && isShowingImg ? 6 : 0}>{imgComponent}</Col>

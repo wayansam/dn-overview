@@ -2,6 +2,7 @@ import type { CollapseProps } from "antd";
 import {
   Checkbox,
   Collapse,
+  ConfigProvider,
   Divider,
   Form,
   Grid,
@@ -54,6 +55,7 @@ import {
   tigerIntactOrbCraftMats,
 } from "../../../data/jade/lunarData";
 import { useAppSelector } from "../../../hooks";
+import { PHONE_QUERY, useMediaQuery } from "../../../hooks/useMediaQuery";
 import { reduceJadeEnhanceList } from "../../../hooks/useJadeCalculator";
 import {
   useEffectUnlessLoaded,
@@ -157,6 +159,8 @@ interface EditableCellProps {
   dataIndex: keyof LunarJadeCalculator;
   record: LunarJadeCalculator;
   handleSave: (record: LunarJadeCalculator) => void;
+  // Phones: no minimum width, so the columns fit (see EquipmentTable).
+  compact?: boolean;
 }
 
 const EditableCell: React.FC<EditableCellProps> = ({
@@ -166,8 +170,10 @@ const EditableCell: React.FC<EditableCellProps> = ({
   dataIndex,
   record,
   handleSave,
+  compact,
   ...restProps
 }) => {
+  const { token } = theme.useToken();
   const [editing, setEditing] = useState(false);
   const [inputNumb, setInputNumb] = useState<number>(0);
   const [selectItem, setSelectItem] = useState<ITEM_RARITY>(ITEM_RARITY.CRAFT);
@@ -292,14 +298,15 @@ const EditableCell: React.FC<EditableCellProps> = ({
       <div
         className="editable-cell-value-wrap"
         style={{
-          paddingRight: 24,
+          paddingRight: compact ? 4 : 24,
           color:
             (title === TAB.FR || title === TAB.TO) &&
             (findTo?.rateValue ?? 0) <= (findFr?.rateValue ?? 0)
-              ? "red"
+              ? token.colorErrorTextActive
               : "unset",
-          minWidth:
-            title === TAB.FR || title === TAB.TO
+          minWidth: compact
+            ? 0
+            : title === TAB.FR || title === TAB.TO
               ? 80
               : title === TAB.QT
               ? 60
@@ -395,6 +402,7 @@ const LunarJadeCalculatorContent = () => {
     (state) => state.UIState.selectedSideBar.payload?.lunarScreen
   );
   const tab = TAB_KEY.jadeLunar;
+  const isPhone = useMediaQuery(PHONE_QUERY);
   const loadedSection = useTodoLoadSection(tab);
   const activeKey = useRef(
     lunarScreen?.tabOpen ||
@@ -523,6 +531,7 @@ const LunarJadeCalculatorContent = () => {
         dataIndex: col.dataIndex,
         title: col.title,
         handleSave,
+        compact: isPhone,
       }),
     };
   });
@@ -722,137 +731,163 @@ const LunarJadeCalculatorContent = () => {
   }, [craftResource]);
 
   const getCalculator = () => {
-    return (
-      <div style={{ display: "flex", flexDirection: "row", flexWrap: "wrap" }}>
-        <CalcCard>
-          <Table
-            rowSelection={{
-              type: "checkbox",
-              ...rowSelection,
+    const table = (
+      <Table
+        rowSelection={{
+          type: "checkbox",
+          ...rowSelection,
+        }}
+        components={components}
+        rowClassName={() => "editable-row"}
+        bordered
+        size={isPhone ? "small" : undefined}
+        dataSource={dataSource}
+        columns={columns as ColumnTypes}
+        pagination={false}
+      />
+    );
+    const settings = (
+      <>
+        <FlagAlert
+          show={invalidDtSrc}
+          message="From cannot exceed the To option"
+          type="error"
+        />
+        <Divider orientation="left">Settings</Divider>
+        <TypeFilterToggle
+          options={[
+            { label: "Armor", keys: ["1", "2", "3", "4", "5"] },
+            { label: "Weapon", keys: ["6", "7"] },
+            { label: "Accessories", keys: ["8", "9", "10"] },
+          ]}
+          selectedRowKeys={selectedRowKeys}
+          onChange={setSelectedRowKeys}
+        />
+        <div style={{ marginBottom: 4 }}>
+          Quantity
+          <Divider type="vertical" />
+          <Radio.Group
+            value={qtVal}
+            onChange={(e) => {
+              setQuantityValue(e.target.value);
             }}
-            components={components}
-            rowClassName={() => "editable-row"}
-            bordered
-            dataSource={dataSource}
-            columns={columns as ColumnTypes}
-            pagination={false}
+          >
+            <Radio.Button value="min" onClick={() => setQuantityValue("min")}>
+              Min
+            </Radio.Button>
+            <Radio.Button value="mid" onClick={() => setQuantityValue("mid")}>
+              Mid
+            </Radio.Button>
+            <Radio.Button value="max" onClick={() => setQuantityValue("max")}>
+              Max
+            </Radio.Button>
+          </Radio.Group>
+        </div>
+        <div style={{ marginBottom: 4 }}>
+          From
+          <Divider type="vertical" />
+          <Select
+            aria-label="From"
+            defaultValue={selectFrom}
+            style={{ width: 120 }}
+            onChange={(val) => {
+              setSelectFrom(val);
+            }}
+            options={equipmentCraftOpt}
           />
+        </div>
+        <div style={{ marginBottom: 4 }}>
+          To
+          <Divider type="vertical" />
+          <Select
+            aria-label="To"
+            defaultValue={selectTo}
+            style={{ width: 120 }}
+            onChange={(val) => {
+              setSelectTo(val);
+            }}
+            options={equipmentCraftOpt}
+          />
+        </div>
+        <div style={{ marginBottom: 4 }}>
+          <Divider type="vertical" />
+          <Checkbox
+            checked={changeOrb}
+            onChange={(e) => {
+              setChangeOrb(e.target.checked);
+            }}
+          >
+            Change Tiger Orb to Mats
+          </Checkbox>
+        </div>
+        <div style={{ marginBottom: 4 }}>
+          <Divider type="vertical" />
+          <Checkbox
+            checked={changeEnergy}
+            onChange={(e) => {
+              setChangeEnergy(e.target.checked);
+            }}
+          >
+            Change Conc. Dim. Energy to Mats
+          </Checkbox>
+        </div>
+      </>
+    );
+    const materials = (
+      <>
+        <MaterialListTable
+          data={craftResource.mats}
+          hideZero
+          extra={
+            <TodoSaveButton
+              tabKey={tab}
+              section="Craft"
+              loaded={craftLoaded}
+              materials={craftTodoMaterials}
+              disabled={invalidDtSrc}
+              state={{
+                selectedRowKeys,
+                rows: pickRows(dataSource, ["defaultValue", "from", "to"]),
+                quantity: qtVal,
+                from: selectFrom,
+                to: selectTo,
+                changeOrb,
+                changeEnergy,
+              }}
+              details={craftTodoDetails}
+            />
+          }
+        />
+        <Table
+          size={"small"}
+          rowKey={({ lunarFragment }) => lunarFragment.type}
+          dataSource={craftResource.fragments}
+          columns={columnsResourceLunar}
+          pagination={false}
+          bordered
+        />
+      </>
+    );
+    // Phones: Settings first, then the table, then the materials (as in
+    // EquipmentCalculatorPanel), with half the usual cell padding.
+    return isPhone ? (
+      <div>
+        <CalcCard style={{ width: "100%" }}>{settings}</CalcCard>
+        <CalcCard style={{ width: "100%" }}>
+          <ConfigProvider
+            theme={{ components: { Table: { cellPaddingInlineSM: 4 } } }}
+          >
+            {table}
+          </ConfigProvider>
         </CalcCard>
+        <CalcCard style={{ width: "100%" }}>{materials}</CalcCard>
+      </div>
+    ) : (
+      <div style={{ display: "flex", flexDirection: "row", flexWrap: "wrap" }}>
+        <CalcCard>{table}</CalcCard>
         <CalcCard>
-          <FlagAlert
-            show={invalidDtSrc}
-            message="From cannot exceed the To option"
-            type="error"
-          />
-          <Divider orientation="left">Settings</Divider>
-          <TypeFilterToggle
-            options={[
-              { label: "Armor", keys: ["1", "2", "3", "4", "5"] },
-              { label: "Weapon", keys: ["6", "7"] },
-              { label: "Accessories", keys: ["8", "9", "10"] },
-            ]}
-            selectedRowKeys={selectedRowKeys}
-            onChange={setSelectedRowKeys}
-          />
-          <div style={{ marginBottom: 4 }}>
-            Quantity
-            <Divider type="vertical" />
-            <Radio.Group
-              value={qtVal}
-              onChange={(e) => {
-                setQuantityValue(e.target.value);
-              }}
-            >
-              <Radio.Button value="min" onClick={() => setQuantityValue("min")}>
-                Min
-              </Radio.Button>
-              <Radio.Button value="mid" onClick={() => setQuantityValue("mid")}>
-                Mid
-              </Radio.Button>
-              <Radio.Button value="max" onClick={() => setQuantityValue("max")}>
-                Max
-              </Radio.Button>
-            </Radio.Group>
-          </div>
-          <div style={{ marginBottom: 4 }}>
-            From
-            <Divider type="vertical" />
-            <Select
-              aria-label="From"
-              defaultValue={selectFrom}
-              style={{ width: 120 }}
-              onChange={(val) => {
-                setSelectFrom(val);
-              }}
-              options={equipmentCraftOpt}
-            />
-          </div>
-          <div style={{ marginBottom: 4 }}>
-            To
-            <Divider type="vertical" />
-            <Select
-              aria-label="To"
-              defaultValue={selectTo}
-              style={{ width: 120 }}
-              onChange={(val) => {
-                setSelectTo(val);
-              }}
-              options={equipmentCraftOpt}
-            />
-          </div>
-          <div style={{ marginBottom: 4 }}>
-            <Divider type="vertical" />
-            <Checkbox
-              checked={changeOrb}
-              onChange={(e) => {
-                setChangeOrb(e.target.checked);
-              }}
-            >
-              Change Tiger Orb to Mats
-            </Checkbox>
-          </div>
-          <div style={{ marginBottom: 4 }}>
-            <Divider type="vertical" />
-            <Checkbox
-              checked={changeEnergy}
-              onChange={(e) => {
-                setChangeEnergy(e.target.checked);
-              }}
-            >
-              Change Conc. Dim. Energy to Mats
-            </Checkbox>
-          </div>
-          <MaterialListTable
-            data={craftResource.mats}
-            hideZero
-            extra={
-              <TodoSaveButton
-                tabKey={tab}
-                section="Craft"
-                loaded={craftLoaded}
-                materials={craftTodoMaterials}
-                disabled={invalidDtSrc}
-                state={{
-                  selectedRowKeys,
-                  rows: pickRows(dataSource, ["defaultValue", "from", "to"]),
-                  quantity: qtVal,
-                  from: selectFrom,
-                  to: selectTo,
-                  changeOrb,
-                  changeEnergy,
-                }}
-                details={craftTodoDetails}
-              />
-            }
-          />
-          <Table
-            size={"small"}
-            rowKey={({ lunarFragment }) => lunarFragment.type}
-            dataSource={craftResource.fragments}
-            columns={columnsResourceLunar}
-            pagination={false}
-            bordered
-          />
+          {settings}
+          {materials}
         </CalcCard>
       </div>
     );

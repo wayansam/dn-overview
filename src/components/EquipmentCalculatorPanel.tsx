@@ -8,6 +8,7 @@ import FlagAlert from "./FlagAlert";
 import ListingCard, { ItemList } from "./ListingCard";
 import MaterialListTable from "./MaterialListTable";
 import RangeFromTo from "./RangeFromTo";
+import { PHONE_QUERY, useMediaQuery } from "../hooks/useMediaQuery";
 import { TodoPanelContext } from "./TodoSaveButton";
 import TradingHouseCalc, { CalcData } from "./TradingHouseCalc";
 import TypeFilterToggle, { TypeFilterOption } from "./TypeFilterToggle";
@@ -145,97 +146,127 @@ const EquipmentCalculatorPanel = <T extends EquipmentTableCalculator>({
     ...describeSelects(selects),
     ...describeToggles(toggles),
   ];
+  // Phones get Settings first and the Material List right after the table:
+  // the controls that change the table come before it, and the result follows
+  // it, instead of both sitting below a long table.
+  const isPhone = useMediaQuery(PHONE_QUERY);
+
+  const table = (
+    <CalcCard style={isPhone ? { width: "100%" } : undefined}>
+      <EquipmentTable
+        selectedRowKeys={selectedRowKeys}
+        setSelectedRowKeys={setSelectedRowKeys}
+        dataSource={dataSource}
+        setDataSource={setDataSource}
+        customLabeling={customLabeling}
+        extraColumns={extraColumns}
+        allowSameRange={allowSameRange}
+        compact={isPhone}
+      />
+    </CalcCard>
+  );
+
+  const settings = (
+    <>
+      <FlagAlert show={invalid} message={invalidMessage} type="error" />
+      {flags.map((flag, idx) => (
+        <FlagAlert key={`extra-flag-${idx}`} {...flag} />
+      ))}
+      {(typeFilter || range || selects.length > 0 || toggles.length > 0) && (
+        <Divider orientation="left">Settings</Divider>
+      )}
+      {typeFilter && (
+        <TypeFilterToggle
+          selectedRowKeys={selectedRowKeys}
+          onChange={setSelectedRowKeys}
+          options={typeFilter}
+        />
+      )}
+      {range && (
+        <RangeFromTo
+          from={range.from}
+          to={range.to}
+          onFromChange={range.onFromChange}
+          onToChange={range.onToChange}
+          max={range.max}
+          customLabeling={range.customLabeling}
+          width={range.width}
+        />
+      )}
+      {selects.map((sel) => (
+        <div key={sel.key} style={{ marginBottom: 4 }}>
+          {sel.label}
+          <Divider type="vertical" />
+          <Select
+            aria-label={typeof sel.label === "string" ? sel.label : undefined}
+            defaultValue={sel.value}
+            style={{ width: sel.width ?? 120 }}
+            onChange={sel.onChange}
+            options={sel.options}
+          />
+        </div>
+      ))}
+      {toggles.map((toggle) => (
+        <div key={toggle.key} style={{ marginBottom: 4 }}>
+          <Divider type="vertical" />
+          <Checkbox
+            checked={toggle.checked}
+            onChange={(e) => toggle.onChange(e.target.checked)}
+          >
+            {toggle.tooltip ? (
+              <Tooltip
+                title={toggle.tooltip}
+                trigger="hover"
+                color="blue"
+                placement="right"
+              >
+                {toggle.label}
+              </Tooltip>
+            ) : (
+              toggle.label
+            )}
+          </Checkbox>
+        </div>
+      ))}
+    </>
+  );
+
+  const materials = mats && (
+    <MaterialListTable
+      data={mats.data}
+      hideZero={mats.hideZero}
+      footer={mats.footer}
+      extra={
+        todo && (
+          <TodoPanelContext.Provider
+            value={{ warnings: todoWarnings, details: todoDetails }}
+          >
+            {todo}
+          </TodoPanelContext.Provider>
+        )
+      }
+    />
+  );
+
   return (
     <div style={{ display: "flex", flexDirection: "row", flexWrap: "wrap" }}>
-      <CalcCard>
-        <EquipmentTable
-          selectedRowKeys={selectedRowKeys}
-          setSelectedRowKeys={setSelectedRowKeys}
-          dataSource={dataSource}
-          setDataSource={setDataSource}
-          customLabeling={customLabeling}
-          extraColumns={extraColumns}
-          allowSameRange={allowSameRange}
-        />
-      </CalcCard>
-      <CalcCard>
-        <FlagAlert show={invalid} message={invalidMessage} type="error" />
-        {flags.map((flag, idx) => (
-          <FlagAlert key={`extra-flag-${idx}`} {...flag} />
-        ))}
-        {(typeFilter || range || selects.length > 0 || toggles.length > 0) && (
-          <Divider orientation="left">Settings</Divider>
-        )}
-        {typeFilter && (
-          <TypeFilterToggle
-            selectedRowKeys={selectedRowKeys}
-            onChange={setSelectedRowKeys}
-            options={typeFilter}
-          />
-        )}
-        {range && (
-          <RangeFromTo
-            from={range.from}
-            to={range.to}
-            onFromChange={range.onFromChange}
-            onToChange={range.onToChange}
-            max={range.max}
-            customLabeling={range.customLabeling}
-            width={range.width}
-          />
-        )}
-        {selects.map((sel) => (
-          <div key={sel.key} style={{ marginBottom: 4 }}>
-            {sel.label}
-            <Divider type="vertical" />
-            <Select
-              aria-label={typeof sel.label === "string" ? sel.label : undefined}
-              defaultValue={sel.value}
-              style={{ width: sel.width ?? 120 }}
-              onChange={sel.onChange}
-              options={sel.options}
-            />
-          </div>
-        ))}
-        {toggles.map((toggle) => (
-          <div key={toggle.key} style={{ marginBottom: 4 }}>
-            <Divider type="vertical" />
-            <Checkbox
-              checked={toggle.checked}
-              onChange={(e) => toggle.onChange(e.target.checked)}
-            >
-              {toggle.tooltip ? (
-                <Tooltip
-                  title={toggle.tooltip}
-                  trigger="hover"
-                  color="blue"
-                  placement="right"
-                >
-                  {toggle.label}
-                </Tooltip>
-              ) : (
-                toggle.label
-              )}
-            </Checkbox>
-          </div>
-        ))}
-        {mats && (
-          <MaterialListTable
-            data={mats.data}
-            hideZero={mats.hideZero}
-            footer={mats.footer}
-            extra={
-              todo && (
-                <TodoPanelContext.Provider
-                  value={{ warnings: todoWarnings, details: todoDetails }}
-                >
-                  {todo}
-                </TodoPanelContext.Provider>
-              )
-            }
-          />
-        )}
-      </CalcCard>
+      {isPhone ? (
+        <>
+          <CalcCard style={{ width: "100%" }}>{settings}</CalcCard>
+          {table}
+          {materials && (
+            <CalcCard style={{ width: "100%" }}>{materials}</CalcCard>
+          )}
+        </>
+      ) : (
+        <>
+          {table}
+          <CalcCard>
+            {settings}
+            {materials}
+          </CalcCard>
+        </>
+      )}
       {rateSummary && (
         <CalcCard>
           <ListingCard keyId="extra-info" title="Extra Info" data={rateSummary.items} />
