@@ -16,14 +16,30 @@
     -->
     <link rel="manifest" href="/manifest.json" />
     <title>DN Overview</title>
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-YW1NC2QHBR"></script>
+    <!-- Google tag (gtag.js). The script is added once the page has loaded and
+         the browser is idle: loaded up front it blocked the main thread for
+         about 2.5s on mobile. Until it arrives, gtag() queues calls in
+         dataLayer, and the script sends them, so no events are lost. -->
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
 
       gtag('config', 'G-YW1NC2QHBR', { send_page_view: false });
+
+      window.addEventListener('load', function () {
+        var addTag = function () {
+          var script = document.createElement('script');
+          script.async = true;
+          script.src = 'https://www.googletagmanager.com/gtag/js?id=G-YW1NC2QHBR';
+          document.head.appendChild(script);
+        };
+        if ('requestIdleCallback' in window) {
+          requestIdleCallback(addTag, { timeout: 5000 });
+        } else {
+          setTimeout(addTag, 2000);
+        }
+      });
     </script>
   </head>
   <body>

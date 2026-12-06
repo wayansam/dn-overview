@@ -3,8 +3,13 @@ import { configureStore } from "@reduxjs/toolkit";
 import { act, fireEvent, render } from "@testing-library/react";
 import { Provider } from "react-redux";
 import MainContent from "./screen/content/MainContent";
+import { preloadAllScreens } from "./screen/content/screens";
 import allReducers from "./slice";
 import { setSelectedSideBar } from "./slice/UIState.reducer";
+
+// Screens load on demand in the app; loading them all up front here lets
+// renderScreen render synchronously, as tests expect.
+await preloadAllScreens();
 
 // Renders the screen behind a sidebar tab, with a fresh store.
 export const renderScreen = (key: string, name = key) => {

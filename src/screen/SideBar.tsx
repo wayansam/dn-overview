@@ -22,6 +22,15 @@ import {
 const { Sider } = Layout;
 const { useBreakpoint } = Grid;
 
+// The same queries antd uses for the Sider's "md" breakpoint and for "xs".
+// antd only reports them after mount, so the first render used the desktop
+// layout and then jumped (most of the mobile layout shift). Reading them up
+// front gets the first render right.
+const BELOW_MD_QUERY = "(max-width: 767.98px)";
+const XS_QUERY = "(max-width: 575px)";
+const matchesNow = (query: string) =>
+  typeof window !== "undefined" && window.matchMedia(query).matches;
+
 const SideBar = () => {
   const dispatch = useAppDispatch();
 
@@ -40,7 +49,7 @@ const SideBar = () => {
   );
 
   const [modal, modalContextHolder] = Modal.useModal();
-  const [isSmall, setIsSmall] = useState(false);
+  const [isSmall, setIsSmall] = useState(() => matchesNow(BELOW_MD_QUERY));
 
   const goToTab = (item: SideBarTab) => {
     dispatch(setSelectedSideBar(item));
@@ -53,7 +62,7 @@ const SideBar = () => {
   };
 
   const getWidthSetting = () => {
-    if (screens.xs) {
+    if (screens.xs ?? matchesNow(XS_QUERY)) {
       return 210;
     }
     return 250;

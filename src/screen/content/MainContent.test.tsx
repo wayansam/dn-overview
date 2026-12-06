@@ -8,11 +8,15 @@ import { TAB_GROUP_LIST } from "../../constants/Common.constants";
 import allReducers from "../../slice";
 import { setSelectedSideBar } from "../../slice/UIState.reducer";
 import MainContent from "./MainContent";
+import { preloadAllScreens } from "./screens";
 
 // jsdom has no canvas to draw on, so charts are stubbed out.
 vi.mock("@ant-design/charts", () => ({
   Line: () => <div data-testid="chart" />,
 }));
+
+// Screens load on demand; loading them all first lets each render synchronously.
+beforeAll(() => preloadAllScreens());
 
 // Tabs listed in the sidebar on purpose before their screen exists; they
 // show the "Crafting..." placeholder. Remove a tab here once it's built.

@@ -12,48 +12,51 @@ import {
   Image,
   notification,
   Row,
+  Spin,
   theme,
   Typography,
 } from "antd";
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { TAB_KEY } from "../../constants/Common.constants";
 import { useAppSelector } from "../../hooks";
-import AncientEqContent from "./equipment/AncientEqContent";
-import AncientHeraldryContent from "./heraldry/AncientHeraldryContent";
-import GoldenHeraldryContent from "./heraldry/GoldenHeraldryContent";
-import BlackDragonTalismanContent from "./talisman/BlackDragonTalismanContent";
 import DrawerContent from "./DrawerContent";
-import ErosionJadeContent from "./jade/ErosionJadeContent";
-import ExternalTalismanContent from "./talisman/EternalTalismanContent";
-import ParadoxTalismanContent from "./talisman/ParadoxTalismanContent";
-import GeneralContent from "./main/GeneralContent";
-import CompareEqContent from "./main/CompareEqContent";
-import CharacterContent from "./main/CharacterContent";
-import TaskContent from "./main/TaskContent";
-import TodoContent from "./main/TodoContent";
-import CharacterIdContent from "./main/CharacterIdContent";
-import KilosEqContent from "./equipment/KilosEqContent";
-import LunarJadeCalculatorContent from "./jade/LunarJadeCalculatorContent";
-import NamedEODEqContent from "./equipment/NamedEODEqContent";
-import SettingContent from "./utility/SettingContent";
-import SkillJadeContent from "./jade/SkillJadeContent";
-import ConversionContent from "./misc/ConversionContent";
-import BoneDragonEqContent from "./equipment/BoneDragonEqContent";
-import GoldDragonEqContent from "./equipment/GoldDragonEqContent";
-import BestieContent from "./misc/BestieContent";
-import IonaAccContent from "./equipment/IonaAccContent";
-import RubinartAccContent from "./equipment/RubinartAccContent";
-import SpunGoldEqContent from "./equipment/SpunGoldEqContent";
-import CollapseJadeContent from "./jade/CollapseJadeContent";
-import StageAoTContent from "./stage/StageAoTContent";
-import StageFissionMazeContent from "./stage/StageFissionMazeContent";
-import StageNSTGContent from "./stage/StageNSTGContent";
-import DeeplyVarJadeContent from "./jade/DeeplyVarJadeContent";
-import GoldDragonJadeContent from "./jade/GoldDragonJadeContent";
-import BroochContent from "./brooch/BroochContent";
-import ParadoxEquipmentContent from "./paradox/ParadoxEquipmentContent";
-import ParadoxSkillJadeContent from "./paradox/ParadoxSkillJadeContent";
-import ParadoxShopContent from "./paradox/ParadoxShopContent";
+import {
+  AncientEqContent,
+  AncientHeraldryContent,
+  GoldenHeraldryContent,
+  BlackDragonTalismanContent,
+  ErosionJadeContent,
+  ExternalTalismanContent,
+  ParadoxTalismanContent,
+  GeneralContent,
+  CompareEqContent,
+  CharacterContent,
+  TaskContent,
+  TodoContent,
+  CharacterIdContent,
+  KilosEqContent,
+  LunarJadeCalculatorContent,
+  NamedEODEqContent,
+  SettingContent,
+  SkillJadeContent,
+  ConversionContent,
+  BoneDragonEqContent,
+  GoldDragonEqContent,
+  BestieContent,
+  IonaAccContent,
+  RubinartAccContent,
+  SpunGoldEqContent,
+  CollapseJadeContent,
+  StageAoTContent,
+  StageFissionMazeContent,
+  StageNSTGContent,
+  DeeplyVarJadeContent,
+  GoldDragonJadeContent,
+  BroochContent,
+  ParadoxEquipmentContent,
+  ParadoxSkillJadeContent,
+  ParadoxShopContent,
+} from "./screens";
 
 const { useBreakpoint } = Grid;
 const { Text } = Typography;
@@ -285,7 +288,15 @@ const MainContent = () => {
               marginBottom: 20,
             }}
           >
-            {content}
+            <Suspense
+              fallback={
+                <Spin>
+                  <div style={{ minHeight: 400 }} />
+                </Spin>
+              }
+            >
+              {content}
+            </Suspense>
           </div>
         </Col>
         <Col span={!screens.xs && isShowingImg ? 6 : 0}>{imgComponent}</Col>

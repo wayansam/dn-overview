@@ -1,11 +1,18 @@
-import { Line } from "@ant-design/charts";
-import { Card, Divider, Grid, Select } from "antd";
-import { useEffect, useMemo } from "react";
+import { Card, Divider, Grid, Select, Spin } from "antd";
+import { lazy, Suspense, useEffect, useMemo } from "react";
 import { EQUIPMENT } from "../constants/InGame.constants";
 import { useAppSelector } from "../hooks";
 import { getAllStatDesc } from "../utils/common.util";
 
 const { useBreakpoint } = Grid;
+
+// The chart library is about a third of the app's code, and only Iona,
+// Rubinart and Conversion draw charts, so it loads when a chart is first
+// shown instead of with the rest of the app.
+const Line = lazy(() =>
+  import("@ant-design/charts").then((module) => ({ default: module.Line }))
+);
+const CHART_HEIGHT = 500;
 
 export const CHARTS_OPT = {
   TOTAL: "total",
@@ -64,7 +71,7 @@ const ChartsCard = ({
   const config = useMemo(
     () => ({
       data: sortedData,
-      height: 500,
+      height: CHART_HEIGHT,
       xField: "enhance",
       yField:
         statPrev?.value === CHARTS_OPT.STEP
@@ -142,7 +149,16 @@ const ChartsCard = ({
         />
       </div>
       <Card key={`card-${keyId}`} size="small" style={{ marginTop: 4 }}>
-        <Line {...config} />
+        <Suspense
+          fallback={
+            // Same height as the chart, so nothing moves when it arrives.
+            <Spin>
+              <div style={{ height: CHART_HEIGHT }} />
+            </Spin>
+          }
+        >
+          <Line {...config} />
+        </Suspense>
       </Card>
     </div>
   );
