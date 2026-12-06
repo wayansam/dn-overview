@@ -16,20 +16,66 @@
     -->
     <link rel="manifest" href="/dn-overview/manifest.json" />
     <title>DN Overview</title>
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-YW1NC2QHBR"></script>
+    <!-- Google tag (gtag.js), only on the deployed site: not the dev server,
+         a local preview of the build, or a Codespaces port, so testing and
+         unreleased screens don't show up in the reports. Without window.gtag
+         the app skips its screen_view events. (Vite replaces the PROD
+         placeholder at build time: 'true' in `npm run build`, 'false' in
+         `npm start`. It's quoted so editors read the script as valid JS.)
+         The script is added once the page has loaded and the browser is
+         idle: loaded up front it blocked the main thread for about 2.5s on
+         mobile. Until it arrives, gtag() queues calls in dataLayer, and the
+         script sends them, so no events are lost. -->
     <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
+      if ('true' === 'true' && location.hostname === 'wayansam.github.io') {
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () { dataLayer.push(arguments); };
+        gtag('js', new Date());
 
-      gtag('config', 'G-YW1NC2QHBR', { send_page_view: false });
+        gtag('config', 'G-YW1NC2QHBR', { send_page_view: false });
+
+        window.addEventListener('load', function () {
+          var addTag = function () {
+            var script = document.createElement('script');
+            script.async = true;
+            script.src = 'https://www.googletagmanager.com/gtag/js?id=G-YW1NC2QHBR';
+            document.head.appendChild(script);
+          };
+          if ('requestIdleCallback' in window) {
+            requestIdleCallback(addTag, { timeout: 5000 });
+          } else {
+            setTimeout(addTag, 2000);
+          }
+        });
+      }
     </script>
-    <script type="module" crossorigin src="/dn-overview/assets/index-Kwk6keq1.js"></script>
-    <link rel="stylesheet" crossorigin href="/dn-overview/assets/index-DgO6lIt9.css">
+    <script type="module" crossorigin src="/dn-overview/assets/index-BEP4u1s7.js"></script>
+    <link rel="modulepreload" crossorigin href="/dn-overview/assets/react-dom-BvK2TAtK.js">
+    <link rel="modulepreload" crossorigin href="/dn-overview/assets/asyncToGenerator-D3v4zyXx.js">
+    <link rel="modulepreload" crossorigin href="/dn-overview/assets/jsx-runtime-DO5zB0Ba.js">
+    <link rel="modulepreload" crossorigin href="/dn-overview/assets/useClosable-RO3HrKSE.js">
+    <link rel="modulepreload" crossorigin href="/dn-overview/assets/PlusOutlined-Bn4j6aOZ.js">
+    <link rel="modulepreload" crossorigin href="/dn-overview/assets/redux-toolkit.esm-LT56-LSN.js">
+    <link rel="modulepreload" crossorigin href="/dn-overview/assets/table-BCeo2a3W.js">
+    <link rel="modulepreload" crossorigin href="/dn-overview/assets/message-B7YeZFZS.js">
+    <link rel="modulepreload" crossorigin href="/dn-overview/assets/popconfirm-DZP99ySr.js">
+    <link rel="modulepreload" crossorigin href="/dn-overview/assets/card-TV1qbK9x.js">
+    <link rel="modulepreload" crossorigin href="/dn-overview/assets/divider-BKMNXxn7.js">
+    <link rel="modulepreload" crossorigin href="/dn-overview/assets/input-number-5oyG41xQ.js">
+    <link rel="modulepreload" crossorigin href="/dn-overview/assets/input-ChzEcB10.js">
+    <link rel="modulepreload" crossorigin href="/dn-overview/assets/list-DOGCz84q.js">
+    <link rel="modulepreload" crossorigin href="/dn-overview/assets/Common.constants-CcM3k0vq.js">
+    <link rel="modulepreload" crossorigin href="/dn-overview/assets/weeklyReset.util-vx6i_8wX.js">
+    <link rel="modulepreload" crossorigin href="/dn-overview/assets/InGame.constants-C0-3HEWy.js">
+    <link rel="modulepreload" crossorigin href="/dn-overview/assets/ClassData-DTeaq270.js">
+    <link rel="modulepreload" crossorigin href="/dn-overview/assets/StageAoTS4Data-D4oerJIb.js">
+    <link rel="modulepreload" crossorigin href="/dn-overview/assets/StageFissionMazeData-OREaz54Z.js">
+    <link rel="modulepreload" crossorigin href="/dn-overview/assets/UIState.reducer-DOn_WR5C.js">
+    <link rel="modulepreload" crossorigin href="/dn-overview/assets/Character.reducer-BQM8RTAL.js">
+    <link rel="stylesheet" crossorigin href="/dn-overview/assets/index-DtsGSpvF.css">
   </head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>
-    <div id="root"></div>
+    <div id="root"></div>
   </body>
 </html>

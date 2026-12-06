@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime-DO5zB0Ba.js";import{t}from"./alert-DZfWieJX.js";var n=e(),r=({show:e,message:r,type:i})=>e?(0,n.jsx)(`div`,{children:(0,n.jsx)(t,{banner:!0,message:r,type:i})}):null;export{r as t};
