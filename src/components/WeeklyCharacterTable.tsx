@@ -219,8 +219,10 @@ const WeeklyCharacterTable = () => {
     />
   );
 
+  // Name and actions stay pinned, so when the activities overflow (tablets)
+  // the table shows a scroll shadow and each row stays readable.
   const columns: ColumnsType<Character> = [
-    { title: "Character", dataIndex: "name", key: "name" },
+    { title: "Character", dataIndex: "name", key: "name", fixed: "left" },
     ...shownActivities.map((activity): ColumnsType<Character>[number] => ({
       title: activity.name,
       key: activity.id,
@@ -238,6 +240,7 @@ const WeeklyCharacterTable = () => {
     {
       title: "Action",
       key: "action",
+      fixed: "right",
       render: (_, character) => renderActions(character),
     },
   ];

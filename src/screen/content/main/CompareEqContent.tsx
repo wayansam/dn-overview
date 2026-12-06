@@ -7,7 +7,7 @@ import { EQUIPMENT } from "../../../constants/InGame.constants";
 import { CommonItemStats } from "../../../interface/ItemStat.interface";
 import { getStatDesc } from "../../../utils/common.util";
 import { getResource } from "../../../utils/resource.util";
-import { PHONE_QUERY, useMediaQuery } from "../../../hooks/useMediaQuery";
+import { NARROW_QUERY, useMediaQuery } from "../../../hooks/useMediaQuery";
 
 const { Text } = Typography;
 
@@ -188,7 +188,7 @@ const EquipmentPicker = ({ title, value, onChange }: EquipmentPickerProps) => {
 };
 
 const CompareEqContent = () => {
-  const isPhone = useMediaQuery(PHONE_QUERY);
+  const isNarrow = useMediaQuery(NARROW_QUERY);
   const [selectionA, setSelectionA] = useState<CompareSelection>({
     source: TAB_KEY.eqBoneDragon,
     slot: EQUIPMENT.HELM,
@@ -234,7 +234,7 @@ const CompareEqContent = () => {
     {
       title: "Stat",
       dataIndex: "label",
-      fixed: isPhone ? "left" : undefined,
+      fixed: isNarrow ? "left" : undefined,
     },
     {
       title: `A: ${getSelectionLabel(selectionA)}`,
@@ -303,9 +303,9 @@ const CompareEqContent = () => {
           dataSource={rows}
           columns={columns}
           pagination={false}
-          // Phones: whole words and numbers, scrolling sideways with the
+          // Phones and tablets: whole words and numbers, scrolling sideways with the
           // first column pinned, instead of squeezing columns until they break.
-          scroll={isPhone ? { x: "max-content" } : undefined}
+          scroll={isNarrow ? { x: "max-content" } : undefined}
           bordered
         />
       </div>

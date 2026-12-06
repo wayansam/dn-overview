@@ -8,7 +8,7 @@ import FlagAlert from "./FlagAlert";
 import ListingCard, { ItemList } from "./ListingCard";
 import MaterialListTable from "./MaterialListTable";
 import RangeFromTo from "./RangeFromTo";
-import { PHONE_QUERY, useMediaQuery } from "../hooks/useMediaQuery";
+import { NARROW_QUERY, useMediaQuery } from "../hooks/useMediaQuery";
 import { TodoPanelContext } from "./TodoSaveButton";
 import TradingHouseCalc, { CalcData } from "./TradingHouseCalc";
 import TypeFilterToggle, { TypeFilterOption } from "./TypeFilterToggle";
@@ -146,13 +146,13 @@ const EquipmentCalculatorPanel = <T extends EquipmentTableCalculator>({
     ...describeSelects(selects),
     ...describeToggles(toggles),
   ];
-  // Phones get Settings first and the Material List right after the table:
+  // Phones and tablets get Settings first and the Material List right after the table:
   // the controls that change the table come before it, and the result follows
   // it, instead of both sitting below a long table.
-  const isPhone = useMediaQuery(PHONE_QUERY);
+  const isNarrow = useMediaQuery(NARROW_QUERY);
 
   const table = (
-    <CalcCard style={isPhone ? { width: "100%" } : undefined}>
+    <CalcCard style={isNarrow ? { width: "100%" } : undefined}>
       <EquipmentTable
         selectedRowKeys={selectedRowKeys}
         setSelectedRowKeys={setSelectedRowKeys}
@@ -161,7 +161,7 @@ const EquipmentCalculatorPanel = <T extends EquipmentTableCalculator>({
         customLabeling={customLabeling}
         extraColumns={extraColumns}
         allowSameRange={allowSameRange}
-        compact={isPhone}
+        compact={isNarrow}
       />
     </CalcCard>
   );
@@ -258,7 +258,7 @@ const EquipmentCalculatorPanel = <T extends EquipmentTableCalculator>({
 
   return (
     <div style={{ display: "flex", flexDirection: "row", flexWrap: "wrap" }}>
-      {isPhone ? (
+      {isNarrow ? (
         <>
           <CalcCard style={{ width: "100%" }}>{settings}</CalcCard>
           {table}

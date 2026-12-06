@@ -1,17 +1,30 @@
 import {
   Card,
   Divider,
+  Flex,
   InputNumber,
   Typography,
-  Tooltip,
   ProgressProps,
   Progress,
 } from "antd";
 import { useEffect, useMemo, useState } from "react";
-import { copyTextToClipboard } from "../utils/common.util";
-import Link from "antd/es/typography/Link";
-import { InfoCircleOutlined } from "@ant-design/icons";
 const { Text } = Typography;
+
+// A small caption above an input, so each number says what it is.
+const Field = ({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) => (
+  <Flex vertical gap={2}>
+    <Text type="secondary" style={{ fontSize: 12 }}>
+      {label}
+    </Text>
+    {children}
+  </Flex>
+);
 
 const conicColors: ProgressProps["strokeColor"] = {
   "0%": "#ffccc7",
@@ -118,100 +131,87 @@ const TradingHouseCalc = ({
       )}
       {dt
         .filter((item) => disableFilter || (item.amt && item.amt !== 0))
-        .map((it) => (
-          <div key={`th-calc-${it.name}`}>
+        .map((it) => {
+          const toBuy = it.useCustomAmt
+            ? it.customAmt
+            : (it.amt ?? 0) - it.partialHave;
+          return (
             <Card
+              key={`th-calc-${it.name}`}
               size="small"
               style={{ marginTop: 4, marginLeft: 8, marginRight: 8 }}
             >
-              <div style={{ marginBottom: 4 }}>
-                <Text>{it.name}:</Text>
-              </div>
-
-              <div style={{ flexWrap: "wrap", flexDirection: "row" }}>
-                <div style={{ marginBottom: 4, display: "inline-grid" }}>
-                  {it.useCustomAmt ? (
-                    <Text>
-                      <InputNumber
-                        aria-label={`${it.name} amount to buy`}
-                        min={0}
-                        value={it.customAmt}
-                        onChange={(val) => {
-                          updateDt(val, it.name, "customAmt");
-                        }}
-                        size="middle"
-                        style={{ width: 120, marginRight: 4 }}
-                      />
-                    </Text>
-                  ) : (
-                    <Text>
-                      {`( ${it.amt} - `}
-                      <InputNumber
-                        aria-label={`${it.name} you already have`}
-                        min={0}
-                        max={it.amt}
-                        value={it.partialHave}
-                        onChange={(val) => {
-                          updateDt(val, it.name, "partialHave");
-                        }}
-                        size="middle"
-                        style={{ width: 120 }}
-                      />{" "}
-                      <Tooltip
-                        title={((it?.amt ?? 0) - it.partialHave).toString()}
-                        trigger="hover"
-                        color="blue"
-                        placement="top"
-                      >
-                        <Link
-                          onClick={() => {
-                            copyTextToClipboard(
-                              ((it?.amt ?? 0) - it.partialHave).toString()
-                            );
-                          }}
-                          target="_blank"
-                        >
-                          <InfoCircleOutlined />
-                        </Link>
-                      </Tooltip>
-                      {" ) "}
-                    </Text>
-                  )}
-                </div>
-                <div style={{ marginBottom: 4, display: "inline-grid" }}>
-                  <Text>
-                    {" x "}
+              <Flex justify="space-between" wrap gap={4}>
+                <Text strong>{it.name}</Text>
+                {!it.useCustomAmt && (
+                  <Text type="secondary">
+                    Need {(it.amt ?? 0).toLocaleString()}
+                  </Text>
+                )}
+              </Flex>
+              <Flex wrap gap="4px 12px" style={{ marginTop: 4 }}>
+                {it.useCustomAmt ? (
+                  <Field label="To buy">
                     <InputNumber
-                      aria-label={`${it.name} price in gold`}
-                      prefix="Gold"
+                      aria-label={`${it.name} amount to buy`}
                       min={0}
-                      value={it.price}
+                      value={it.customAmt}
                       onChange={(val) => {
-                        updateDt(val, it.name, "price");
+                        updateDt(val, it.name, "customAmt");
                       }}
-                      size="middle"
                       style={{ width: 120 }}
                     />
-                  </Text>
-                </div>
-              </div>
-              <div style={{ marginBottom: 4 }}>
-                <Divider type="vertical" />
-                <Text italic>
-                  ={" "}
-                  {(
-                    (it.useCustomAmt
-                      ? it.customAmt
-                      : (it.amt ?? 0) - it.partialHave) * it.price
-                  ).toLocaleString()}
+                  </Field>
+                ) : (
+                  <Field label="Have">
+                    <InputNumber
+                      aria-label={`${it.name} you already have`}
+                      min={0}
+                      max={it.amt}
+                      value={it.partialHave}
+                      onChange={(val) => {
+                        updateDt(val, it.name, "partialHave");
+                      }}
+                      style={{ width: 120 }}
+                    />
+                  </Field>
+                )}
+                <Field label="Price each">
+                  <InputNumber
+                    aria-label={`${it.name} price in gold`}
+                    prefix="Gold"
+                    min={0}
+                    value={it.price}
+                    onChange={(val) => {
+                      updateDt(val, it.name, "price");
+                    }}
+                    style={{ width: 140 }}
+                  />
+                </Field>
+              </Flex>
+              <div style={{ marginTop: 4 }}>
+                <Text
+                  copyable={
+                    it.useCustomAmt
+                      ? false
+                      : {
+                          text: String(toBuy),
+                          tooltips: ["Copy amount to buy", "Copied"],
+                        }
+                  }
+                >
+                  Buy {toBuy.toLocaleString()} ={" "}
+                  <Text strong>{(toBuy * it.price).toLocaleString()} gold</Text>
                 </Text>
               </div>
             </Card>
-          </div>
-        ))}
+          );
+        })}
       <div style={{ marginBottom: 4 }}>
         <Divider type="vertical" />
-        <Text italic>Total gold needed: {totalGold.toLocaleString()}</Text>
+        <Text>
+          Total gold needed: <Text strong>{totalGold.toLocaleString()}</Text>
+        </Text>
       </div>
     </div>
   );

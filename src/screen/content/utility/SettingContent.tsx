@@ -117,9 +117,12 @@ const SettingContent = () => {
                 <Switch />
               </Form.Item>
 
+              {/* Labels stack above their fields on phones (xs), so the
+                  buttons drop the label column's offset there too. */}
               <Form.Item
-                {...{
-                  wrapperCol: { offset: 8, span: 16 },
+                wrapperCol={{
+                  xs: { span: 24, offset: 0 },
+                  sm: { span: 16, offset: 8 },
                 }}
               >
                 <Space>

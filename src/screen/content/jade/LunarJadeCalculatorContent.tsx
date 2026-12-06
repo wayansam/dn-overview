@@ -55,7 +55,7 @@ import {
   tigerIntactOrbCraftMats,
 } from "../../../data/jade/lunarData";
 import { useAppSelector } from "../../../hooks";
-import { PHONE_QUERY, useMediaQuery } from "../../../hooks/useMediaQuery";
+import { NARROW_QUERY, useMediaQuery } from "../../../hooks/useMediaQuery";
 import { isEnhanceListUntouched, reduceJadeEnhanceList } from "../../../hooks/useJadeCalculator";
 import {
   useEffectUnlessLoaded,
@@ -159,7 +159,7 @@ interface EditableCellProps {
   dataIndex: keyof LunarJadeCalculator;
   record: LunarJadeCalculator;
   handleSave: (record: LunarJadeCalculator) => void;
-  // Phones: no minimum width, so the columns fit (see EquipmentTable).
+  // Phones and tablets: no minimum width, so the columns fit (see EquipmentTable).
   compact?: boolean;
 }
 
@@ -402,7 +402,7 @@ const LunarJadeCalculatorContent = () => {
     (state) => state.UIState.selectedSideBar.payload?.lunarScreen
   );
   const tab = TAB_KEY.jadeLunar;
-  const isPhone = useMediaQuery(PHONE_QUERY);
+  const isNarrow = useMediaQuery(NARROW_QUERY);
   const loadedSection = useTodoLoadSection(tab);
   const activeKey = useRef(
     lunarScreen?.tabOpen ||
@@ -531,7 +531,7 @@ const LunarJadeCalculatorContent = () => {
         dataIndex: col.dataIndex,
         title: col.title,
         handleSave,
-        compact: isPhone,
+        compact: isNarrow,
       }),
     };
   });
@@ -740,7 +740,7 @@ const LunarJadeCalculatorContent = () => {
         components={components}
         rowClassName={() => "editable-row"}
         bordered
-        size={isPhone ? "small" : undefined}
+        size={isNarrow ? "small" : undefined}
         dataSource={dataSource}
         columns={columns as ColumnTypes}
         pagination={false}
@@ -873,9 +873,9 @@ const LunarJadeCalculatorContent = () => {
         />
       </>
     );
-    // Phones: Settings first, then the table, then the materials (as in
+    // Phones and tablets: Settings first, then the table, then the materials (as in
     // EquipmentCalculatorPanel), with half the usual cell padding.
-    return isPhone ? (
+    return isNarrow ? (
       <div>
         <CalcCard style={{ width: "100%" }}>{settings}</CalcCard>
         <CalcCard style={{ width: "100%" }}>

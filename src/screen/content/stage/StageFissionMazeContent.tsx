@@ -15,7 +15,7 @@ import {
   FissionMazeRangeReward,
 } from "../../../interface/reward.interface";
 import { formatGold, formatRange } from "../../../utils/reward.util";
-import { PHONE_QUERY, useMediaQuery } from "../../../hooks/useMediaQuery";
+import { NARROW_QUERY, useMediaQuery } from "../../../hooks/useMediaQuery";
 
 const { Text } = Typography;
 
@@ -47,7 +47,7 @@ const rewardColumns: ColumnsType<RewardRow> = [
 ];
 
 const StageFissionMazeContent = () => {
-  const isPhone = useMediaQuery(PHONE_QUERY);
+  const isNarrow = useMediaQuery(NARROW_QUERY);
   const [selectEra, setSelectEra] = useState<string>(eraKey.ascension);
   const [selectFloor, setSelectFloor] = useState<string>();
 
@@ -138,7 +138,7 @@ const StageFissionMazeContent = () => {
     {
       title: "Difficulty",
       dataIndex: "floor",
-      fixed: isPhone ? "left" : undefined,
+      fixed: isNarrow ? "left" : undefined,
       render: (_, { floor }) => (
         <Text strong={floor === selectFloor}>{floor}</Text>
       ),
@@ -261,9 +261,9 @@ const StageFissionMazeContent = () => {
           dataSource={eraData}
           columns={allFloorColumns}
           pagination={false}
-          // Phones: whole words and numbers, scrolling sideways with the
+          // Phones and tablets: whole words and numbers, scrolling sideways with the
           // first column pinned, instead of squeezing columns until they break.
-          scroll={isPhone ? { x: "max-content" } : undefined}
+          scroll={isNarrow ? { x: "max-content" } : undefined}
           bordered
           onRow={(record) => ({
             onClick: () => setSelectFloor(record.floor),

@@ -10,6 +10,11 @@ export default defineConfig({
     // Keep CRA's output folder so the gh-pages deploy script is unchanged.
     outDir: "build",
   },
+  // Charts load lazily, so Vite would only discover the library on the first
+  // chart visit and re-optimise mid-session ("504 Outdated Optimize Dep").
+  optimizeDeps: {
+    include: ["@ant-design/charts"],
+  },
   server: {
     port: 3000,
     open: true,
