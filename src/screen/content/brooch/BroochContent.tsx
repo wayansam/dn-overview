@@ -194,12 +194,15 @@ const BroochContent = ({ tabKey }: BroochContentProps) => {
   const statDif = useRangeStatDiff(range, invalid, def.stats);
 
   const skillInfo: ItemList[] = useMemo(() => {
-    if (invalid) {
+    const fromAtk = def.stats[from]?.skillAtk;
+    const toAtk = def.stats[to]?.skillAtk;
+    // Neither level has a Skill ATK bonus: no box rather than "From - / To -".
+    if (invalid || (fromAtk === undefined && toAtk === undefined)) {
       return [];
     }
     return [
-      { title: "From", value: def.stats[from]?.skillAtk ?? "-" },
-      { title: "To", value: def.stats[to]?.skillAtk ?? "-" },
+      { title: "From", value: fromAtk ?? "None" },
+      { title: "To", value: toAtk ?? "None" },
     ];
   }, [def, from, to, invalid]);
 

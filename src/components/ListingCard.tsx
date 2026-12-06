@@ -56,6 +56,9 @@ const ListingCard = ({ title, keyId, data }: ListingCardProps) => {
       </div>
     );
   };
+  // Items without a value aren't shown; if that's all of them, say so
+  // instead of leaving an empty box.
+  const hasContent = data.some((item) => item.isHeader || item.value);
   return (
     <div key={keyId}>
       {title && (
@@ -65,7 +68,11 @@ const ListingCard = ({ title, keyId, data }: ListingCardProps) => {
       )}
       <Card key={`card-${keyId}`} size="small" style={{ marginTop: 4 }}>
         <Space direction="vertical" style={{ width: "100%" }}>
-          {data.map((item, idx) => getStatRender(item, idx))}
+          {hasContent ? (
+            data.map((item, idx) => getStatRender(item, idx))
+          ) : (
+            <Text type="secondary">Nothing to show yet</Text>
+          )}
         </Space>
       </Card>
     </div>

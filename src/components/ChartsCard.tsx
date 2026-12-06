@@ -1,4 +1,4 @@
-import { Card, Divider, Grid, Select, Spin } from "antd";
+import { Card, Divider, Empty, Grid, Select, Spin } from "antd";
 import { lazy, Suspense, useEffect, useMemo } from "react";
 import { EQUIPMENT } from "../constants/InGame.constants";
 import { useAppSelector } from "../hooks";
@@ -149,16 +149,22 @@ const ChartsCard = ({
         />
       </div>
       <Card key={`card-${keyId}`} size="small" style={{ marginTop: 4 }}>
-        <Suspense
-          fallback={
-            // Same height as the chart, so nothing moves when it arrives.
-            <Spin>
-              <div style={{ height: CHART_HEIGHT }} />
-            </Spin>
-          }
-        >
-          <Line {...config} />
-        </Suspense>
+        {data.length === 0 ? (
+          // Nothing ticked yet: say so instead of an empty 500px frame (and
+          // don't download the chart library for nothing).
+          <Empty description="Tick equipment to see its stat chart" />
+        ) : (
+          <Suspense
+            fallback={
+              // Same height as the chart, so nothing moves when it arrives.
+              <Spin>
+                <div style={{ height: CHART_HEIGHT }} />
+              </Spin>
+            }
+          >
+            <Line {...config} />
+          </Suspense>
+        )}
       </Card>
     </div>
   );
