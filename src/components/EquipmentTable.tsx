@@ -1,4 +1,5 @@
-import { Select, Switch } from "antd";
+import { Select, Switch, theme } from "antd";
+import { CheckboxProps } from "antd/es/checkbox";
 import Table, { ColumnGroupType, ColumnType } from "antd/es/table";
 import React from "react";
 import { useEffect, useState } from "react";
@@ -108,6 +109,7 @@ const EditableCell = <T extends EquipmentTableCalculator>({
   isBadRange,
   ...restProps
 }: EditableCellProps<T>) => {
+  const { token } = theme.useToken();
   const [editing, setEditing] = useState(false);
   const [selectItem, setSelectItem] = useState<number>(0);
 
@@ -135,6 +137,8 @@ const EditableCell = <T extends EquipmentTableCalculator>({
   };
 
   let childNode = children;
+  // e.g. "From Helm", so screen readers know which row a control belongs to.
+  const controlLabel = `${title} ${record?.equipment}`;
 
   const findFr = record?.from ?? 0;
   const findTo = record?.to ?? 0;
@@ -157,6 +161,7 @@ const EditableCell = <T extends EquipmentTableCalculator>({
   if (isSwitch) {
     childNode = (
       <Switch
+        aria-label={controlLabel}
         checked={!!record[dataIndex]}
         onChange={(checked) =>
           handleSave({ ...record, [dataIndex]: checked } as T)
@@ -166,6 +171,7 @@ const EditableCell = <T extends EquipmentTableCalculator>({
   } else if (editable) {
     childNode = editing ? (
       <Select
+        aria-label={controlLabel}
         defaultValue={selectItem}
         style={{ width: 120 }}
         onChange={handleChange}
@@ -186,7 +192,10 @@ const EditableCell = <T extends EquipmentTableCalculator>({
         className="editable-cell-value-wrap"
         style={{
           paddingRight: 24,
-          color: rangeKind && isBadRange(findFr, findTo) ? "red" : "unset",
+          color:
+            rangeKind && isBadRange(findFr, findTo)
+              ? token.colorErrorTextActive
+              : "unset",
           minWidth: 120,
           paddingTop: 1,
           paddingBottom: 1,
@@ -226,6 +235,10 @@ const EquipmentTable = <T extends EquipmentTableCalculator>({
   const rowSelection = {
     selectedRowKeys,
     onChange: onSelectChange,
+    // antd's CheckboxProps type has no aria-* fields, but rc-checkbox passes
+    // unknown props through to the <input>, which is what screen readers read.
+    getCheckboxProps: (record: T) =>
+      ({ "aria-label": `Select ${record.equipment}` }) as Partial<CheckboxProps>,
   };
 
   const components = {

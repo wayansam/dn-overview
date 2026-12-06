@@ -184,6 +184,7 @@ const StageAoTContent = () => {
         Season
         <Divider type="vertical" />
         <Select
+          aria-label="Season"
           value={selectSeason}
           style={{ width: 200 }}
           onChange={(val) => {
@@ -196,6 +197,7 @@ const StageAoTContent = () => {
         Preference
         <Divider type="vertical" />
         <Select
+          aria-label="Preference"
           value={selectedPref}
           style={{ width: 200 }}
           onChange={(val) => {
@@ -208,11 +210,13 @@ const StageAoTContent = () => {
         Floor
         <Divider type="vertical" />
         <Button
+          aria-label="Previous floor"
           icon={<LeftOutlined />}
           disabled={disableMove.disablePrev}
           onClick={() => moveOpt(false)}
         />
         <Select
+          aria-label="Floor"
           value={selectFloor}
           style={{ width: 100 }}
           onChange={(val) => {
@@ -221,6 +225,7 @@ const StageAoTContent = () => {
           options={floorList}
         />
         <Button
+          aria-label="Next floor"
           icon={<RightOutlined />}
           disabled={disableMove.disableNext}
           onClick={() => moveOpt(true)}

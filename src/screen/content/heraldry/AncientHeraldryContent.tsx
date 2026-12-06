@@ -246,6 +246,7 @@ const AncientHeraldryContent = () => {
         <Text>
           AB in inventory
           <InputNumber
+            aria-label="Ancients' Blueprint in inventory"
             min={0}
             value={invenAB}
             onChange={(val) => {
@@ -258,6 +259,7 @@ const AncientHeraldryContent = () => {
         <Text>
           ABF in inventory
           <InputNumber
+            aria-label="Ancients' Blueprint Fragment in inventory"
             min={0}
             value={invenABF}
             onChange={(val) => {

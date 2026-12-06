@@ -49,6 +49,7 @@ const CustomSlider: React.FC<CustomSliderProps> = (props) => {
         max={max}
         range
         marks={mark}
+        ariaLabelForHandle={["From", "To"]}
       />
     </span>
   );

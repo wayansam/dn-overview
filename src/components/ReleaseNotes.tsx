@@ -188,6 +188,7 @@ const ReleaseTable = ({ data }: ReleaseTableProps) => {
           setPage(1);
         }}
         style={{ maxWidth: 360 }}
+        styles={{ input: { minHeight: 24 } }}
       />
       <Table<ReleaseNote>
         size="small"

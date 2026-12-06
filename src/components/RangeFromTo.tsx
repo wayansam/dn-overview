@@ -32,6 +32,7 @@ const RangeFromTo: React.FC<RangeFromToProps> = ({
         From
         <Divider type="vertical" />
         <Select
+          aria-label="From"
           defaultValue={from}
           style={{ width }}
           onChange={onFromChange}
@@ -42,6 +43,7 @@ const RangeFromTo: React.FC<RangeFromToProps> = ({
         To
         <Divider type="vertical" />
         <Select
+          aria-label="To"
           defaultValue={to}
           style={{ width }}
           onChange={onToChange}

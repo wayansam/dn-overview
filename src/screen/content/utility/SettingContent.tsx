@@ -44,6 +44,7 @@ const SettingContent = () => {
         <Space direction="vertical">
           <Space direction="horizontal">
             <Switch
+              aria-label="Dark Mode"
               onChange={(e) => {
                 localStorage.setItem(LS_KEYS.dark_mode, JSON.stringify(e));
                 dispatch(setIsDarkMode(e));
@@ -54,6 +55,7 @@ const SettingContent = () => {
           </Space>
           <Space direction="horizontal">
             <Switch
+              aria-label="Stay on last opened screen on open / reload"
               onChange={(e) => {
                 localStorage.setItem(LS_KEYS.keep_screen, JSON.stringify(e));
                 dispatch(setIsKeepScreen(e));
@@ -73,6 +75,7 @@ const SettingContent = () => {
           </Space>
           <Space direction="horizontal">
             <Switch
+              aria-label="Use Custom Image"
               onChange={(e) => {
                 localStorage.setItem(LS_KEYS.img_enabled, JSON.stringify(e));
                 dispatch(setIsImgEnabled(e));
@@ -139,13 +142,17 @@ const SettingContent = () => {
 
         <Divider orientation="left">Have Something in Mind?</Divider>
         <Space direction="horizontal">
-          <List bordered>
-            <List.Item>
-              <Link href="https://forms.gle/3nRYqHGPTyXugfKT8" target="_blank">
-                DN Overview User Feedback form
-              </Link>
-            </List.Item>
-          </List>
+          <List
+            bordered
+            dataSource={["https://forms.gle/3nRYqHGPTyXugfKT8"]}
+            renderItem={(href) => (
+              <List.Item>
+                <Link href={href} target="_blank">
+                  DN Overview User Feedback form
+                </Link>
+              </List.Item>
+            )}
+          />
         </Space>
       </Card>
     </div>

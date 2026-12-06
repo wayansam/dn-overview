@@ -11,6 +11,7 @@ import {
   Tooltip,
   Typography,
 } from "antd";
+import FormRadioGroup from "./FormRadioGroup";
 import type { FormInstance } from "antd/es/form";
 import { SliderMarks } from "antd/es/slider";
 import CustomSlider from "./CustomSlider";
@@ -128,13 +129,13 @@ const JadeEnhanceListForm = <TItem extends JadeEnhanceListItem>({
                     rules={[{ required: true }]}
                     id={`${field.name}-type-${index}`}
                   >
-                    <Radio.Group>
+                    <FormRadioGroup>
                       {types.map((type) => (
                         <Radio.Button key={type.value} value={type.value}>
                           {type.label}
                         </Radio.Button>
                       ))}
-                    </Radio.Group>
+                    </FormRadioGroup>
                   </Form.Item>
 
                   <Form.Item label="List">

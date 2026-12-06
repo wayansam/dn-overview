@@ -117,6 +117,7 @@ const ChartsCard = ({
         Stat:
         <Divider type="vertical" />
         <Select
+          aria-label="Chart stat"
           value={statVal?.label}
           style={{ width: 200 }}
           onChange={(val) => {
@@ -130,6 +131,7 @@ const ChartsCard = ({
         Preview:
         <Divider type="vertical" />
         <Select
+          aria-label="Chart preview"
           value={statPrev?.label}
           style={{ width: 200 }}
           onChange={(val) => {

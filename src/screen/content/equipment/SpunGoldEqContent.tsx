@@ -277,6 +277,7 @@ const SpunGoldEqContent = () => {
       ]}
       invalid={invalidEnhanceSteps}
       invalidMessage="To cannot be lower than From"
+      allowSameRange
       typeFilter={[
         { label: "Armor", keys: ["1", "2", "3", "4", "5"] },
         { label: "Weapon", keys: ["6", "7"] },

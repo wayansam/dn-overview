@@ -111,6 +111,7 @@ const ConversionSuggestionPanel = ({
         >
           <Text>{mat.label}</Text>
           <InputNumber
+            aria-label={`${mat.label} owned`}
             min={0}
             value={mat.value}
             onChange={(val) => mat.onChange(val ?? 0)}
@@ -126,6 +127,7 @@ const ConversionSuggestionPanel = ({
     </Text>
     <div style={{ marginTop: 8 }}>
       <Select
+        aria-label="Priority stat"
         style={{ width: 220 }}
         placeholder="Select a stat to prioritize"
         value={priorityStat?.label}

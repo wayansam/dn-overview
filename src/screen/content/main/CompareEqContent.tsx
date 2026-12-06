@@ -153,6 +153,7 @@ const EquipmentPicker = ({ title, value, onChange }: EquipmentPickerProps) => {
       <div style={fieldStyle}>
         <Text style={labelStyle}>Equipment</Text>
         <Select
+          aria-label={`${title} equipment`}
           style={{ flex: 1, minWidth: 0 }}
           value={value.source}
           options={SOURCE_OPTIONS}
@@ -164,6 +165,7 @@ const EquipmentPicker = ({ title, value, onChange }: EquipmentPickerProps) => {
       <div style={fieldStyle}>
         <Text style={labelStyle}>Slot</Text>
         <Select
+          aria-label={`${title} slot`}
           style={{ flex: 1, minWidth: 0 }}
           value={value.slot}
           options={slotOptions}
@@ -173,6 +175,7 @@ const EquipmentPicker = ({ title, value, onChange }: EquipmentPickerProps) => {
       <div style={{ ...fieldStyle, marginBottom: 0 }}>
         <Text style={labelStyle}>Level</Text>
         <Select
+          aria-label={`${title} level`}
           style={{ flex: 1, minWidth: 0 }}
           value={value.level}
           options={levelOptions}

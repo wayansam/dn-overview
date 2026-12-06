@@ -192,6 +192,7 @@ const StageNSTGContent = () => {
         Era
         <Divider type="vertical" />
         <Select
+          aria-label="Era"
           value={selectEra}
           style={{ width: 200 }}
           onChange={(val) => {
@@ -204,11 +205,13 @@ const StageNSTGContent = () => {
         Floor
         <Divider type="vertical" />
         <Button
+          aria-label="Previous floor"
           icon={<LeftOutlined />}
           disabled={disableMove.disablePrev}
           onClick={() => moveOpt(false)}
         />
         <Select
+          aria-label="Floor"
           value={selectFloor}
           style={{ width: 200 }}
           onChange={(val) => {
@@ -217,6 +220,7 @@ const StageNSTGContent = () => {
           options={floorList}
         />
         <Button
+          aria-label="Next floor"
           icon={<RightOutlined />}
           disabled={disableMove.disableNext}
           onClick={() => moveOpt(true)}

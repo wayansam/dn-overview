@@ -12,6 +12,7 @@ import {
   Table,
   theme,
 } from "antd";
+import { CheckboxProps } from "antd/es/checkbox";
 import { ColumnGroupType, ColumnType } from "antd/es/table";
 import Title from "antd/es/typography/Title";
 import React, { useEffect, useMemo, useRef, useState } from "react";
@@ -464,6 +465,9 @@ const LunarJadeCalculatorContent = () => {
   const rowSelection = {
     selectedRowKeys,
     onChange: onSelectChange,
+    // As in EquipmentTable: rc-checkbox passes aria-label to the <input>.
+    getCheckboxProps: (record: LunarJadeCalculator) =>
+      ({ "aria-label": `Select ${record.equipment}` }) as Partial<CheckboxProps>,
   };
   const handleSave = (row: LunarJadeCalculator) => {
     const newData = [...dataSource];
@@ -774,6 +778,7 @@ const LunarJadeCalculatorContent = () => {
             From
             <Divider type="vertical" />
             <Select
+              aria-label="From"
               defaultValue={selectFrom}
               style={{ width: 120 }}
               onChange={(val) => {
@@ -786,6 +791,7 @@ const LunarJadeCalculatorContent = () => {
             To
             <Divider type="vertical" />
             <Select
+              aria-label="To"
               defaultValue={selectTo}
               style={{ width: 120 }}
               onChange={(val) => {

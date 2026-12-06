@@ -12,6 +12,7 @@ import {
   Space,
   Typography,
 } from "antd";
+import FormRadioGroup from "../../../components/FormRadioGroup";
 import { CloseOutlined } from "@ant-design/icons";
 import React, { useEffect, useMemo, useState } from "react";
 import {
@@ -370,14 +371,14 @@ const BestieContent = () => {
                         rules={[{ required: true }]}
                         id={`${field.name}-type-${index}`}
                       >
-                        <Radio.Group>
+                        <FormRadioGroup>
                           <Radio.Button value={BESTIE_TYPE.MNT}>
                             mount
                           </Radio.Button>
                           <Radio.Button value={BESTIE_TYPE.SPT}>
                             spirit
                           </Radio.Button>
-                        </Radio.Group>
+                        </FormRadioGroup>
                       </Form.Item>
 
                       <Form.Item label="List">
@@ -412,13 +413,13 @@ const BestieContent = () => {
                                       rules={[{ required: true }]}
                                       id={`${subField.name}-version-${idx}`}
                                     >
-                                      <Radio.Group>
+                                      <FormRadioGroup>
                                         {BestieVersion.map((it) => (
                                           <Radio.Button key={it} value={it}>
                                             {it.toUpperCase()}
                                           </Radio.Button>
                                         ))}
-                                      </Radio.Group>
+                                      </FormRadioGroup>
                                     </Form.Item>
 
                                     <CloseOutlined

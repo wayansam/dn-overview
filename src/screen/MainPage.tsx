@@ -63,6 +63,43 @@ const MainPage = () => {
     <ConfigProvider
       theme={{
         algorithm: isDarkMode ? darkAlgorithm : defaultAlgorithm,
+        // antd's defaults miss WCAG AA text contrast (4.5:1): white on the
+        // light-theme #1677ff is 4.1:1, and in dark theme links are 3.55:1
+        // and placeholder / empty-state text 2.24:1.
+        token: isDarkMode
+          ? {
+              colorLink: "#4096ff",
+              colorTextPlaceholder: "rgba(255, 255, 255, 0.5)",
+              colorTextQuaternary: "rgba(255, 255, 255, 0.5)",
+            }
+          : {
+              colorPrimary: "#0958d9",
+              colorLink: "#0958d9",
+              // Grey hints, empty states and placeholders were 3.36:1 and
+              // below; green and amber text were 2.26:1 and 1.9:1.
+              colorTextSecondary: "rgba(0, 0, 0, 0.58)",
+              colorTextDescription: "rgba(0, 0, 0, 0.58)",
+              colorTextPlaceholder: "rgba(0, 0, 0, 0.58)",
+              colorSuccessText: "#237804",
+              colorWarningText: "#ad4e00",
+            },
+        // The selected tab uses the primary colour, which is 3.55:1 on the
+        // dark background; links use the lighter #4096ff instead.
+        components: isDarkMode
+          ? { Tabs: { itemSelectedColor: "#4096ff", itemActiveColor: "#4096ff" } }
+          : {
+              // Empty-table text uses the disabled colour (1.83:1).
+              Table: { colorTextDisabled: "rgba(0, 0, 0, 0.58)" },
+              // Tag text: status tags use colorSuccess/Warning/Error, and
+              // preset tags ("green", "gold") use the palette's 7th shade.
+              Tag: {
+                colorSuccess: "#237804",
+                colorWarning: "#ad4e00",
+                colorError: "#cf1322",
+                green7: "#237804",
+                gold7: "#ad4e00",
+              },
+            },
       }}
     >
       <Layout

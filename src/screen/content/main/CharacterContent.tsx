@@ -273,6 +273,7 @@ const CharacterContent = () => {
           allowClear
           maxTagCount="responsive"
           placeholder="Class"
+          aria-label="Filter by class"
           options={classOptions}
           value={classIds}
           onChange={setClassIds}
@@ -284,6 +285,7 @@ const CharacterContent = () => {
           allowClear
           maxTagCount="responsive"
           placeholder="Base Class"
+          aria-label="Filter by base class"
           options={baseClassOptions}
           value={baseClasses}
           onChange={setBaseClasses}
@@ -295,6 +297,7 @@ const CharacterContent = () => {
           allowClear
           maxTagCount="responsive"
           placeholder="ID"
+          aria-label="Filter by ID"
           options={idOptions}
           value={groupIds}
           onChange={setGroupIds}

@@ -2,6 +2,7 @@ import { Alert, Card, Slider, Space, Table, Typography } from "antd";
 import { SliderMarks } from "antd/es/slider";
 import { useMemo, useState } from "react";
 import { TAB_KEY } from "../constants/Common.constants";
+import { useAppSelector } from "../hooks";
 import { useTodoLoad } from "../hooks/useTodoCalculator";
 import { SkillJadeEnhanceMaterial } from "../interface/Item.interface";
 import { SkillJadeStat } from "../interface/ItemStat.interface";
@@ -23,31 +24,21 @@ const style: React.CSSProperties = {
   marginBottom: 30,
 };
 
-const marks: SliderMarks = {
+// +11 onward might fail. No single orange reaches 4.5:1 on both the light
+// and the dark background, so each theme gets its own.
+const RISKY_MARK_COLOR = { light: "#d4380d", dark: "#ff7a45" };
+
+const getMarks = (riskyColor: string): SliderMarks => ({
   0: "+0",
   5: "+5",
   10: "+10",
-  11: {
-    style: { color: "#f50" },
-    label: <strong>+11</strong>,
-  },
-  12: {
-    style: { color: "#f50" },
-    label: <strong>+12</strong>,
-  },
-  13: {
-    style: { color: "#f50" },
-    label: <strong>+13</strong>,
-  },
-  14: {
-    style: { color: "#f50" },
-    label: <strong>+14</strong>,
-  },
-  15: {
-    style: { color: "#f50" },
-    label: <strong>+15</strong>,
-  },
-};
+  ...Object.fromEntries(
+    [11, 12, 13, 14, 15].map((level) => [
+      level,
+      { style: { color: riskyColor }, label: <strong>+{level}</strong> },
+    ])
+  ),
+});
 
 const FAIL_WARNING = "From +11 onward, the enhancement might fail";
 
@@ -108,6 +99,11 @@ const SkillJadeCalcComp = ({
   todoSection,
 }: SkillJadeCalcCompProps) => {
   const loaded = useTodoLoad(TAB_KEY.jadeSkill, todoSection);
+  const isDarkMode = useAppSelector((state) => state.UIState.isDarkMode);
+  const marks = useMemo(
+    () => getMarks(RISKY_MARK_COLOR[isDarkMode ? "dark" : "light"]),
+    [isDarkMode]
+  );
   const [data, setData] = useState<number[]>(() =>
     readRange(loaded?.state.range, [0, 10], 0, 15)
   );
@@ -185,6 +181,7 @@ const SkillJadeCalcComp = ({
           max={15}
           min={0}
           onChangeComplete={onAfterChange}
+          ariaLabelForHandle={["From", "To"]}
         />
       </div>
       <div>

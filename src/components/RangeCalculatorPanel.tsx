@@ -154,6 +154,7 @@ const RangeCalculatorPanel = ({
             max={rangeSlider.max}
             min={rangeSlider.min ?? 0}
             onChangeComplete={rangeSlider.onChange}
+            ariaLabelForHandle={["From", "To"]}
           />
         </div>
       )}
@@ -181,6 +182,7 @@ const RangeCalculatorPanel = ({
             {sel.label}
             <Divider type="vertical" />
             <Select
+              aria-label={typeof sel.label === "string" ? sel.label : undefined}
               defaultValue={sel.value}
               style={{ width: sel.width ?? 120 }}
               onChange={sel.onChange}

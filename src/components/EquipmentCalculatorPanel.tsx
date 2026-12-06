@@ -189,6 +189,7 @@ const EquipmentCalculatorPanel = <T extends EquipmentTableCalculator>({
             {sel.label}
             <Divider type="vertical" />
             <Select
+              aria-label={typeof sel.label === "string" ? sel.label : undefined}
               defaultValue={sel.value}
               style={{ width: sel.width ?? 120 }}
               onChange={sel.onChange}

@@ -104,6 +104,7 @@ const TradingHouseCalc = ({
       <Divider orientation="left">{customTitle}</Divider>
       {showProgress && (
         <Progress
+          aria-label={`${customTitle} progress`}
           percent={progressPercent}
           strokeColor={conicColors}
           style={{ marginTop: 4, marginLeft: 8, marginRight: 8 }}
@@ -132,6 +133,7 @@ const TradingHouseCalc = ({
                   {it.useCustomAmt ? (
                     <Text>
                       <InputNumber
+                        aria-label={`${it.name} amount to buy`}
                         min={0}
                         value={it.customAmt}
                         onChange={(val) => {
@@ -145,6 +147,7 @@ const TradingHouseCalc = ({
                     <Text>
                       {`( ${it.amt} - `}
                       <InputNumber
+                        aria-label={`${it.name} you already have`}
                         min={0}
                         max={it.amt}
                         value={it.partialHave}
@@ -179,6 +182,7 @@ const TradingHouseCalc = ({
                   <Text>
                     {" x "}
                     <InputNumber
+                      aria-label={`${it.name} price in gold`}
                       prefix="Gold"
                       min={0}
                       value={it.price}
