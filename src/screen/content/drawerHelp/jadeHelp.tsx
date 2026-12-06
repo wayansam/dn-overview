@@ -5,7 +5,7 @@ import {
   PatchNoteSection,
 } from "../../../components/PatchNoteLink";
 import { TAB_KEY } from "../../../constants/Common.constants";
-import { equipmentCraftOpt } from "../jade/LunarJadeCalculatorContent";
+import { equipmentCraftOpt } from "../../../constants/InGame.constants";
 import { HelpItem } from "./helpItem.type";
 
 export const jadeHelpItems: HelpItem[] = [

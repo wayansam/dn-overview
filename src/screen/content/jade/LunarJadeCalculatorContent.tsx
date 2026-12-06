@@ -34,6 +34,7 @@ import {
 } from "../../../constants/Common.constants";
 import {
   EQUIPMENT,
+  equipmentCraftOpt,
   ITEM_RARITY,
   LUNAR_FRAGMENT_TYPE,
   LUNAR_JADE_TYPE,
@@ -102,55 +103,6 @@ enum TAB {
   FR = "From",
   TO = "To",
 }
-
-interface optItem {
-  value: ITEM_RARITY;
-  label: ITEM_RARITY;
-  rateValue: number;
-}
-
-export const equipmentCraftOpt: optItem[] = [
-  {
-    value: ITEM_RARITY.CRAFT,
-    label: ITEM_RARITY.CRAFT,
-    rateValue: 1,
-  },
-  {
-    value: ITEM_RARITY.NORMAL,
-    label: ITEM_RARITY.NORMAL,
-    rateValue: 2,
-  },
-  {
-    value: ITEM_RARITY.MAGIC,
-    label: ITEM_RARITY.MAGIC,
-    rateValue: 3,
-  },
-  {
-    value: ITEM_RARITY.RARE,
-    label: ITEM_RARITY.RARE,
-    rateValue: 4,
-  },
-  {
-    value: ITEM_RARITY.EPIC,
-    label: ITEM_RARITY.EPIC,
-    rateValue: 5,
-  },
-  {
-    value: ITEM_RARITY.UNIQUE,
-    label: ITEM_RARITY.UNIQUE,
-    rateValue: 6,
-  },
-  {
-    value: ITEM_RARITY.LEGEND,
-    label: ITEM_RARITY.LEGEND,
-    rateValue: 7,
-  },
-  {
-    value: ITEM_RARITY.ANCIENT,
-    label: ITEM_RARITY.ANCIENT,
-    rateValue: 8,
-  },
-];
 
 interface EditableCellProps {
   title: React.ReactNode;
