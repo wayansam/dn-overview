@@ -1,8 +1,9 @@
 // Behaviour of the screens built on EquipmentTable: picking equipment and an
 // enhancement range produces a material list, and a narrower range costs less.
-import { screen } from "@testing-library/react";
+import { act, fireEvent, screen } from "@testing-library/react";
 import { TAB_KEY } from "../../constants/Common.constants";
 import {
+  chooseOption,
   chooseOptionAt,
   getSelectByLabel,
   materialAmounts,
@@ -27,8 +28,8 @@ const screens: { key: string; invalidMessage: string | null }[] = [
   { key: TAB_KEY.eqGoldDragon, invalidMessage: DEFAULT_INVALID },
   { key: TAB_KEY.eqIonaAcc, invalidMessage: DEFAULT_INVALID },
   { key: TAB_KEY.eqRubinartAcc, invalidMessage: DEFAULT_INVALID },
-  { key: TAB_KEY.eqSpunGold, invalidMessage: DEFAULT_INVALID },
-  // From === To is allowed here (craft only), hence its own message.
+  // From === To is allowed on these two (craft only), hence their own message.
+  { key: TAB_KEY.eqSpunGold, invalidMessage: "To cannot be lower than From" },
   { key: TAB_KEY.jadeGoldDragon, invalidMessage: "To cannot be lower than From" },
   { key: TAB_KEY.miscConversion, invalidMessage: DEFAULT_INVALID },
 ];
@@ -94,6 +95,68 @@ describe.each(withRange)("$key", ({ key, invalidMessage }) => {
     setRange(container, "last", 0);
 
     expect(screen.getByText(invalidMessage)).toBeInTheDocument();
+  });
+});
+
+// Both ring rows are the same kind of accessory, so each must be calculated,
+// and cost the same. Ancient once listed its second ring as "Ring 1"; renaming
+// it broke the calculation because the ring checks only knew Ring 1.
+const click = (element: Element) =>
+  act(() => {
+    fireEvent.click(element);
+  });
+
+const selectRow = (container: HTMLElement, equipment: string) => {
+  const row = Array.from(container.querySelectorAll("tbody tr")).find(
+    (tr) => tr.querySelector("td:nth-child(2)")?.textContent?.trim() === equipment
+  );
+  const box = row?.querySelector(".ant-checkbox-input");
+  if (!box) throw new Error(`No selectable row for ${equipment}`);
+  act(() => {
+    fireEvent.click(box);
+  });
+};
+
+describe.each([
+  TAB_KEY.eqAncient,
+  TAB_KEY.eqIonaAcc,
+  TAB_KEY.eqRubinartAcc,
+  TAB_KEY.miscConversion,
+])("%s", (key) => {
+  test("Ring 2 is calculated like Ring 1", () => {
+    const ring1 = renderScreen(key);
+    setRange(ring1.container, 0, "last");
+    selectRow(ring1.container, "Ring 1");
+    const ring1Total = total(ring1.container);
+    ring1.unmount();
+
+    const ring2 = renderScreen(key);
+    setRange(ring2.container, 0, "last");
+    selectRow(ring2.container, "Ring 2");
+
+    expect(ring1Total).toBeGreaterThan(0);
+    expect(total(ring2.container)).toBe(ring1Total);
+  });
+});
+
+// Spun Gold and Gold Dragon's Jade default to +0 → +0 so a player can price
+// crafting the item without enhancing it.
+describe.each([TAB_KEY.eqSpunGold, TAB_KEY.jadeGoldDragon])("%s", (key) => {
+  test("crafting without enhancing (From = To) costs the craft materials", () => {
+    const { container } = renderScreen(key);
+    selectRow(container, "Helm");
+    expect(total(container)).toBe(0);
+
+    if (key === TAB_KEY.eqSpunGold) {
+      chooseOption(getSelectByLabel(container, "Craft"), "Tier 1");
+    } else {
+      click(screen.getByText("Include Craft mats"));
+    }
+
+    expect(total(container)).toBeGreaterThan(0);
+    expect(
+      screen.queryByText("To cannot be lower than From")
+    ).not.toBeInTheDocument();
   });
 });
 

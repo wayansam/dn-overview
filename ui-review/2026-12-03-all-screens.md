@@ -6,11 +6,12 @@ Screenshots are in `raw/2026-12-03/`. Per-screen contact sheets (mobile, tablet 
 
 ## Verdict: below standard
 
-Same result as the core-set review this morning, and decided by the same three rules (rubric section 4):
+Same result as the core-set review this morning. Two rules in rubric section 4 decide it, and either one alone is enough:
 
 - Lighthouse mobile performance is **20**; "at standard" needs at least 75.
 - axe finds **3 critical rules**; "at standard" allows none. The `label` rule alone fails on 28 of 37 screens.
-- There are **3 severity 3 findings**; "at standard" allows at most 2.
+
+There are **2 severity 3 findings**, which is within the "at standard" limit of 2. (The first version of this report had 3; see the revision note under finding 1.)
 
 ## Scorecard
 
@@ -41,8 +42,8 @@ Unique rules: **3 critical, 5 serious**, 0 moderate or minor. Only 5 screens hav
 | Severity | Count |
 |---|---|
 | 4 (catastrophe) | 0 |
-| 3 (major) | 3 |
-| 2 (minor) | 9 |
+| 3 (major) | 2 |
+| 2 (minor) | 11 |
 | 1 (cosmetic) | 7 |
 
 ## Change since last review
@@ -53,8 +54,8 @@ Compared with [2026-12-03.md](2026-12-03.md) (core set of 14 screens, same code)
 |---|---|---|---|
 | Lighthouse | same | same | Same build. Lighthouse only measures the start screen. |
 | axe rules | 3 critical, 5 serious | 3 critical, 5 serious | No new rule types. `label` now shows on 28 screens (was 11 of 14). `button-name` also fails on Kilos and Gold Dragon's Jade, not only Setting. |
-| Severity 3 | 3 | 3 | Same three problems, but they now cover more screens. Finding 1 also has a new cause: three calculators default to a range that calculates nothing. |
-| Severity 2 | 4 | 9 | **Not a regression.** These come from the screens the core set skipped. 4 of the 5 new ones only show up when screens are compared with each other. |
+| Severity 3 | 3 | 2 | Finding 1 (rows must be ticked) was moved down to severity 2 after review; see its revision note. The other two are the same problems, now covering more screens. |
+| Severity 2 | 4 | 11 | **Not a regression.** Finding 1 moved here, finding 20 is new, and the rest come from the screens the core set skipped. 4 of them only show up when screens are compared with each other. |
 | Severity 1 | 4 | 7 | As above. |
 
 Reviewing only one calculator per pattern hid real differences. Those differences are now findings 4 to 8.
@@ -75,12 +76,6 @@ Patterns B and C are the benchmark: the screen shows a useful answer before the 
 ## Findings
 
 ### Severity 3: major
-
-**1. Pattern A calculators show nothing until rows are ticked, and three show nothing even then.**
-Heuristics 1 (visibility of system status) and 6 (recognition rather than recall). All 12 pattern A screens, at every size.
-On first load, the Material List shows all zeros (Ancient, Kilos, Named EOD) or "No data" (the other 9), and Save to Todo is disabled. Nothing on the screen says the row checkboxes are required. Ticking the first row gives results on 9 screens. On **Spun Gold** and **Gold Dragon's Jade** the default range is +0 → +0, and on **Lunar Jade** the default quantity is 0, so they still show nothing. By contrast, Ancient defaults to 0 → 20 and Bone Dragon to +0 → +1.
-Source: [src/components/EquipmentTable.tsx](../src/components/EquipmentTable.tsx) (`rowSelection`) and the default From/To in each screen under [src/screen/content/equipment/](../src/screen/content/equipment/), [jade/](../src/screen/content/jade/), [paradox/](../src/screen/content/paradox/) and [misc/](../src/screen/content/misc/).
-Fix ideas: select all rows by default, as pattern B effectively does; give every calculator a non-empty default range; replace the zeros with "Tick the equipment you want to calculate".
 
 **2. On mobile, the sidebar stays open after choosing a screen.**
 Heuristic 3 (user control and freedom). Every screen at 375.
@@ -113,6 +108,20 @@ Source: theme `token` in [src/screen/MainPage.tsx](../src/screen/MainPage.tsx).
 **A5. Smaller items:** in Setting, `listitem` and `target-size` (the release search box is 22px tall).
 
 ### Severity 2: minor
+
+**1. Pattern A calculators show nothing until rows are ticked, and the screen doesn't say so.**
+Heuristics 1 (visibility of system status) and 6 (recognition rather than recall). All 12 pattern A screens, at every size.
+On first load, the Material List shows all zeros (Ancient, Kilos, Named EOD) or "No data" (the other 9), and Save to Todo is disabled. Nothing on the screen says the row checkboxes are required. The cost falls on first visits, for example a player arriving from a community link who leaves before finding the help.
+Source: [src/components/EquipmentTable.tsx](../src/components/EquipmentTable.tsx) (`rowSelection`).
+Fix ideas: select all rows by default, as pattern B effectively does, or replace the zeros with "Tick the equipment you want to calculate".
+*Revision: first rated severity 3. Moved to 2 because the cost is mostly limited to a player's first visit (regular users learn the pattern once), the checkbox column with "select all" is a familiar table control, nothing breaks or is lost, and the help drawer explains it: "To use the calculator, please select the equipment you want to…" ([src/screen/content/drawerHelp/equipmentHelp.tsx:18](../src/screen/content/drawerHelp/equipmentHelp.tsx#L18)). The original rating didn't account for the help text.*
+
+**20. Lunar Jade defaults to a quantity that calculates nothing.**
+Heuristic 1. Lunar Jade (Craft).
+The quantity preset defaults to "Min", which is 0 jades per slot. Even a player who knows to tick rows still sees nothing until they also change the quantity.
+Source: [src/screen/content/jade/LunarJadeCalculatorContent.tsx](../src/screen/content/jade/LunarJadeCalculatorContent.tsx) and [src/data/jade/lunarCalculatorData.tsx](../src/data/jade/lunarCalculatorData.tsx).
+Fix: start on the "Mid" preset (1 per slot, 2 for the ring).
+*Revision: this finding first also covered **Spun Gold** and **Gold Dragon's Jade**, which default to +0 → +0. That's intentional: both have a Craft option, and a player may only want to craft the item without enhancing it, which +0 → +0 with Craft turned on does. They're no longer counted as a problem.*
 
 **4. Calculators that do the same job are laid out and labelled differently.** Heuristic 4 (consistency and standards).
 A player moving between screens has to re-learn each one:
@@ -205,7 +214,7 @@ Source: [src/components/TradingHouseCalc.tsx](../src/components/TradingHouseCalc
 | Rubinart Accessories | ✓ | ✓ | ✓ | ✓ | ✓ / ✓ | ✓ | 1, 3, 4, 6, A1 |
 | Spun Gold | ✓ | ✓ | ✓ | ✓ | ✓ / ✓ | ✓ | 1, 3, 4, 6, 9, 14, A1 |
 | Gold Dragon | ✓ | ✓ | ✓ | ✓ | ✓ / ✓ | ✓ | 1, 3, 4, 6, 9, 14, A1 |
-| Lunar Jade | ✓ | ✓ | ✓ | ✓ | ✓ / ✓ | ✓ | 1, 3, 4, 5, 6, 9, 14, A1, A3 |
+| Lunar Jade | ✓ | ✓ | ✓ | ✓ | ✓ / ✓ | ✓ | 1, 3, 4, 5, 6, 9, 14, 20, A1, A3 |
 | Skill Jade | ✓ | ✓ | ✓ | ✓ | ✓ / ✓ | ✓ | 9, 15, A1 |
 | Erosion Jade | ✓ | ✓ | ✓ | ✓ | ✓ / ✓ | ✓ | 4, A1 |
 | Collapse Jade | ✓ | ✓ | ✓ | ✓ | ✓ / ✓ | ✓ | 4, 5, 6, 9, A3 |

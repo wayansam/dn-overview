@@ -427,7 +427,7 @@ const LunarJadeCalculatorContent = () => {
     )
   );
   const [qtVal, setQtVal] = useState<string>(() =>
-    readOption(saved.quantity, ["min", "mid", "max"], "min")
+    readOption(saved.quantity, ["min", "mid", "max"], "mid")
   );
   const [selectFrom, setSelectFrom] = useState<ITEM_RARITY>(() =>
     readOption(saved.from, RARITIES, ITEM_RARITY.CRAFT)

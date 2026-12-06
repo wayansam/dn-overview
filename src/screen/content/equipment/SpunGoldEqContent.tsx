@@ -11,7 +11,7 @@ import { EQUIPMENT } from "../../../constants/InGame.constants";
 import {
   useEquipmentAccumulator,
   useEquipmentStatDiff,
-  useInvalidRange,
+  useSelectionFlag,
 } from "../../../hooks/useEquipmentCalculator";
 import {
   useEffectUnlessLoaded,
@@ -105,7 +105,12 @@ const SpunGoldEqContent = () => {
     readNumber(saved.craftTier, 0)
   );
 
-  const invalidEnhanceSteps = useInvalidRange(selectedRowKeys, dataSource);
+  // From === To is allowed: that row skips enhancing (e.g. craft only).
+  const invalidEnhanceSteps = useSelectionFlag(
+    selectedRowKeys,
+    dataSource,
+    (row) => row.to < row.from
+  );
 
   useEffectUnlessLoaded(
     () => {
@@ -271,6 +276,7 @@ const SpunGoldEqContent = () => {
         ),
       ]}
       invalid={invalidEnhanceSteps}
+      invalidMessage="To cannot be lower than From"
       typeFilter={[
         { label: "Armor", keys: ["1", "2", "3", "4", "5"] },
         { label: "Weapon", keys: ["6", "7"] },

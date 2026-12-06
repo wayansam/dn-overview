@@ -207,7 +207,7 @@ const TradingHouseCalc = ({
         ))}
       <div style={{ marginBottom: 4 }}>
         <Divider type="vertical" />
-        <Text italic>Total Gold need: {totalGold.toLocaleString()}</Text>
+        <Text italic>Total gold needed: {totalGold.toLocaleString()}</Text>
       </div>
     </div>
   );

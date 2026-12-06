@@ -14,13 +14,13 @@ interface TypeFilterToggleProps {
   onChange: (keys: React.Key[]) => void;
 }
 
-// The repeated "Spesific Type" group-selection control used by several
+// The repeated "Specific Type" group-selection control used by several
 // equipment calculators. Each option is a multi-select toggle: its checked
 // state is derived from selectedRowKeys (so it stays in sync with individual
 // row checkboxes in EquipmentTable), and toggling it adds/removes that
 // group's keys from the current selection rather than replacing it.
 const TypeFilterToggle: React.FC<TypeFilterToggleProps> = ({
-  label = "Spesific Type",
+  label = "Specific Type",
   options,
   selectedRowKeys,
   onChange,

@@ -1,3 +1,4 @@
+import { BarsOutlined } from "@ant-design/icons";
 import {
   Button,
   Card,
@@ -46,6 +47,9 @@ const SideBar = () => {
     if (isKeepScreen) {
       localStorage.setItem(LS_KEYS.last_screen, JSON.stringify(item));
     }
+    // On small screens the sidebar overlays the content, so get it out of
+    // the way once a screen is picked.
+    setCollapse(true);
   };
 
   const getWidthSetting = () => {
@@ -88,6 +92,31 @@ const SideBar = () => {
           : undefined
       }
       width={getWidthSetting()}
+      // antd wraps the trigger in a plain clickable span; a real button inside
+      // it gives screen readers and keyboards a named "menu" control.
+      trigger={
+        <button
+          type="button"
+          aria-label={iscollapsed ? "Open menu" : "Close menu"}
+          aria-expanded={!iscollapsed}
+          style={{
+            // Sit above antd's ::after hover overlay so the button is what
+            // gets clicked.
+            position: "relative",
+            zIndex: 1,
+            width: "100%",
+            height: "100%",
+            padding: 0,
+            border: "none",
+            background: "none",
+            color: "inherit",
+            font: "inherit",
+            cursor: "pointer",
+          }}
+        >
+          <BarsOutlined />
+        </button>
+      }
       tabIndex={0}
       onBlur={() => setCollapse(true)}
       onFocus={() => setCollapse(false)}

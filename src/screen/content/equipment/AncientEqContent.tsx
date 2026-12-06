@@ -91,7 +91,8 @@ const AncientEqContent = () => {
     (row) =>
       (row.equipment === EQUIPMENT.NECKLACE ||
         row.equipment === EQUIPMENT.EARRING ||
-        row.equipment === EQUIPMENT.RING1) &&
+        row.equipment === EQUIPMENT.RING1 ||
+        row.equipment === EQUIPMENT.RING2) &&
       (row.from > 10 || row.to > 10)
   );
 
@@ -114,6 +115,7 @@ const AncientEqContent = () => {
         case EQUIPMENT.NECKLACE:
         case EQUIPMENT.EARRING:
         case EQUIPMENT.RING1:
+        case EQUIPMENT.RING2:
           return selectVersion === versionOpt[0].value
             ? AncientAccessoryCraftMaterialTableV2
             : AncientAccessoryCraftMaterialTable;
@@ -183,6 +185,7 @@ const AncientEqContent = () => {
         case EQUIPMENT.NECKLACE:
         case EQUIPMENT.EARRING:
         case EQUIPMENT.RING1:
+        case EQUIPMENT.RING2:
           next["Unknown Ancient Accessory Fragment"] += tempFragment;
           break;
 

@@ -102,13 +102,13 @@ describe("Lunar Jade", () => {
     chooseOptionAt(getSelectByLabel(container, "To"), "last");
   };
 
-  test("the Craft panel needs a quantity above the minimum of 0", () => {
+  test("the Craft panel starts on Mid, and Min (0 per slot) calculates nothing", () => {
     const { container } = renderScreen(TAB_KEY.jadeLunar);
     craftAllToAncient(container);
-    expect(total(container)).toBe(0);
-
-    click(screen.getByText("Mid"));
     expect(total(container)).toBeGreaterThan(0);
+
+    click(screen.getByText("Min"));
+    expect(total(container)).toBe(0);
   });
 
   test("a higher craft quantity costs more", () => {

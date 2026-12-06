@@ -84,7 +84,7 @@ export const dataAncCalculator: AncientCalculator[] = [
   },
   {
     key: "11",
-    equipment: EQUIPMENT.RING1,
+    equipment: EQUIPMENT.RING2,
     min: 1,
     max: 20,
     from: 0,
