@@ -12,6 +12,8 @@ import {
   setSelectedSideBar,
 } from "../slice/UIState.reducer";
 import SideBar from "./SideBar";
+import HelpButton from "./HelpButton";
+import { PHONE_QUERY, useMediaQuery } from "../hooks/useMediaQuery";
 import MainContent from "./content/MainContent";
 import { TAB_GROUP_LIST, TAB_KEY } from "../constants/Common.constants";
 
@@ -26,6 +28,7 @@ const MainPage = () => {
   const dispatch = useAppDispatch();
   const { defaultAlgorithm, darkAlgorithm } = theme;
   useWeeklyReset();
+  const isPhone = useMediaQuery(PHONE_QUERY);
 
   useEffect(() => {
     const dm = localStorage.getItem(LS_KEYS.dark_mode);
@@ -94,6 +97,10 @@ const MainPage = () => {
           ? {
               Tabs: { itemSelectedColor: "#4096ff", itemActiveColor: "#4096ff" },
               Form: { colorError: "#ff4d4f" },
+              // The dark algorithm darkens colorLink to #3983dc, which is only
+              // 3.37:1 on the help drawer's grey panels. Component tokens skip
+              // the algorithm, so links get a lighter blue (5.8:1 there).
+              Typography: { colorLink: "#69b1ff", colorLinkHover: "#91caff" },
             }
           : {
               Form: { colorError: "#cf1322" },
@@ -126,13 +133,27 @@ const MainPage = () => {
             style={{
               padding: 0,
               background: isDarkMode ? colorText : colorBgContainer,
-              paddingLeft: 20,
+              // Room for the sidebar's menu button on phones.
+              paddingLeft: isPhone ? 52 : 20,
+              paddingRight: isPhone ? 12 : 24,
               boxShadow: "5px 5px 5px 0px rgba(200,200,200,0.1)",
               zIndex: 2,
               height: "auto",
             }}
           >
-            <Title level={3}>{selectedSideBar.name}</Title>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 12,
+              }}
+            >
+              {/* Smaller on phones, so long names stay on one line beside the
+                  Help button instead of wrapping under the menu button. */}
+              <Title level={isPhone ? 4 : 3}>{selectedSideBar.name}</Title>
+              <HelpButton compact={isPhone} />
+            </div>
           </Header>
           <Content style={{ padding: "24px 16px 0", overflow: "auto" }}>
             <MainContent />
@@ -141,11 +162,11 @@ const MainPage = () => {
             style={{
               textAlign: "center",
               boxShadow: "5px -5px 5px 0px rgba(200,200,200,0.1)",
-              padding: "6px 50px",
+              padding: isPhone ? "6px 12px" : "6px 50px",
               zIndex: 2,
             }}
           >
-            dn overview ©2023 Created by sam
+            DN Overview ©2023–{new Date().getFullYear()} · Created by sam
           </Footer>
         </Layout>
       </Layout>

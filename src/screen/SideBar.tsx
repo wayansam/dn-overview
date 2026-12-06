@@ -1,11 +1,13 @@
-import { BarsOutlined } from "@ant-design/icons";
+import { BarsOutlined, SearchOutlined } from "@ant-design/icons";
 import {
   Button,
   Card,
   Divider,
+  Input,
   Layout,
   Modal,
   Space,
+  Typography,
   theme,
 } from "antd";
 import { useMemo, useState } from "react";
@@ -32,6 +34,18 @@ const matchesNow = (query: string) =>
 // background showed as an empty strip beside the panel.
 const SIDER_WIDTH = 200;
 
+// Screens whose name, or whose group's name, contains the search text.
+export const filterTabGroups = (query: string) => {
+  const q = query.trim().toLowerCase();
+  if (!q) return TAB_GROUP_LIST;
+  return TAB_GROUP_LIST.map((group) => ({
+    ...group,
+    children: group.name.toLowerCase().includes(q)
+      ? group.children
+      : group.children.filter((item) => item.name.toLowerCase().includes(q)),
+  })).filter((group) => group.children.length > 0);
+};
+
 const SideBar = () => {
   const dispatch = useAppDispatch();
 
@@ -50,8 +64,11 @@ const SideBar = () => {
 
   const [modal, modalContextHolder] = Modal.useModal();
   const [isSmall, setIsSmall] = useState(() => matchesNow(BELOW_MD_QUERY));
+  const [query, setQuery] = useState("");
+  const shownGroups = useMemo(() => filterTabGroups(query), [query]);
 
   const goToTab = (item: SideBarTab) => {
+    setQuery("");
     dispatch(setSelectedSideBar(item));
     if (isKeepScreen) {
       localStorage.setItem(LS_KEYS.last_screen, JSON.stringify(item));
@@ -61,6 +78,21 @@ const SideBar = () => {
     setCollapse(true);
   };
 
+
+  const openTab = (item: SideBarTab) => {
+    if (hasUnsavedChanges && selectedSideBar.key !== item.key) {
+      modal.confirm({
+        title: "Discard unsaved changes?",
+        content: "Your character changes have not been saved yet.",
+        okText: "Discard",
+        okButtonProps: { danger: true },
+        cancelText: "Stay",
+        onOk: () => goToTab(item),
+      });
+      return;
+    }
+    goToTab(item);
+  };
 
   const iscollapsed = useMemo(() => {
     return isSmall ? isCollapsedSideBar : false;
@@ -85,6 +117,10 @@ const SideBar = () => {
         }
       }}
       collapsed={iscollapsed}
+      // On phones the menu button sits in the header row, left of the screen
+      // title (MainPage leaves room for it), rather than below the header
+      // where a long, wrapped title ran into it.
+      zeroWidthTriggerStyle={{ top: 12, borderRadius: "0 6px 6px 0" }}
       style={
         isSmall
           ? {
@@ -144,7 +180,30 @@ const SideBar = () => {
             backgroundColor: token.colorBgContainer,
           }}
         >
-          {TAB_GROUP_LIST.map((group) => (
+          <div style={{ paddingLeft: 12 }}>
+            <Input
+              aria-label="Search screens"
+              placeholder="Search screens"
+              prefix={<SearchOutlined />}
+              allowClear
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              // Enter opens the first match.
+              onPressEnter={() => {
+                const first = shownGroups[0]?.children[0];
+                if (first) openTab(first);
+              }}
+            />
+          </div>
+          {shownGroups.length === 0 && (
+            <Typography.Text
+              type="secondary"
+              style={{ display: "block", paddingLeft: 12 }}
+            >
+              No screen matches
+            </Typography.Text>
+          )}
+          {shownGroups.map((group) => (
             <Card
               size="small"
               key={`card-${group.name}`}
@@ -173,24 +232,7 @@ const SideBar = () => {
                   type={
                     selectedSideBar.key === item.key ? "primary" : "default"
                   }
-                  onClick={() => {
-                    if (
-                      hasUnsavedChanges &&
-                      selectedSideBar.key !== item.key
-                    ) {
-                      modal.confirm({
-                        title: "Discard unsaved changes?",
-                        content:
-                          "Your character changes have not been saved yet.",
-                        okText: "Discard",
-                        okButtonProps: { danger: true },
-                        cancelText: "Stay",
-                        onOk: () => goToTab(item),
-                      });
-                      return;
-                    }
-                    goToTab(item);
-                  }}
+                  onClick={() => openTab(item)}
                   size={"middle"}
                 >
                   <div style={{ margin: "2px 0px" }}>{item.name}</div>

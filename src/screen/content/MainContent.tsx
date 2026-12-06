@@ -1,13 +1,10 @@
 import {
   ExperimentTwoTone,
   LoadingOutlined,
-  QuestionCircleOutlined,
   SmileOutlined,
 } from "@ant-design/icons";
 import {
   Col,
-  Drawer,
-  FloatButton,
   Grid,
   Image,
   notification,
@@ -16,7 +13,7 @@ import {
   theme,
   Typography,
 } from "antd";
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo } from "react";
 import { TAB_KEY } from "../../constants/Common.constants";
 import { LS_KEYS } from "../../constants/localStorage.constants";
 import { RELEASE_NOTES } from "../../constants/ReleaseNotes.constants";
@@ -24,7 +21,6 @@ import { getUnseenNotes, latestNoteDate } from "../../components/ReleaseNotes";
 import { useAppSelector } from "../../hooks";
 import { PHONE_QUERY, useMediaQuery } from "../../hooks/useMediaQuery";
 import ScreenErrorBoundary from "../../components/ScreenErrorBoundary";
-import DrawerContent from "./DrawerContent";
 import {
   AncientEqContent,
   AncientHeraldryContent,
@@ -84,7 +80,6 @@ const MainContent = () => {
   const isImgEnabled = useAppSelector((state) => state.UIState.isImgEnabled);
   const imgData = useAppSelector((state) => state.UIState.imgData);
 
-  const [open, setOpen] = useState(false);
   const screens = useBreakpoint();
   const isPhone = useMediaQuery(PHONE_QUERY);
   const isShowingImg = !!(isImgEnabled && imgData);
@@ -332,20 +327,6 @@ const MainContent = () => {
         <Col span={!screens.xs && isShowingImg ? 6 : 0}>{imgComponent}</Col>
       </Row>
       {screens.xs && isShowingImg && !imgData?.onTop && imgComponent}
-      <FloatButton
-        icon={<QuestionCircleOutlined />}
-        type="primary"
-        style={{ right: 24 }}
-        onClick={() => setOpen(true)}
-      />
-      <Drawer
-        title="Help"
-        placement="right"
-        onClose={() => setOpen(false)}
-        open={open}
-      >
-        <DrawerContent />
-      </Drawer>
     </>
   );
 };

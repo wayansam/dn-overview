@@ -85,7 +85,7 @@ const ExternalTalismanContent = () => {
         responsive: ["xs"],
         render: (_, { attack, attributePercent, maxHP }) => (
           <div>
-            <p>ATT {attack.toLocaleString()}</p>
+            <p>ATK {attack.toLocaleString()}</p>
             <p>
               Attribute {getTextEmpty({ txt: attributePercent, tailText: "%" })}
             </p>
@@ -128,7 +128,7 @@ const ExternalTalismanContent = () => {
         responsive: ["xs"],
         render: (_, { attack, fd, maxHP }) => (
           <div>
-            <p>ATT {attack.toLocaleString()}</p>
+            <p>ATK {attack.toLocaleString()}</p>
             <p>FD {fd.toLocaleString()}</p>
             <p>HP {maxHP.toLocaleString()}</p>
           </div>

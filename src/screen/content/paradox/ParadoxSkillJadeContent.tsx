@@ -137,7 +137,8 @@ const ParadoxSkillJadeContent = () => {
           value: jadeType,
           options: PARADOX_SKILL_JADE_TYPES,
           onChange: (value) => setJadeType(value as ParadoxSkillJadeType),
-          width: 230,
+          // Fits "Dreamy / Blood Moon / Verdure" without cutting it off.
+          width: 270,
         },
       ]}
       toggles={[

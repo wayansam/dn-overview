@@ -10,6 +10,7 @@ import FlagAlert from "./FlagAlert";
 import ListingCard, { ItemList } from "./ListingCard";
 import MaterialListTable from "./MaterialListTable";
 import RangeFromTo from "./RangeFromTo";
+import { NARROW_QUERY, useMediaQuery } from "../hooks/useMediaQuery";
 import { TodoPanelContext } from "./TodoSaveButton";
 import TradingHouseCalc, { CalcData } from "./TradingHouseCalc";
 import { CommonItemStats } from "../interface/ItemStat.interface";
@@ -93,6 +94,15 @@ const shrinkSettingsStyle: React.CSSProperties = {
   maxWidth: 420,
 };
 
+// Select-based panels (no slider) put Settings beside the Material List when
+// there's room, instead of one narrow column on a wide screen.
+const sideBySideStyle: React.CSSProperties = {
+  display: "flex",
+  flexWrap: "wrap",
+  alignItems: "flex-start",
+  columnGap: 32,
+};
+
 const RangeCalculatorPanel = ({
   rangeSlider,
   rangeSelect,
@@ -109,6 +119,8 @@ const RangeCalculatorPanel = ({
   extra,
   shrinkSettings = false,
 }: RangeCalculatorPanelProps) => {
+  const isNarrow = useMediaQuery(NARROW_QUERY);
+  const sideBySide = !rangeSlider && !!rangeSelect && !!mats && !isNarrow;
   const todoWarnings = [
     ...flags
       .filter(
@@ -145,7 +157,17 @@ const RangeCalculatorPanel = ({
   return (
     <div style={{ display: "flex", flexDirection: "row", flexWrap: "wrap" }}>
       {rangeSlider && (
-        <div style={sliderStyle}>
+        <div
+          style={{
+            ...sliderStyle,
+            // At least 26px per step, so long ranges like Paradox's 16
+            // stops aren't squeezed together.
+            height: Math.max(
+              sliderStyle.height as number,
+              (Object.keys(rangeSlider.marks ?? {}).length - 1) * 26
+            ),
+          }}
+        >
           <Slider
             vertical
             range
@@ -163,71 +185,80 @@ const RangeCalculatorPanel = ({
         {flags.map((flag, idx) => (
           <FlagAlert key={`extra-flag-${idx}`} {...flag} />
         ))}
-        {(rangeSelect || selects.length > 0 || toggles.length > 0) && (
-          <Divider orientation="left">Settings</Divider>
-        )}
-        {rangeSelect && (
-          <RangeFromTo
-            from={rangeSelect.from}
-            to={rangeSelect.to}
-            onFromChange={rangeSelect.onFromChange}
-            onToChange={rangeSelect.onToChange}
-            max={rangeSelect.max}
-            min={rangeSelect.min}
-            customLabeling={rangeSelect.customLabeling}
-          />
-        )}
-        {selects.map((sel) => (
-          <div key={sel.key} style={{ marginBottom: 4 }}>
-            {sel.label}
-            <Divider type="vertical" />
-            <Select
-              aria-label={typeof sel.label === "string" ? sel.label : undefined}
-              defaultValue={sel.value}
-              style={{ width: sel.width ?? 120 }}
-              onChange={sel.onChange}
-              options={sel.options}
-            />
-          </div>
-        ))}
-        {toggles.map((toggle) => (
-          <div key={toggle.key} style={{ marginBottom: 4 }}>
-            <Divider type="vertical" />
-            <Checkbox
-              checked={toggle.checked}
-              onChange={(e) => toggle.onChange(e.target.checked)}
-            >
-              {toggle.tooltip ? (
-                <Tooltip
-                  title={toggle.tooltip}
-                  trigger="hover"
-                  color="blue"
-                  placement="right"
+        <div style={sideBySide ? sideBySideStyle : undefined}>
+          <div>
+            {(rangeSelect || selects.length > 0 || toggles.length > 0) && (
+              <Divider orientation="left">Settings</Divider>
+            )}
+            {rangeSelect && (
+              <RangeFromTo
+                from={rangeSelect.from}
+                to={rangeSelect.to}
+                onFromChange={rangeSelect.onFromChange}
+                onToChange={rangeSelect.onToChange}
+                max={rangeSelect.max}
+                min={rangeSelect.min}
+                customLabeling={rangeSelect.customLabeling}
+              />
+            )}
+            {selects.map((sel) => (
+              <div key={sel.key} style={{ marginBottom: 4 }}>
+                {sel.label}
+                <Divider type="vertical" />
+                <Select
+                  aria-label={typeof sel.label === "string" ? sel.label : undefined}
+                  defaultValue={sel.value}
+                  style={{ width: sel.width ?? 120 }}
+                  // Long option names stay readable in the list even when the
+                  // closed select is narrower.
+                  popupMatchSelectWidth={false}
+                  onChange={sel.onChange}
+                  options={sel.options}
+                />
+              </div>
+            ))}
+            {toggles.map((toggle) => (
+              <div key={toggle.key} style={{ marginBottom: 4 }}>
+                <Divider type="vertical" />
+                <Checkbox
+                  checked={toggle.checked}
+                  onChange={(e) => toggle.onChange(e.target.checked)}
                 >
-                  {toggle.label}
-                </Tooltip>
-              ) : (
-                toggle.label
-              )}
-            </Checkbox>
+                  {toggle.tooltip ? (
+                    <Tooltip
+                      title={toggle.tooltip}
+                      trigger="hover"
+                      color="blue"
+                      placement="right"
+                    >
+                      {toggle.label}
+                    </Tooltip>
+                  ) : (
+                    toggle.label
+                  )}
+                </Checkbox>
+              </div>
+            ))}
           </div>
-        ))}
-        {mats && (
-          <MaterialListTable
-            data={mats.data}
-            hideZero={mats.hideZero}
-            footer={mats.footer}
-            extra={
-              todo && (
-                <TodoPanelContext.Provider
-                  value={{ warnings: todoWarnings, details: todoDetails }}
-                >
-                  {todo}
-                </TodoPanelContext.Provider>
-              )
-            }
-          />
-        )}
+          <div style={sideBySide ? { flex: "1 1 280px" } : undefined}>
+            {mats && (
+              <MaterialListTable
+                data={mats.data}
+                hideZero={mats.hideZero}
+                footer={mats.footer}
+                extra={
+                  todo && (
+                    <TodoPanelContext.Provider
+                      value={{ warnings: todoWarnings, details: todoDetails }}
+                    >
+                      {todo}
+                    </TodoPanelContext.Provider>
+                  )
+                }
+              />
+            )}
+          </div>
+        </div>
       </CalcCard>
       {rateSummary && (
         <CalcCard>

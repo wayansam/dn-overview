@@ -138,6 +138,28 @@ Fixed, and re-checked in the browser (no sideways overflow, axe clean on the cha
 
 Not changed: **12** (mobile performance). It needs a dedicated round, and the user had paused performance work.
 
+### Second follow-up
+
+- **4.** Dropped. Each calculator follows its in-game item's naming and layout on purpose (the owner's decision).
+- **15.**
+  - Ancients' Goddess spells out Blueprints, Fragments and Trading House.
+  - Velskud's stat reads "Attribute ATK(%)", the game's own name, as Eternal already did. It's a different stat from Nerwin's ATK(%), so the earlier suggestion to match Nerwin was wrong.
+  - Eternal's phone view says "ATK" where it said "ATT" for Attack.
+  - Skill Jade has a "+11 to +15 might fail" legend under the slider.
+- **16.**
+  - The Paradox Skill Dragon Jade select is wider, and its list shows full names.
+  - Range sliders get at least 26px per step, so Paradox's 16 stops have room.
+  - The Ancients' Goddess progress percentage is no longer clipped.
+- **11.** The sidebar has a "Search screens" box. It matches screen or group names, Enter opens the first match, and "No screen matches" shows when nothing does.
+- **17.** Help moved from the floating button into the header beside the screen title: labelled on desktop, icon-only on phones. On phones the menu button now sits in the header row, left of a smaller title, so long titles can't run into it.
+- **18.** Select-based calculators (the three brooches, Paradox Skill Dragon Jade, Deeply Rooted) put Settings beside the Material List from 1280px.
+- **19.**
+  - The footer reads "©2023–<current year>" and has less padding on phones.
+  - ID's empty table says "No ID yet, use Add to create one".
+  - Setting's URL field is only required while custom images are on.
+  - General and Setting have their own help. A test checks that every sidebar tab has help.
+- **New, found while checking:** patch-note links in the help drawer were 3.37:1 in dark theme on the grey panels, and only colour set them apart from the text. They're now underlined antd links, and dark-theme links use #69b1ff (5.8:1). axe is clean on screens and the open drawer in both themes.
+
 ### Developer note (not scored)
 
 On a freshly started dev server, the first visit to a chart screen can show the error boundary while Vite optimises `@ant-design/charts` ("504 Outdated Optimize Dep"). Reloading fixes it, and production isn't affected. Adding `optimizeDeps: { include: ["@ant-design/charts"] }` to [vite.config.ts](../vite.config.ts) would avoid it.

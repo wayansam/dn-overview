@@ -1,7 +1,6 @@
 import { CaretRightOutlined } from "@ant-design/icons";
 import { Collapse, CollapseProps, theme } from "antd";
 import { CSSProperties } from "react";
-import { TAB_KEY } from "../../constants/Common.constants";
 import { useAppSelector } from "../../hooks";
 import { broochHelpItems } from "./drawerHelp/broochHelp";
 import { equipmentHelpItems } from "./drawerHelp/equipmentHelp";
@@ -12,12 +11,13 @@ import { miscHelpItems } from "./drawerHelp/miscHelp";
 import { paradoxHelpItems } from "./drawerHelp/paradoxHelp";
 import { stageHelpItems } from "./drawerHelp/stageHelp";
 import { talismanHelpItems } from "./drawerHelp/talismanHelp";
+import { utilityHelpItems } from "./drawerHelp/utilityHelp";
 
 // Each tab group's help text lives in its own file under drawerHelp/,
 // mirroring the equipment/jade/heraldry/talisman/misc/stage split already
 // used for data/ and screen/content/ — keeps this file from growing into a
 // single giant JSX array again as new tabs get added.
-const listHelp = [
+export const listHelp = [
   ...mainHelpItems,
   ...stageHelpItems,
   ...equipmentHelpItems,
@@ -27,6 +27,7 @@ const listHelp = [
   ...broochHelpItems,
   ...paradoxHelpItems,
   ...miscHelpItems,
+  ...utilityHelpItems,
 ];
 
 const getItems: (
@@ -35,9 +36,14 @@ const getItems: (
 ) => CollapseProps["items"] = (panelStyle, key) => {
   return [
     {
-      key: TAB_KEY.mainGeneral,
-      label: TAB_KEY.mainGeneral,
-      children: <p>You can find each page functionality description here</p>,
+      key: "Intro",
+      label: "How help works",
+      children: (
+        <p>
+          This drawer explains the screen you have open. Open another screen
+          and its help appears here.
+        </p>
+      ),
       style: panelStyle,
     },
     ...listHelp
@@ -77,7 +83,7 @@ const DrawerContent = () => {
     <div>
       <Collapse
         bordered={false}
-        activeKey={[TAB_KEY.mainGeneral, selectedSideBar.key, "Last"]}
+        activeKey={["Intro", selectedSideBar.key, "Last"]}
         expandIcon={({ isActive }) => (
           <CaretRightOutlined rotate={isActive ? 90 : 0} />
         )}

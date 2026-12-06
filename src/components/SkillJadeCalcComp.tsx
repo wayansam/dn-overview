@@ -100,10 +100,8 @@ const SkillJadeCalcComp = ({
 }: SkillJadeCalcCompProps) => {
   const loaded = useTodoLoad(TAB_KEY.jadeSkill, todoSection);
   const isDarkMode = useAppSelector((state) => state.UIState.isDarkMode);
-  const marks = useMemo(
-    () => getMarks(RISKY_MARK_COLOR[isDarkMode ? "dark" : "light"]),
-    [isDarkMode]
-  );
+  const riskyColor = RISKY_MARK_COLOR[isDarkMode ? "dark" : "light"];
+  const marks = useMemo(() => getMarks(riskyColor), [riskyColor]);
   const [data, setData] = useState<number[]>(() =>
     readRange(loaded?.state.range, [0, 10], 0, 15)
   );
@@ -172,17 +170,38 @@ const SkillJadeCalcComp = ({
 
   return (
     <div style={{ display: "flex", flexDirection: "row", flexWrap: "wrap" }}>
-      <div style={style}>
-        <Slider
-          vertical
-          range
-          marks={marks}
-          defaultValue={data}
-          max={15}
-          min={0}
-          onChangeComplete={onAfterChange}
-          ariaLabelForHandle={["From", "To"]}
-        />
+      <div>
+        <div style={style}>
+          <Slider
+            vertical
+            range
+            marks={marks}
+            defaultValue={data}
+            max={15}
+            min={0}
+            onChangeComplete={onAfterChange}
+            ariaLabelForHandle={["From", "To"]}
+          />
+        </div>
+        {/* Explains the coloured marks; the warning only shows once the
+            range reaches them. */}
+        <Text
+          type="secondary"
+          // Narrower than the slider column (two short lines) and with the
+          // same right margin, so it keeps clear of the panel beside it.
+          style={{
+            display: "block",
+            maxWidth: 80,
+            fontSize: 12,
+            marginLeft: 20,
+            marginRight: 50,
+          }}
+        >
+          <strong style={{ color: riskyColor }}>
+            +11 to +15
+          </strong>{" "}
+          might fail
+        </Text>
       </div>
       <div>
         <MaterialListHeader

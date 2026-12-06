@@ -1028,7 +1028,7 @@ export const getStatDesc = (
     case "phyMagAtkPercent":
       return { long: "Attack(%)", short: "ATK(%)" };
     case "attAtkPercent":
-      return { long: "Attribute(%)", short: "ATT(%)" };
+      return { long: "Attribute ATK(%)", short: "Attribute ATK(%)" };
     case "crt":
       return { long: "CRT", short: "CRT" };
     case "crtPercent":

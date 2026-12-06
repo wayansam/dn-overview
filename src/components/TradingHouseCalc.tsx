@@ -116,12 +116,15 @@ const TradingHouseCalc = ({
     <div style={{ flexGrow: 0.5 }}>
       <Divider orientation="left">{customTitle}</Divider>
       {showProgress && (
-        <Progress
-          aria-label={`${customTitle} progress`}
-          percent={progressPercent}
-          strokeColor={conicColors}
-          style={{ marginTop: 4, marginLeft: 8, marginRight: 8 }}
-        />
+        // Padding on a wrapper, not margin on the full-width bar, so the
+        // percentage at its end isn't pushed out and clipped.
+        <div style={{ marginTop: 4, paddingInline: 8 }}>
+          <Progress
+            aria-label={`${customTitle} progress`}
+            percent={progressPercent}
+            strokeColor={conicColors}
+          />
+        </div>
       )}
 
       {additionalHeaderItem && (

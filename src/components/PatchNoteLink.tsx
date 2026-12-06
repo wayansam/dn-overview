@@ -1,3 +1,18 @@
+import { Typography } from "antd";
+
+// Underlined so links stand out from the help text around them by more than
+// colour alone (WCAG 1.4.1).
+const Link = ({ href, label }: PatchNoteEntry) => (
+  <Typography.Link
+    href={href}
+    target="_blank"
+    rel="noopener noreferrer"
+    underline
+  >
+    {label}
+  </Typography.Link>
+);
+
 export interface PatchNoteEntry {
   href: string;
   label: string;
@@ -13,10 +28,7 @@ export const PatchNoteLink: React.FC<PatchNoteLinkProps> = ({
   heading = "Patch Note related",
 }) => (
   <p>
-    {heading}{" "}
-    <a href={href} target="_blank" rel="noopener noreferrer">
-      {label}
-    </a>
+    {heading} <Link href={href} label={label} />
   </p>
 );
 
@@ -33,9 +45,7 @@ export const PatchNoteSection: React.FC<PatchNoteSectionProps> = ({
     <p>{heading}</p>
     {entries.map((entry) => (
       <p key={entry.href}>
-        <a href={entry.href} target="_blank" rel="noopener noreferrer">
-          {entry.label}
-        </a>
+        <Link href={entry.href} label={entry.label} />
       </p>
     ))}
   </>

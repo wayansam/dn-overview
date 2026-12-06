@@ -4,6 +4,24 @@ import { HelpItem } from "./helpItem.type";
 
 export const mainHelpItems: HelpItem[] = [
   {
+    key: TAB_KEY.mainGeneral,
+    label: TAB_KEY.mainGeneral,
+    children: (
+      <div>
+        <p>
+          Your dashboard: server time and the weekly reset countdown, plus
+          widgets for your Characters, IDs, Tasks and the latest Release
+          Notes.
+        </p>
+        <p>
+          Use Customize to choose which widgets show and in what order. The
+          widgets fill in as you add characters, IDs and tasks in their
+          screens.
+        </p>
+      </div>
+    ),
+  },
+  {
     key: TAB_KEY.mainId,
     label: TAB_KEY.mainId,
     children: (

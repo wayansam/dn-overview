@@ -243,6 +243,7 @@ const CharacterIdContent = () => {
         dataSource={groups}
         rowKey="id"
         pagination={false}
+        locale={{ emptyText: "No ID yet, use Add to create one" }}
         expandable={{
           defaultExpandAllRows: true,
           expandedRowRender: (group) => {

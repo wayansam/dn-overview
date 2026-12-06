@@ -99,7 +99,9 @@ const SettingContent = () => {
                 name="url"
                 label="URL"
                 rules={[
-                  { required: true },
+                  // Only required while custom images are on; otherwise the
+                  // asterisk shows on a field that can't be filled.
+                  { required: isImgEnabled },
                   { type: "url", warningOnly: true },
                   { type: "string", min: 6 },
                 ]}

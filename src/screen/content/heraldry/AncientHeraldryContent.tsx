@@ -182,16 +182,16 @@ const AncientHeraldryContent = () => {
         const a = Math.trunc(
           ((tempTotalAB + foundAB.customAmt) * 100) / toMats.ab
         );
-        tempMsg = `AB Collected: ${tempTotalAB + foundAB.customAmt} / ${
-          toMats.ab
-        }`;
+        tempMsg = `Blueprints collected: ${(
+          tempTotalAB + foundAB.customAmt
+        ).toLocaleString()} / ${toMats.ab.toLocaleString()}`;
         tempPercent = Math.min(a, 100);
       }
     } else if (toMats.encLevel <= 5) {
       if (foundABF) {
         const total = fromMats.abFrag + foundABF.customAmt + invenABF;
         const a = Math.trunc((total * 100) / toMats.abFrag);
-        tempMsg = `ABF Collected: ${total} / ${toMats.abFrag}`;
+        tempMsg = `Blueprint Fragments collected: ${total.toLocaleString()} / ${toMats.abFrag.toLocaleString()}`;
         tempPercent = Math.min(a, 100);
       }
     }
@@ -235,16 +235,17 @@ const AncientHeraldryContent = () => {
     return (
       <Space direction="vertical">
         <Text>{progressDataSource.msgTotal}</Text>
-        {fromMats.ab !== 0 && <Text>AB Recovered: {fromMats.ab}</Text>}
-        {fromMats.abFrag !== 0 && <Text>ABF Recovered: {fromMats.abFrag}</Text>}
+        {fromMats.ab !== 0 && <Text>Blueprints recovered: {fromMats.ab}</Text>}
+        {fromMats.abFrag !== 0 && <Text>Blueprint Fragments recovered: {fromMats.abFrag}</Text>}
         {progressDataSource.converterGold !== 0 && (
           <Text>
-            Gold to convert ABF to AB: {progressDataSource.converterGold}
+            Gold to convert Fragments into Blueprints:{" "}
+            {progressDataSource.converterGold.toLocaleString()}
           </Text>
         )}
 
         <Text>
-          AB in inventory
+          Blueprints in inventory
           <InputNumber
             aria-label="Ancients' Blueprint in inventory"
             min={0}
@@ -257,7 +258,7 @@ const AncientHeraldryContent = () => {
           />
         </Text>
         <Text>
-          ABF in inventory
+          Fragments in inventory
           <InputNumber
             aria-label="Ancients' Blueprint Fragment in inventory"
             min={0}
@@ -269,7 +270,7 @@ const AncientHeraldryContent = () => {
             style={{ width: 120, marginLeft: 4 }}
           />
         </Text>
-        <Text>Buy in TH:</Text>
+        <Text>Buy from Trading House:</Text>
       </Space>
     );
   }, [heraldryData, progressDataSource, invenAB, invenABF]);
