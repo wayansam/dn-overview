@@ -369,8 +369,7 @@ const IonaAccContent = () => {
               </Text>
               <Text>
                 ** Please refer to Patch Note - first release of Iona
-                Accessories (look the link in (?) button on the bottom right
-                corner of the screen).
+                Accessories (see the link in Help, next to the screen title).
               </Text>
               <Text>
                 * Evolve a +15 Iona Accessory into a +15 White Dragon Accessory

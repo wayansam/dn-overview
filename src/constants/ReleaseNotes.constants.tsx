@@ -46,7 +46,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
     type: ReleaseType.D,
     category: "app",
     label:
-      "Patch Note link for some existing items in the Help bar (question mark in the bottom right corner)",
+      "Patch Note link for some existing items in Help",
   },
   {
     type: ReleaseType.D,
@@ -458,7 +458,49 @@ export const RELEASE_NOTES: ReleaseNote[] = [
     label:
       "Todo tab: save any calculator to a todo (optionally for a character), search them, see the total items needed, and Load one back into its calculator. Export & import included",
     link: tab(TAB_KEY.mainTodo),
-    date: "30-11-2026",
+    date: "06-12-2026",
+  },
+  {
+    type: ReleaseType.N,
+    category: "app",
+    label:
+      "Search screens from the top of the sidebar, press Enter to open the first match",
+    date: "06-12-2026",
+  },
+  {
+    type: ReleaseType.U,
+    category: "app",
+    label:
+      "Phone & tablet friendly calculators: Settings come first, tables fit the screen, and wide tables scroll with the first column pinned",
+    date: "06-12-2026",
+  },
+  {
+    type: ReleaseType.U,
+    category: "app",
+    label:
+      "Help moved next to the screen title, with new help for General and Setting",
+    date: "06-12-2026",
+  },
+  {
+    type: ReleaseType.U,
+    category: "app",
+    label:
+      "Clearer calculators: hints tell you what to pick instead of empty boxes or early warnings, and Trading House shows Have, Price each and the gold to buy",
+    date: "06-12-2026",
+  },
+  {
+    type: ReleaseType.U,
+    category: "app",
+    label:
+      "What's new popup appears once per release, replacing the reload reminder on every visit",
+    date: "06-12-2026",
+  },
+  {
+    type: ReleaseType.M,
+    category: "app",
+    label:
+      "Faster loading on phones, easier to read text in both themes, screen reader labels, and fixes for Ancient Ring 2 and Spun Gold craft only (+0 to +0)",
+    date: "06-12-2026",
   },
 ];
 
