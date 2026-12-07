@@ -1,0 +1,1 @@
+import{Ir as e,Ur as t}from"./index-DrqikqNJ.js";var{render:n,unmountComponentAtNode:r}=t(e());function i(e,t){n(e,t)}function a(e){r(e)}export{i as render,a as unmount};
