@@ -7,9 +7,19 @@ import TodoSaveButton from "../../../components/TodoSaveButton";
 import { TAB_KEY } from "../../../constants/Common.constants";
 import { useRangeAccumulator } from "../../../hooks/useJadeCalculator";
 import { useTodoLoad } from "../../../hooks/useTodoCalculator";
-import { ErosionConquerorJadeMaterialTable } from "../../../data/jade/ErosionData";
-import { ErosionConquerorJadeMaterial } from "../../../interface/Item.interface";
-import { readBoolean, readRange } from "../../../utils/todoState.util";
+import {
+  ErosionConquerorJadeMaterialTable,
+  ErosionConquerorJadeT2MaterialTable,
+} from "../../../data/jade/ErosionData";
+import {
+  ErosionConquerorJadeMaterial,
+  ErosionConquerorT2Material,
+} from "../../../interface/Item.interface";
+import {
+  readBoolean,
+  readOption,
+  readRange,
+} from "../../../utils/todoState.util";
 
 const marks: SliderMarks = {
   0: "+0",
@@ -31,6 +41,100 @@ const emptyErosionMats: ErosionConquerorTableMaterialList = {
   Gold: 0,
 };
 
+interface ErosionConquerorT2MaterialList {
+  "Concentrated Erosion Fragment": number;
+  "Gold Lotus Crown": number;
+  Gold: number;
+  "Erosion Fragment"?: number;
+}
+
+const emptyErosionT2Mats: ErosionConquerorT2MaterialList = {
+  "Concentrated Erosion Fragment": 0,
+  "Gold Lotus Crown": 0,
+  Gold: 0,
+};
+
+const JADE_TIERS = [1, 2] as const;
+const tierOptions = [
+  { label: "Tier 1", value: 1 },
+  { label: "Tier 2", value: 2 },
+];
+
+const columnsT2Mats: ColumnsType<ErosionConquerorT2Material> = [
+  {
+    title: "Enhancement",
+    dataIndex: "encLevel",
+  },
+  {
+    title: (
+      <div>
+        <p>Concentrated Fragment</p>
+        <p>Gold Lotus Crown</p>
+        <p>Gold</p>
+      </div>
+    ),
+    responsive: ["xs"],
+    render: (_, { concentratedFragment, goldLotusCrown, gold, successRate }) => (
+      <div>
+        <p>{concentratedFragment}(Conc. Fragment)</p>
+        <p>{goldLotusCrown}(Crown)</p>
+        <p>{gold}(g)</p>
+        {successRate !== undefined && <p>{successRate}% success</p>}
+      </div>
+    ),
+  },
+  {
+    title: "Concentrated Fragment",
+    dataIndex: "concentratedFragment",
+    responsive: ["sm"],
+  },
+  {
+    title: "Gold Lotus Crown",
+    dataIndex: "goldLotusCrown",
+    responsive: ["sm"],
+  },
+  {
+    title: "Gold",
+    dataIndex: "gold",
+    responsive: ["sm"],
+  },
+  {
+    title: "Success",
+    dataIndex: "successRate",
+    responsive: ["sm"],
+    render: (rate?: number) => (rate === undefined ? "-" : `${rate}%`),
+  },
+];
+
+const T2_FOOTER =
+  "* Every Tier 2 level can fail, and a failed attempt still uses up the materials. The table shows the cost of one attempt.";
+
+// One attempt per level; failed attempts are not counted.
+const reduceErosionT2Slice = (
+  acc: ErosionConquerorT2MaterialList,
+  slice: ErosionConquerorT2Material[]
+): ErosionConquerorT2MaterialList => {
+  const next = { ...acc };
+  slice.forEach((slicedItem) => {
+    next["Concentrated Erosion Fragment"] += slicedItem.concentratedFragment;
+    next["Gold Lotus Crown"] += slicedItem.goldLotusCrown;
+    next.Gold += slicedItem.gold;
+  });
+  return next;
+};
+
+const finalizeErosionT2Mats = (
+  acc: ErosionConquerorT2MaterialList,
+  ctx: { checkedTier: boolean }
+): ErosionConquerorT2MaterialList =>
+  ctx.checkedTier
+    ? {
+        ...acc,
+        "Erosion Fragment": (acc["Erosion Fragment"] ?? 0) + 100,
+        Gold: acc.Gold + 10000,
+      }
+    : acc;
+
 const ErosionJadeContent = () => {
   const loaded = useTodoLoad(TAB_KEY.jadeErosion);
   const saved = loaded?.state ?? {};
@@ -43,6 +147,12 @@ const ErosionJadeContent = () => {
   const [checkedTier, setCheckedTier] = useState(() =>
     readBoolean(saved.tier, false)
   );
+  const [jadeTier, setJadeTier] = useState<number>(() =>
+    readOption(saved.grade, JADE_TIERS, 1)
+  );
+  const isT2 = jadeTier === 2;
+  // Every Tier 2 level can fail (v81).
+  const t2Enhancing = isT2 && erosionData[1] > erosionData[0];
 
   const columnsMats: ColumnsType<ErosionConquerorJadeMaterial> = [
     {
@@ -128,6 +238,25 @@ const ErosionJadeContent = () => {
     finalizeErosionMats
   );
 
+  const t2DataSource = useRangeAccumulator(
+    erosionData,
+    false,
+    ErosionConquerorJadeT2MaterialTable,
+    emptyErosionT2Mats,
+    reduceErosionT2Slice,
+    { checkedTier },
+    finalizeErosionT2Mats
+  );
+  const matsData = isT2 ? t2DataSource : ancDataSource;
+
+  const evolveToggle = {
+    key: "tier",
+    label: "Include Tier 2 evolve",
+    tooltip: "+20 tier 1, 100 fragment, 10k gold",
+    checked: checkedTier,
+    onChange: setCheckedTier,
+  };
+
   const getCalc = () => (
     <RangeCalculatorPanel
       rangeSlider={{
@@ -136,32 +265,55 @@ const ErosionJadeContent = () => {
         max: 20,
         marks,
       }}
-      toggles={[
+      selects={[
         {
-          key: "craft",
-          label: "Include 1st shop Mats",
-          tooltip: "10 fragment, 10k gold",
-          checked: checkedCraft,
-          onChange: setCheckedCraft,
-        },
-        {
-          key: "tier",
-          label: "Include Tier 2 evolve",
-          tooltip: "+20 tier 1, 100 fragment, 10k gold",
-          checked: checkedTier,
-          onChange: setCheckedTier,
+          key: "grade",
+          label: "Jade Tier",
+          value: jadeTier,
+          onChange: (val) => setJadeTier(val as number),
+          options: tierOptions,
         },
       ]}
-      mats={{ data: ancDataSource }}
+      // Keeps Settings beside the slider when the Tier 2 warnings show.
+      shrinkSettings
+      flags={[
+        {
+          show: t2Enhancing,
+          message:
+            "Tier 2 enhancement can fail (15% down to 5% success), and a failed attempt still uses up the materials",
+          type: "warning",
+        },
+        {
+          show: t2Enhancing,
+          message: "Mats assume no failed attempt",
+          type: "info",
+        },
+      ]}
+      toggles={
+        isT2
+          ? [evolveToggle]
+          : [
+              {
+                key: "craft",
+                label: "Include 1st shop Mats",
+                tooltip: "10 fragment, 10k gold",
+                checked: checkedCraft,
+                onChange: setCheckedCraft,
+              },
+              evolveToggle,
+            ]
+      }
+      mats={{ data: matsData, footer: isT2 ? T2_FOOTER : undefined }}
       todo={
         <TodoSaveButton
           tabKey={TAB_KEY.jadeErosion}
           loaded={loaded}
-          materials={ancDataSource}
+          materials={matsData}
           state={{
             range: erosionData,
             craft: checkedCraft,
             tier: checkedTier,
+            grade: jadeTier,
           }}
         />
       }
@@ -171,7 +323,7 @@ const ErosionJadeContent = () => {
   const items: CollapseProps["items"] = [
     {
       key: "1",
-      label: "Erosion Conqueror Craft Table",
+      label: "Erosion Conqueror Tier 1 Table",
       children: (
         <div style={{ display: "flex", flexDirection: "row" }}>
           <div style={{ width: 250, marginRight: 10 }}>
@@ -184,6 +336,23 @@ const ErosionJadeContent = () => {
               bordered
             />
           </div>
+        </div>
+      ),
+    },
+    {
+      key: "3",
+      label: "Erosion Conqueror Tier 2 Table",
+      children: (
+        <div style={{ width: 420, maxWidth: "100%" }}>
+          <Table
+            rowKey="encLevel"
+            size={"small"}
+            dataSource={ErosionConquerorJadeT2MaterialTable}
+            columns={columnsT2Mats}
+            pagination={false}
+            bordered
+            footer={() => T2_FOOTER}
+          />
         </div>
       ),
     },

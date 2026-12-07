@@ -366,8 +366,14 @@ export const equipmentHelpItems: HelpItem[] = [
           number.
         </p>
         <p>
+          Pick the Spun Gold tier first: Tier 1 goes from +0 to +10, Tier 2
+          from +0 to +5. Tier 2 is evolved from a Tier 1 +10 piece with
+          Collapsed Dimension Memories; that evolution isn&#39;t counted, since
+          the patch note doesn&#39;t give the amount.
+        </p>
+        <p>
           Select the From &#38; To option in correct progression of the
-          equipment. &#40; 0 to 10 &#41;
+          equipment.
         </p>
         <p>
           Calculated material only shown when you input the correct From, To
@@ -392,6 +398,10 @@ export const equipmentHelpItems: HelpItem[] = [
             {
               href: "https://patchnote.dragonnest.com/sea/160/c/2",
               label: "Spun Gold Equipment",
+            },
+            {
+              href: "https://patchnote.dragonnest.com/sea/180/c/4",
+              label: "Spun Gold Equipment Tier 2",
             },
           ]}
         />

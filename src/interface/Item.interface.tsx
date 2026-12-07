@@ -91,6 +91,13 @@ export interface ErosionConquerorJadeMaterial {
   goldLotusCrown: number;
   gold: number;
 }
+export interface ErosionConquerorT2Material {
+  encLevel: number;
+  concentratedFragment: number;
+  goldLotusCrown: number;
+  gold: number;
+  successRate?: number; // %, only where the patch note states one
+}
 export interface NamedEODMaterial {
   encLevel: number;
   guideStar: number;
@@ -201,6 +208,12 @@ export interface BestieGrowthMaterial {
   unbeatable: number;
 }
 
+export interface BestieP2GrowthMaterial {
+  encLevel: string;
+  brilliant: number;
+  unbeatable: number;
+}
+
 export interface IonaEqEnhanceMaterial {
   encLevel: string;
   whiteCore: number;
@@ -220,6 +233,7 @@ export interface SpunGoldEqEnhanceMaterial {
   shatteredCrystal: number;
   foundationStone: number;
   dimVestige: number;
+  dimEnergy?: number; // Collapsed Dimension Energy, Tier 2 only
   gold: number;
 }
 

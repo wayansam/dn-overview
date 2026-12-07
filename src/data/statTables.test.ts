@@ -4,8 +4,10 @@
 import { EmptyCommonnStat } from "../constants/Common.constants";
 import { CommonItemStats } from "../interface/ItemStat.interface";
 import {
+  BestieMountP2TableStats,
   BestieMountV1TableStats,
   BestieMountV2TableStats,
+  BestieSpiritP2TableStats,
   BestieSpiritV1TableStats,
   BestieSpiritV2TableStats,
 } from "./misc/BestieCalculatorData";
@@ -54,6 +56,13 @@ import {
   SpunGoldStatsSecondTable,
   SpunGoldStatsShoesTable,
   SpunGoldStatsUpperTable,
+  SpunGoldT2StatsGlovesTable,
+  SpunGoldT2StatsHelmTable,
+  SpunGoldT2StatsLowerTable,
+  SpunGoldT2StatsMainTable,
+  SpunGoldT2StatsSecondTable,
+  SpunGoldT2StatsShoesTable,
+  SpunGoldT2StatsUpperTable,
 } from "./equipment/SpunGoldEqData";
 import {
   IonaEarringEnhancementStatsTable,
@@ -102,6 +111,13 @@ const zeroBased = {
   SpunGoldStatsLowerTable,
   SpunGoldStatsGlovesTable,
   SpunGoldStatsShoesTable,
+  SpunGoldT2StatsMainTable,
+  SpunGoldT2StatsSecondTable,
+  SpunGoldT2StatsHelmTable,
+  SpunGoldT2StatsUpperTable,
+  SpunGoldT2StatsLowerTable,
+  SpunGoldT2StatsGlovesTable,
+  SpunGoldT2StatsShoesTable,
   NamedEODMainStatTable,
   NamedEODSecondStatTable,
   RubinartRingEnhancementStatsTable,
@@ -123,6 +139,8 @@ const oneBased = {
   BestieMountV2TableStats,
   BestieSpiritV1TableStats,
   BestieSpiritV2TableStats,
+  BestieMountP2TableStats,
+  BestieSpiritP2TableStats,
 };
 
 // Levels 0..10, then a "Legend" tier that restarts its stats:

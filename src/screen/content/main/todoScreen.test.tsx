@@ -123,6 +123,24 @@ const roundTrips: RoundTrip[] = [
     seed: { range: [3, 17], craft: true, tier: false },
   },
   {
+    key: TAB_KEY.jadeErosion,
+    seed: { range: [12, 20], craft: false, tier: true, grade: 2 },
+  },
+  {
+    key: TAB_KEY.eqSpunGold,
+    seed: {
+      selectedRowKeys: ["1", "6"],
+      rows: [
+        { key: "1", from: 1, to: 5, craft: 0 },
+        { key: "6", from: 0, to: 4, craft: 0 },
+      ],
+      from: 0,
+      to: 5,
+      craftTier: 0,
+      spunTier: 2,
+    },
+  },
+  {
     key: TAB_KEY.paradoxSkillJade,
     fill: fillRange(2, 8, () => checkToggle("Include buying the jade")),
   },
@@ -199,6 +217,22 @@ const roundTrips: RoundTrip[] = [
         { type: "Spirit", listEnhance: [{ range: [5, 30], version: "v1" }] },
       ],
       star: "Shining Bestie Star",
+    },
+  },
+  {
+    key: TAB_KEY.miscBestie,
+    seed: {
+      items: [
+        {
+          type: "Mount",
+          listEnhance: [
+            { range: [0, 30], version: "v4" },
+            { range: [2, 10], version: "p2v1" },
+          ],
+        },
+      ],
+      star: "Faded Bestie Star",
+      starP2: "Unbeatable Bestie Star",
     },
   },
   ...[

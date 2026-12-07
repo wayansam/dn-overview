@@ -1,4 +1,7 @@
-import { ErosionConquerorJadeMaterial } from "../../interface/Item.interface";
+import {
+  ErosionConquerorJadeMaterial,
+  ErosionConquerorT2Material,
+} from "../../interface/Item.interface";
 
 export const ErosionConquerorJadeMaterialTable: ErosionConquerorJadeMaterial[] =
   [
@@ -122,4 +125,28 @@ export const ErosionConquerorJadeMaterialTable: ErosionConquerorJadeMaterial[] =
       goldLotusCrown: 5000,
       gold: 5000,
     },
+  ];
+
+// Tier 2 (evolved from Tier 1 +20 with a Purple Erosion Flower).
+// Every Tier 2 level can fail, and a failed attempt still uses up the
+// materials; the cost shown is per attempt.
+// +1 to +15: materials from v81 (2023-07-04), which says only that success is
+// probability-based; the rates come from a community table ("Overcome Erosion
+// tier 2 Jade Enhancement", BananaCredits), not a patch note.
+// +16 to +20: v180 (2026-04-10), 5% success.
+const T2_COMMUNITY_RATES = [15, 15, 15, 15, 15, 13, 13, 13, 13, 13, 10, 9, 9, 8, 7];
+export const ErosionConquerorJadeT2MaterialTable: ErosionConquerorT2Material[] =
+  [
+    ...T2_COMMUNITY_RATES.map((successRate, i) => ({
+      encLevel: i + 1,
+      concentratedFragment: 10,
+      goldLotusCrown: 300,
+      gold: 5000,
+      successRate,
+    })),
+    { encLevel: 16, concentratedFragment: 20, goldLotusCrown: 300, gold: 10000, successRate: 5 },
+    { encLevel: 17, concentratedFragment: 25, goldLotusCrown: 300, gold: 10000, successRate: 5 },
+    { encLevel: 18, concentratedFragment: 30, goldLotusCrown: 300, gold: 10000, successRate: 5 },
+    { encLevel: 19, concentratedFragment: 40, goldLotusCrown: 300, gold: 10000, successRate: 5 },
+    { encLevel: 20, concentratedFragment: 50, goldLotusCrown: 300, gold: 10000, successRate: 5 },
   ];

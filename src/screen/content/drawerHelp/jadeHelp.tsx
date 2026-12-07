@@ -1,4 +1,6 @@
 import { Image } from "antd";
+import erosionT2EnhancementImg from "../../../assets/help/erosion-jade-tier2-enhancement.png";
+import erosionT2Plus16Img from "../../../assets/help/erosion-jade-tier2-plus16-20.png";
 import goldDragonJadeEnhancementImg from "../../../assets/help/gold-dragon-jade-enhancement.png";
 import {
   PatchNoteLink,
@@ -142,20 +144,60 @@ export const jadeHelpItems: HelpItem[] = [
     children: (
       <div>
         <p>
-          <b>This calculator only calculated Tier 1 Jade.</b>
+          <b>
+            Pick the Jade Tier first. Tier 2 is evolved from a Tier 1 +20 jade.
+          </b>
         </p>
         <p>To use the calculator, please drag the pointer.</p>
         <p>
           <i>
-            After Tier 2, all jade enhancement will have probability to fail,
-            proceed with caution.
+            Every Tier 2 level can fail (failing never breaks or lowers the
+            jade, but the materials are used up), proceed with caution.
+            Success goes from 15% at +1 down to 7% at +15 (community table,
+            not in a patch note) and 5% from +16 to +20.
           </i>
         </p>
         <p>
           <i>
-            Materials needed from +0 to +20 is the same, which is 10
-            Concentrated Erosion Fragment, 300 Gold Lotus Crown and 5000 Gold.
+            Tier 2 +1 to +15 each cost 10 Concentrated Erosion Fragment, 300
+            Gold Lotus Crown and 5,000 Gold. +16 to +20 (added April 2026)
+            succeed 5% of the time and cost 20 to 50 Concentrated Erosion
+            Fragment, 300 Gold Lotus Crown and 10,000 Gold per attempt. A
+            failed attempt still uses up the materials, and the calculator
+            counts one attempt per level.
           </i>
+        </p>
+        <PatchNoteSection
+          entries={[
+            {
+              href: "https://patchnote.dragonnest.com/sea/81/c/3",
+              label: "Erosion Conqueror Jade Tier 2 (+0 to +15)",
+            },
+            {
+              href: "https://patchnote.dragonnest.com/sea/180/c/7",
+              label: "Erosion Conqueror Jade Tier 2 (+16 to +20)",
+            },
+          ]}
+        />
+        <p>
+          Community tables used for the Tier 2 success rates.{" "}
+          <i>Click a table to view it in full screen.</i>
+        </p>
+        <Image
+          src={erosionT2EnhancementImg}
+          alt="Erosion Conqueror Jade Tier 2 +0 to +15 enhancement table"
+          style={{ maxWidth: "100%", height: "auto" }}
+        />
+        <p>
+          Special Thanks <i>~BananaCredits~</i>
+        </p>
+        <Image
+          src={erosionT2Plus16Img}
+          alt="Erosion Conqueror Jade Tier 2 +16 to +20 enhancement table"
+          style={{ maxWidth: "100%", height: "auto" }}
+        />
+        <p>
+          <i>+16 to +20 table: author not credited on the image.</i>
         </p>
       </div>
     ),

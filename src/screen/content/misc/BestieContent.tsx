@@ -18,8 +18,11 @@ import { CloseOutlined } from "@ant-design/icons";
 import React, { useEffect, useMemo, useState } from "react";
 import {
   BestieGrowthTableMats,
+  BestieMountP2TableStats,
   BestieMountV1TableStats,
   BestieMountV2TableStats,
+  BestieP2GrowthTableMats,
+  BestieSpiritP2TableStats,
   BestieSpiritV1TableStats,
   BestieSpiritV2TableStats,
 } from "../../../data/misc/BestieCalculatorData";
@@ -54,20 +57,74 @@ interface FormEnhance {
   }> | null;
 }
 
-const BestieVersion = ["v1", "v2", "v3"];
+// v1..v4: the four stars on Page 1 of the Bestie Star Album (Lv 1 to 30).
+// p2v1, p2v2: the two stars on Page 2 (v184, v202; Lv 1 to 10).
+const BestieVersion = ["v1", "v2", "v3", "v4", "p2v1", "p2v2"];
+const versionLabel = (version: string) =>
+  version.startsWith("p2")
+    ? `P2 ${version.slice(2).toUpperCase()}`
+    : version.toUpperCase();
+const isPage2 = (version?: string | null) => !!version?.startsWith("p2");
+const PAGE1_MAX = 30;
+const PAGE2_MAX = 10;
+const page1Marks = { 0: "+0", 10: "+10", 20: "+20", 30: "+30" };
+const page2Marks = { 0: "+0", 5: "+5", 10: "+10" };
 
 interface GrowthMaterialList {
   "Faded Bestie Star": number;
   "Shining Bestie Star": number;
   "Unbeatable Bestie Star": number;
+  "Brilliant Bestie Star": number;
+  "Unbeatable Bestie Star (Page 2)": number;
 }
 
 // Growth uses one star type, so a todo counts only the one picked.
-const STAR_TYPES: (keyof GrowthMaterialList)[] = [
+const STAR_TYPES = [
   "Faded Bestie Star",
   "Shining Bestie Star",
   "Unbeatable Bestie Star",
-];
+] as const;
+// Page 2 grows with Brilliant or Unbeatable instead.
+const P2_STAR_TYPES = [
+  "Brilliant Bestie Star",
+  "Unbeatable Bestie Star",
+] as const;
+
+const GROWTH_FOOTER =
+  "* Growth uses only one Bestie Star type, same for both Mount & Spirit: Faded, Shining or Unbeatable on Page 1; Brilliant or Unbeatable on Page 2";
+
+type GrowItems = Array<FormEnhance> | undefined;
+
+// One row shape for the Page 1 and Page 2 reference tables.
+type BestieMatsRow = {
+  encLevel: string;
+  faded?: number;
+  shining?: number;
+  brilliant?: number;
+  unbeatable: number;
+};
+
+// Page 2 stars stop at Lv 10, so a range picked on a Page 1 version (or
+// restored from an old todo) is cut down to fit.
+const clampPage2Range = (items: GrowItems) =>
+  items?.map((group) =>
+    group?.listEnhance
+      ? {
+          ...group,
+          listEnhance: group.listEnhance.map((item) =>
+            item && isPage2(item.version) && item.range
+              ? {
+                  ...item,
+                  range: [
+                    Math.min(item.range[0], PAGE2_MAX),
+                    Math.min(item.range[1], PAGE2_MAX),
+                  ] as [number, number],
+                }
+              : item
+          ),
+        }
+      : group
+  );
 
 interface GrowthTableRes {
   growthData?: GrowthMaterialList;
@@ -98,20 +155,25 @@ const BestieContent = () => {
   const [formEnhance] = Form.useForm<{ items: Array<FormEnhance> }>();
   const loaded = useTodoLoad(TAB_KEY.miscBestie);
   const [initialItems] = useState(() =>
-    readEnhanceGroups<NonNullable<FormEnhance["listEnhance"]>[number]>(
-      loaded?.state.items,
-      {
-        types: Object.values(BESTIE_TYPE),
-        rangeMax: 30,
-        amountMax: 0,
-        choices: { version: BestieVersion },
-      }
+    clampPage2Range(
+      readEnhanceGroups<NonNullable<FormEnhance["listEnhance"]>[number]>(
+        loaded?.state.items,
+        {
+          types: Object.values(BESTIE_TYPE),
+          rangeMax: PAGE1_MAX,
+          amountMax: 0,
+          choices: { version: BestieVersion },
+        }
+      ) as GrowItems
     )
   );
   // The form's values, kept for Save to Todo.
   const [growItems, setGrowItems] = useState(initialItems);
-  const [todoStar, setTodoStar] = useState(() =>
-    readOption(loaded?.state.star, STAR_TYPES, STAR_TYPES[0])
+  const [todoStar, setTodoStar] = useState<string>(() =>
+    readOption<string>(loaded?.state.star, STAR_TYPES, STAR_TYPES[0])
+  );
+  const [todoStarP2, setTodoStarP2] = useState<string>(() =>
+    readOption<string>(loaded?.state.starP2, P2_STAR_TYPES, P2_STAR_TYPES[0])
   );
   const [enhanceDataSource, setEnhanceDataSource] = useState<GrowthTableRes>(
     {}
@@ -134,9 +196,15 @@ const BestieContent = () => {
             },
             {
               key: "2",
-              label: "2nd & 3rd",
+              label: "2nd, 3rd & 4th",
               dataSource: BestieMountV2TableStats,
               flags: mountFlags,
+            },
+            {
+              key: "3",
+              label: "Page 2 (1st & 2nd)",
+              dataSource: BestieMountP2TableStats,
+              flags: { ...mountFlags, moveSpeedPercentFlag: false },
             },
           ]}
         />
@@ -152,8 +220,14 @@ const BestieContent = () => {
             },
             {
               key: "2",
-              label: "2nd & 3rd",
+              label: "2nd, 3rd & 4th",
               dataSource: BestieSpiritV2TableStats,
+              flags: spiritFlags,
+            },
+            {
+              key: "3",
+              label: "Page 2 (1st & 2nd)",
+              dataSource: BestieSpiritP2TableStats,
               flags: spiritFlags,
             },
           ]}
@@ -165,7 +239,7 @@ const BestieContent = () => {
 
   const matsContent = useMemo(
     () => (
-      <MatsReferenceTables
+      <MatsReferenceTables<BestieMatsRow>
         entries={[
           {
             key: "1",
@@ -181,7 +255,26 @@ const BestieContent = () => {
               },
             ],
             footer:
-              "* Growth only use one of the Bestie Star type, same for both Mount & Spirit",
+              "* Page 1 stars. Growth only use one of the Bestie Star type, same for both Mount & Spirit",
+          },
+          {
+            key: "2",
+            label: "Bestie Star Growth (Page 2)",
+            dataSource: BestieP2GrowthTableMats,
+            fields: [
+              {
+                dataIndex: "brilliant",
+                label: "Brilliant",
+                shortLabel: "(Brilliant)",
+              },
+              {
+                dataIndex: "unbeatable",
+                label: "Unbeatable",
+                shortLabel: "(Unbeatable)",
+              },
+            ],
+            footer:
+              "* Page 2 stars (Lv 1 to 10). Growth uses Brilliant or Unbeatable Bestie Stars",
           },
         ]}
       />
@@ -198,6 +291,8 @@ const BestieContent = () => {
     let tempFaded = 0;
     let tempShining = 0;
     let tempUnbeat = 0;
+    let tempBrilliant = 0;
+    let tempUnbeatP2 = 0;
 
     // stats
     let statsAcc: CommonItemStats = { ...EmptyCommonnStat };
@@ -220,26 +315,27 @@ const BestieContent = () => {
               `Nothing to calculate on Grow ${idx + 1} list ${i + 1}`
             );
           } else if (item?.version && item?.range) {
-            // mats
-            let tempFadedC = 0;
-            let tempShiningC = 0;
-            let tempUnbeatC = 0;
-
             const isMount = enhItem?.type === BESTIE_TYPE.MNT;
 
-            const tempSliceMats = BestieGrowthTableMats.slice(
-              item?.range[0],
-              item?.range[1]
-            );
-            tempSliceMats.forEach((slicedItem) => {
-              tempFadedC += slicedItem.faded;
-              tempShiningC += slicedItem.shining;
-              tempUnbeatC += slicedItem.unbeatable;
-            });
-
-            tempFaded += tempFadedC;
-            tempShining += tempShiningC;
-            tempUnbeat += tempUnbeatC;
+            // mats
+            if (isPage2(item.version)) {
+              BestieP2GrowthTableMats.slice(
+                item.range[0],
+                item.range[1]
+              ).forEach((slicedItem) => {
+                tempBrilliant += slicedItem.brilliant;
+                tempUnbeatP2 += slicedItem.unbeatable;
+              });
+            } else {
+              BestieGrowthTableMats.slice(
+                item.range[0],
+                item.range[1]
+              ).forEach((slicedItem) => {
+                tempFaded += slicedItem.faded;
+                tempShining += slicedItem.shining;
+                tempUnbeat += slicedItem.unbeatable;
+              });
+            }
 
             // stats
             let tempArrStats: CommonItemStats[] = [];
@@ -252,9 +348,16 @@ const BestieContent = () => {
                 break;
               case BestieVersion[1]:
               case BestieVersion[2]:
+              case BestieVersion[3]:
                 tempArrStats = isMount
                   ? BestieMountV2TableStats
                   : BestieSpiritV2TableStats;
+                break;
+              case BestieVersion[4]:
+              case BestieVersion[5]:
+                tempArrStats = isMount
+                  ? BestieMountP2TableStats
+                  : BestieSpiritP2TableStats;
                 break;
 
               default:
@@ -300,6 +403,8 @@ const BestieContent = () => {
         "Faded Bestie Star": tempFaded,
         "Shining Bestie Star": tempShining,
         "Unbeatable Bestie Star": tempUnbeat,
+        "Brilliant Bestie Star": tempBrilliant,
+        "Unbeatable Bestie Star (Page 2)": tempUnbeatP2,
       },
       statsData: { ...statsAcc, encLevel: "" },
       errorDt: errorMsg.length > 0 ? errorMsg : undefined,
@@ -318,8 +423,21 @@ const BestieContent = () => {
   }, []);
 
   const onValuesChange = (_: any, allValues: { items: Array<FormEnhance> }) => {
-    setGrowItems(allValues.items);
-    setEnhanceDataSource(calcEnhanceDataSource(allValues.items));
+    const items = clampPage2Range(allValues.items) ?? allValues.items;
+    // Keep the form in step when a Page 2 pick cut the range down.
+    items.forEach((group, gi) =>
+      group?.listEnhance?.forEach((item, ii) => {
+        const before = allValues.items[gi]?.listEnhance?.[ii]?.range;
+        if (item?.range && before && item.range !== before) {
+          formEnhance.setFieldValue(
+            ["items", gi, "listEnhance", ii, "range"],
+            item.range
+          );
+        }
+      })
+    );
+    setGrowItems(items);
+    setEnhanceDataSource(calcEnhanceDataSource(items));
   };
 
   const getWidthSetting = () => {
@@ -328,6 +446,56 @@ const BestieContent = () => {
     }
     return 400;
   };
+
+  const hasPage2 = (growItems ?? []).some((group) =>
+    group?.listEnhance?.some((item) => isPage2(item?.version))
+  );
+
+  const hasPage1 = (growItems ?? []).some((group) =>
+    group?.listEnhance?.some(
+      (item) => !!item?.version && !isPage2(item.version)
+    )
+  );
+
+  // Page 1's star type applies unless only Page 2 stars are being grown
+  // (a fresh screen counts as Page 1).
+  const showPage1Star = hasPage1 || !hasPage2;
+
+  // Only the rows for the pages in the grow list; Page 1 shows on a fresh
+  // screen.
+  const growthDisplay = (() => {
+    const growth = enhanceDataSource.growthData;
+    if (!growth) return {};
+    const page1 = {
+      "Faded Bestie Star": growth["Faded Bestie Star"],
+      "Shining Bestie Star": growth["Shining Bestie Star"],
+      "Unbeatable Bestie Star": growth["Unbeatable Bestie Star"],
+    };
+    const page2 = {
+      "Brilliant Bestie Star": growth["Brilliant Bestie Star"],
+      "Unbeatable Bestie Star (Page 2)":
+        growth["Unbeatable Bestie Star (Page 2)"],
+    };
+    if (!hasPage2) return page1;
+    return hasPage1 ? { ...page1, ...page2 } : page2;
+  })();
+
+  // One star type per page; Unbeatable works on both pages, so it adds up.
+  const todoMaterials = (() => {
+    const growth = enhanceDataSource.growthData;
+    const page1 = growth?.[todoStar as keyof GrowthMaterialList] ?? 0;
+    const page2 =
+      todoStarP2 === "Brilliant Bestie Star"
+        ? growth?.["Brilliant Bestie Star"] ?? 0
+        : growth?.["Unbeatable Bestie Star (Page 2)"] ?? 0;
+    const materials: Record<string, number> = showPage1Star
+      ? { [todoStar]: page1 }
+      : {};
+    if (hasPage2) {
+      materials[todoStarP2] = (materials[todoStarP2] ?? 0) + page2;
+    }
+    return materials;
+  })();
 
   const getEnhanceCalculator = () => {
     return (
@@ -419,7 +587,7 @@ const BestieContent = () => {
                                       <FormRadioGroup>
                                         {BestieVersion.map((it) => (
                                           <Radio.Button key={it} value={it}>
-                                            {it.toUpperCase()}
+                                            {versionLabel(it)}
                                           </Radio.Button>
                                         ))}
                                       </FormRadioGroup>
@@ -434,18 +602,44 @@ const BestieContent = () => {
 
                                   <Form.Item
                                     noStyle
-                                    name={[subField.name, "range"]}
+                                    dependencies={[
+                                      [
+                                        "items",
+                                        field.name,
+                                        "listEnhance",
+                                        subField.name,
+                                        "version",
+                                      ],
+                                    ]}
                                   >
-                                    <CustomSlider
-                                      id={`${subField.name}-range-${idx}`}
-                                      max={30}
-                                      mark={{
-                                        0: "+0",
-                                        10: "+10",
-                                        20: "+20",
-                                        30: "+30",
-                                      }}
-                                    />
+                                    {({ getFieldValue }) => {
+                                      const page2 = isPage2(
+                                        getFieldValue([
+                                          "items",
+                                          field.name,
+                                          "listEnhance",
+                                          subField.name,
+                                          "version",
+                                        ])
+                                      );
+                                      return (
+                                        <Form.Item
+                                          noStyle
+                                          name={[subField.name, "range"]}
+                                        >
+                                          <CustomSlider
+                                            // Remount so the slider picks up
+                                            // the new max and clamped range.
+                                            key={page2 ? "page2" : "page1"}
+                                            id={`${subField.name}-range-${idx}`}
+                                            max={page2 ? PAGE2_MAX : PAGE1_MAX}
+                                            mark={
+                                              page2 ? page2Marks : page1Marks
+                                            }
+                                          />
+                                        </Form.Item>
+                                      );
+                                    }}
                                   </Form.Item>
                                 </Card>
                               ))}
@@ -510,14 +704,14 @@ const BestieContent = () => {
           )}
           <MaterialListTable
             title="Growth Material List"
-            data={enhanceDataSource.growthData ?? {}}
-            footer="* Growth only use one of the Bestie Star type, same for both Mount & Spirit"
+            data={growthDisplay}
+            footer={GROWTH_FOOTER}
             extra={
               <TodoSaveButton
                 tabKey={TAB_KEY.miscBestie}
                 loaded={loaded}
-                materials={{ [todoStar]: enhanceDataSource.growthData?.[todoStar] }}
-                state={{ items: growItems, star: todoStar }}
+                materials={todoMaterials}
+                state={{ items: growItems, star: todoStar, starP2: todoStarP2 }}
                 details={[
                   // "Mount v2: +0 → +20" per filled row.
                   ...(growItems ?? []).flatMap((group) =>
@@ -525,7 +719,9 @@ const BestieContent = () => {
                       ? (group.listEnhance ?? []).flatMap((item) =>
                           item?.version && item.range
                             ? [
-                                `${group.type} ${item.version}: ${describeRange(
+                                `${group.type} ${versionLabel(
+                                  item.version
+                                )}: ${describeRange(
                                   ...item.range
                                 )}`,
                               ]
@@ -533,22 +729,41 @@ const BestieContent = () => {
                         )
                       : []
                   ),
-                  `Counted as ${todoStar}`,
+                  ...(showPage1Star ? [`Counted as ${todoStar}`] : []),
+                  ...(hasPage2 ? [`Page 2 counted as ${todoStarP2}`] : []),
                 ]}
               />
             }
           />
-          <div style={{ marginTop: 8 }}>
-            Count in Todo as
-            <Divider type="vertical" />
-            <Select
-              aria-label="Star type for Todo"
-              value={todoStar}
-              onChange={setTodoStar}
-              style={{ width: 200 }}
-              options={STAR_TYPES.map((name) => ({ label: name, value: name }))}
-            />
-          </div>
+          {showPage1Star && (
+            <div style={{ marginTop: 8 }}>
+              {hasPage2 ? "Count Page 1 in Todo as" : "Count in Todo as"}
+              <Divider type="vertical" />
+              <Select
+                aria-label="Star type for Todo"
+                value={todoStar}
+                onChange={setTodoStar}
+                style={{ width: 200 }}
+                options={STAR_TYPES.map((name) => ({ label: name, value: name }))}
+              />
+            </div>
+          )}
+          {hasPage2 && (
+            <div style={{ marginTop: 8 }}>
+              {hasPage1 ? "Count Page 2 in Todo as" : "Count in Todo as"}
+              <Divider type="vertical" />
+              <Select
+                aria-label="Page 2 star type for Todo"
+                value={todoStarP2}
+                onChange={setTodoStarP2}
+                style={{ width: 200 }}
+                options={P2_STAR_TYPES.map((name) => ({
+                  label: name,
+                  value: name,
+                }))}
+              />
+            </div>
+          )}
         </div>
         <div style={{ marginRight: 10, marginBottom: 10, overflowX: "auto" }}>
           <ListingCard

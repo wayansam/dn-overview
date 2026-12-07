@@ -118,9 +118,14 @@ export const miscHelpItems: HelpItem[] = [
       <div>
         <p>
           <b>
-            Growing version 2 of the bestie star only available after the
-            version 1 is reach lv.30.
+            Each bestie star unlocks once the one before it reaches its max
+            level: V1 to V4 on Page 1 (Lv.30), then P2 V1 and P2 V2 on Page 2
+            (Lv.10).
           </b>
+        </p>
+        <p>
+          Page 1 stars grow with Faded, Shining or Unbeatable Bestie Stars;
+          Page 2 stars with Brilliant or Unbeatable Bestie Stars.
         </p>
         <p>
           To use the calculator, please filled in Grow type, then version and
@@ -130,8 +135,7 @@ export const miscHelpItems: HelpItem[] = [
         <p>
           <i>
             Enhance list limited to 2 (because only 2 type, mount & spirit).
-            The list inside also limited to 2 since as per this page released,
-            only have version 1 & 2.
+            The list inside is limited to the number of stars (6).
           </i>
         </p>
         <p>
@@ -153,6 +157,18 @@ export const miscHelpItems: HelpItem[] = [
             {
               href: "https://patchnote.dragonnest.com/sea/162/c/3",
               label: "Bestie Star v.3",
+            },
+            {
+              href: "https://patchnote.dragonnest.com/sea/177/c/7",
+              label: "Bestie Star v.4",
+            },
+            {
+              href: "https://patchnote.dragonnest.com/sea/184/c/5",
+              label: "Bestie Star Page 2 v.1",
+            },
+            {
+              href: "https://patchnote.dragonnest.com/sea/202/c/7",
+              label: "Bestie Star Page 2 v.2",
             },
           ]}
         />

@@ -95,7 +95,7 @@ test("widget is a plain list of what's new, newest first, with links", () => {
   const items = document.querySelectorAll(".ant-list-item");
   expect(items.length).toBeGreaterThanOrEqual(5);
   expect(
-    within(items[0] as HTMLElement).getByText(/Todo tab/),
+    within(items[0] as HTMLElement).getByText(/Spun Gold Equipment Tier 2/),
   ).toBeInTheDocument();
 
   fireEvent.click(screen.getByText("Rubinart Accessories Calculator"));

@@ -502,6 +502,27 @@ export const RELEASE_NOTES: ReleaseNote[] = [
       "Faster loading on phones, easier to read text in both themes, screen reader labels, and fixes for Ancient Ring 2 and Spun Gold craft only (+0 to +0)",
     date: "06-12-2026",
   },
+  {
+    type: ReleaseType.U,
+    category: "feature",
+    label: "Spun Gold Equipment Tier 2 (+0 to +5)",
+    link: tab(TAB_KEY.eqSpunGold),
+    date: "07-12-2026",
+  },
+  {
+    type: ReleaseType.U,
+    category: "feature",
+    label: "Erosion Conqueror Jade Tier 2, up to +20",
+    link: tab(TAB_KEY.jadeErosion),
+    date: "07-12-2026",
+  },
+  {
+    type: ReleaseType.U,
+    category: "feature",
+    label: "Bestie 4th star and Page 2 stars (Brilliant Bestie Star)",
+    link: tab(TAB_KEY.miscBestie),
+    date: "07-12-2026",
+  },
 ];
 
 export const PLANNED_NOTES: PlannedNote[] = [

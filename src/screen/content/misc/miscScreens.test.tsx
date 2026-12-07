@@ -78,6 +78,9 @@ describe("Bestie", () => {
     ["mount", "V2"],
     ["spirit", "V1"],
     ["spirit", "V3"],
+    ["mount", "V4"],
+    ["spirit", "P2 V1"],
+    ["mount", "P2 V2"],
   ])("%s %s lists growth materials once the range is set", (type, version) => {
     const { container } = renderScreen(TAB_KEY.miscBestie);
     click(within(growCard()).getByText(type));
@@ -88,6 +91,35 @@ describe("Bestie", () => {
     expect(
       screen.queryByText("Some of the item you input is not valid"),
     ).not.toBeInTheDocument();
+  });
+
+  test("a Page 2 star grows with Brilliant stars and stops at Lv 10", () => {
+    const { container } = renderScreen(TAB_KEY.miscBestie);
+    click(within(growCard()).getByText("mount"));
+    addRow(growCard(), "P2 V1");
+    raiseRangeEnd(growCard(), 15);
+
+    // Amount on the materials list row named `name`, or undefined if hidden.
+    const amountOf = (name: string) => {
+      const cell = Array.from(container.querySelectorAll("tbody tr td")).find(
+        (td) => td.textContent?.trim() === name,
+      );
+      const amount = cell?.nextElementSibling?.textContent;
+      return amount === undefined
+        ? undefined
+        : Number(amount.replace(/\D/g, ""));
+    };
+    // Lv 1..10: 100 + 150 + ... + 2,850 Brilliant, 1 Unbeatable each.
+    expect(amountOf("Brilliant Bestie Star")).toBe(10000);
+    expect(amountOf("Unbeatable Bestie Star (Page 2)")).toBe(10);
+    expect(amountOf("Faded Bestie Star")).toBeUndefined();
+    // Only Page 2's star type is asked for the todo.
+    expect(
+      screen.queryByLabelText("Star type for Todo"),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getAllByLabelText("Page 2 star type for Todo").length,
+    ).toBeGreaterThan(0);
   });
 
   test("a second type adds to the total", () => {

@@ -169,6 +169,41 @@ describe.each([TAB_KEY.eqSpunGold, TAB_KEY.jadeGoldDragon])("%s", (key) => {
   });
 });
 
+// Amount on the materials list row named `name`, or undefined if hidden.
+const amountOf = (container: HTMLElement, name: string) => {
+  const cell = Array.from(container.querySelectorAll("tbody tr td")).find(
+    (td) => td.textContent?.trim() === name
+  );
+  const amount = cell?.nextElementSibling?.textContent;
+  return amount === undefined ? undefined : Number(amount.replace(/\D/g, ""));
+};
+
+describe("Spun Gold Tier 2", () => {
+  test("costs the Tier 2 table and stops at +5", () => {
+    const { container } = renderScreen(TAB_KEY.eqSpunGold);
+    chooseOption(getSelectByLabel(container, "Spun Gold"), "Tier 2 (+0 ~ +5)");
+    selectRow(container, "Helm");
+    setRange(container, 0, "last");
+
+    // v180: +1..+5 armor, one piece.
+    expect(amountOf(container, "Shattered Armor Crystal")).toBe(3000);
+    expect(amountOf(container, "Foundation Stone")).toBe(3500);
+    expect(amountOf(container, "Dim. Vestige")).toBe(9500);
+    expect(amountOf(container, "Collapsed Dimension Energy")).toBe(5);
+    expect(amountOf(container, "Gold")).toBe(500000);
+    // Crafting Tier 1 doesn't apply to Tier 2.
+    expect(() => getSelectByLabel(container, "Craft")).toThrow();
+  });
+
+  test("Tier 1 has no Collapsed Dimension Energy", () => {
+    const { container } = renderScreen(TAB_KEY.eqSpunGold);
+    selectRow(container, "Main Weapon");
+    setRange(container, 0, "last");
+    expect(amountOf(container, "Shattered Weapon Crystal")).toBe(3000);
+    expect(amountOf(container, "Collapsed Dimension Energy")).toBeUndefined();
+  });
+});
+
 test("Named EOD lists materials once equipment is selected", () => {
   const { container } = renderScreen(TAB_KEY.eqNamedEOD);
   selectAllRows(container);

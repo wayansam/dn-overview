@@ -47,6 +47,13 @@ import {
   SpunGoldStatsSecondTable,
   SpunGoldStatsShoesTable,
   SpunGoldStatsUpperTable,
+  SpunGoldT2StatsGlovesTable,
+  SpunGoldT2StatsHelmTable,
+  SpunGoldT2StatsLowerTable,
+  SpunGoldT2StatsMainTable,
+  SpunGoldT2StatsSecondTable,
+  SpunGoldT2StatsShoesTable,
+  SpunGoldT2StatsUpperTable,
 } from "../data/equipment/SpunGoldEqData";
 import {
   NamedEODMainStatTable,
@@ -195,6 +202,32 @@ export const getSpunGoldRscTable = (
       return SpunGoldStatsMainTable;
     case EQUIPMENT.SECOND_WEAPON:
       return SpunGoldStatsSecondTable;
+
+    default:
+      return [];
+  }
+};
+
+// Spun Gold Tier 2 (+0 to +5). Only the Spun Gold screen uses it; the
+// Compare screen stays on Tier 1.
+export const getSpunGoldT2RscTable = (
+  equipment: EQUIPMENT
+): CommonItemStats[] => {
+  switch (equipment) {
+    case EQUIPMENT.HELM:
+      return SpunGoldT2StatsHelmTable;
+    case EQUIPMENT.UPPER:
+      return SpunGoldT2StatsUpperTable;
+    case EQUIPMENT.LOWER:
+      return SpunGoldT2StatsLowerTable;
+    case EQUIPMENT.GLOVE:
+      return SpunGoldT2StatsGlovesTable;
+    case EQUIPMENT.SHOES:
+      return SpunGoldT2StatsShoesTable;
+    case EQUIPMENT.MAIN_WEAPON:
+      return SpunGoldT2StatsMainTable;
+    case EQUIPMENT.SECOND_WEAPON:
+      return SpunGoldT2StatsSecondTable;
 
     default:
       return [];

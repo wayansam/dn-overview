@@ -1,4 +1,5 @@
 import Collapse, { CollapseProps } from "antd/es/collapse";
+import Divider from "antd/es/divider";
 import { useCallback, useMemo, useState } from "react";
 import { CraftMaterialField } from "../../../components/CraftMaterialColumns";
 import EquipmentCalculatorPanel from "../../../components/EquipmentCalculatorPanel";
@@ -30,15 +31,29 @@ import {
   SpunGoldStatsSecondTable,
   SpunGoldStatsShoesTable,
   SpunGoldStatsUpperTable,
+  SpunGoldT2EqEnhanceMaterialArmorTable,
+  SpunGoldT2EqEnhanceMaterialWeapTable,
+  SpunGoldT2StatsGlovesTable,
+  SpunGoldT2StatsHelmTable,
+  SpunGoldT2StatsLowerTable,
+  SpunGoldT2StatsMainTable,
+  SpunGoldT2StatsSecondTable,
+  SpunGoldT2StatsShoesTable,
+  SpunGoldT2StatsUpperTable,
   dataGoldSpunCalculator,
 } from "../../../data/equipment/SpunGoldEqData";
 import { CommonEquipmentCalculator } from "../../../interface/Common.interface";
 import { SpunGoldEqEnhanceMaterial } from "../../../interface/Item.interface";
-import { getResource } from "../../../utils/resource.util";
+import { CommonItemStats } from "../../../interface/ItemStat.interface";
+import {
+  getResource,
+  getSpunGoldT2RscTable,
+} from "../../../utils/resource.util";
 import {
   pickRows,
   readKeys,
   readNumber,
+  readOption,
   restoreRows,
 } from "../../../utils/todoState.util";
 
@@ -47,8 +62,33 @@ interface TableMaterialList {
   "Shattered Weapon Crystal": number;
   "Foundation Stone": number;
   "Dim. Vestige": number;
+  "Collapsed Dimension Energy": number;
   Gold: number;
 }
+
+// Spun Gold itself comes in two tiers: Tier 1 (+0 to +10) and Tier 2
+// (+0 to +5, evolved from Tier 1 +10, v180). Not the same as the "Craft"
+// column's Tier 1/Tier 2, which is the Ancient armor being converted.
+const SPUN_TIERS = [1, 2] as const;
+const spunTierOptions = [
+  { label: "Tier 1 (+0 ~ +10)", value: 1 },
+  { label: "Tier 2 (+0 ~ +5)", value: 2 },
+];
+const tierMax = (tier: number) => (tier === 2 ? 5 : 10);
+
+const T2_FOOTER =
+  "* Tier 2 evolution (a Tier 1 +10 piece + Collapsed Dimension Memories) is not counted: the patch note doesn't give the Memories amount.";
+
+type SpunRow = CommonEquipmentCalculator<{ craft: number }>;
+const withTierMax = (rows: SpunRow[], tier: number): SpunRow[] => {
+  const max = tierMax(tier);
+  return rows.map((row) => ({
+    ...row,
+    max,
+    from: Math.min(row.from, max),
+    to: Math.min(row.to, max),
+  }));
+};
 
 const SpunOption: BasicOpt[] = [
   {
@@ -81,6 +121,54 @@ const matsFields: CraftMaterialField<SpunGoldEqEnhanceMaterial>[] = [
   { dataIndex: "gold", label: "Gold", shortLabel: "(g)" },
 ];
 
+const matsT2Fields: CraftMaterialField<SpunGoldEqEnhanceMaterial>[] = [
+  ...matsFields.slice(0, 3),
+  { dataIndex: "dimEnergy", label: "Collapsed Dim. Energy", shortLabel: "(energy)" },
+  matsFields[3],
+];
+
+const armorFlags = {
+  phyMagAtkMinFlag: true,
+  phyMagAtkMaxFlag: true,
+  defFlag: true,
+  magdefFlag: true,
+  hpFlag: true,
+  hpPercentFlag: true,
+  phyMagAtkPercentFlag: true,
+  crtFlag: true,
+  attAtkPercentFlag: true,
+};
+const weaponFlags = {
+  phyMagAtkMinFlag: true,
+  phyMagAtkMaxFlag: true,
+  phyMagAtkPercentFlag: true,
+  crtFlag: true,
+  cdmFlag: true,
+  fdFlag: true,
+};
+
+const statEntries = (
+  tables: CommonItemStats[][],
+  moveSpeed: boolean
+) =>
+  [
+    { label: "Helm", flags: armorFlags },
+    { label: "Upper", flags: { ...armorFlags, fdFlag: true } },
+    { label: "Lower", flags: { ...armorFlags, cdmFlag: true } },
+    { label: "Glove", flags: armorFlags },
+    {
+      label: "Shoes",
+      flags: { ...armorFlags, moveSpeedPercentFlag: moveSpeed },
+    },
+    { label: "Main", flags: weaponFlags },
+    { label: "Second", flags: weaponFlags },
+  ].map((entry, i) => ({
+    key: `${i + 1}`,
+    label: entry.label,
+    dataSource: tables[i],
+    flags: entry.flags,
+  }));
+
 const SpunGoldEqContent = () => {
   const loaded = useTodoLoad(TAB_KEY.eqSpunGold);
   const saved = loaded?.state ?? {};
@@ -90,17 +178,30 @@ const SpunGoldEqContent = () => {
       dataGoldSpunCalculator.map((it) => it.key)
     )
   );
-  const [dataSource, setDataSource] = useState<
-    CommonEquipmentCalculator<{ craft: number }>[]
-  >(() =>
-    restoreRows(saved.rows, dataGoldSpunCalculator, ["from", "to", "craft"])
+  const [spunTier, setSpunTier] = useState<number>(() =>
+    readOption(saved.spunTier, SPUN_TIERS, 1)
+  );
+  const isT2 = spunTier === 2;
+  const [dataSource, setDataSource] = useState<SpunRow[]>(() =>
+    withTierMax(
+      restoreRows(saved.rows, dataGoldSpunCalculator, ["from", "to", "craft"]),
+      spunTier
+    )
   );
   const [selectFrom, setSelectFrom] = useState<number>(() =>
-    readNumber(saved.from, 0, 0, 10)
+    readNumber(saved.from, 0, 0, tierMax(spunTier))
   );
   const [selectTo, setSelectTo] = useState<number>(() =>
-    readNumber(saved.to, 0, 0, 10)
+    readNumber(saved.to, 0, 0, tierMax(spunTier))
   );
+
+  const onTierChange = (tier: number) => {
+    const max = tierMax(tier);
+    setSpunTier(tier);
+    setDataSource((prev) => withTierMax(prev, tier));
+    setSelectFrom((prev) => Math.min(prev, max));
+    setSelectTo((prev) => Math.min(prev, max));
+  };
   const [selectCr, setSelectCr] = useState<number>(() =>
     readNumber(saved.craftTier, 0)
   );
@@ -147,17 +248,21 @@ const SpunGoldEqContent = () => {
         case EQUIPMENT.LOWER:
         case EQUIPMENT.GLOVE:
         case EQUIPMENT.SHOES:
-          return SpunGoldEqEnhanceMaterialArmorTable;
+          return isT2
+            ? SpunGoldT2EqEnhanceMaterialArmorTable
+            : SpunGoldEqEnhanceMaterialArmorTable;
 
         case EQUIPMENT.MAIN_WEAPON:
         case EQUIPMENT.SECOND_WEAPON:
-          return SpunGoldEqEnhanceMaterialWeapTable;
+          return isT2
+            ? SpunGoldT2EqEnhanceMaterialWeapTable
+            : SpunGoldEqEnhanceMaterialWeapTable;
 
         default:
           return [];
       }
     },
-    []
+    [isT2]
   );
 
   const emptySpunGoldMats: TableMaterialList = {
@@ -165,6 +270,7 @@ const SpunGoldEqContent = () => {
     "Shattered Weapon Crystal": 0,
     "Foundation Stone": 0,
     "Dim. Vestige": 0,
+    "Collapsed Dimension Energy": 0,
     Gold: 0,
   };
 
@@ -177,7 +283,8 @@ const SpunGoldEqContent = () => {
       const next = { ...acc };
 
       let tempCraft: SpunGoldEqEnhanceMaterial | undefined = undefined;
-      switch (row.equipment) {
+      // The craft column is for getting Tier 1; Tier 2 has no craft cost here.
+      switch (isT2 ? undefined : row.equipment) {
         case EQUIPMENT.HELM:
         case EQUIPMENT.UPPER:
         case EQUIPMENT.LOWER:
@@ -206,11 +313,13 @@ const SpunGoldEqContent = () => {
       let foundationStoneTemp = tempCraft?.foundationStone ?? 0;
       let dimVestigeTemp = tempCraft?.dimVestige ?? 0;
       let goldTemp = tempCraft?.gold ?? 0;
+      let dimEnergyTemp = 0;
 
       slice.forEach((slicedItem) => {
         shatteredCrystalTemp += slicedItem.shatteredCrystal;
         foundationStoneTemp += slicedItem.foundationStone;
         dimVestigeTemp += slicedItem.dimVestige;
+        dimEnergyTemp += slicedItem.dimEnergy ?? 0;
         goldTemp += slicedItem.gold;
       });
 
@@ -234,11 +343,12 @@ const SpunGoldEqContent = () => {
 
       next["Foundation Stone"] += foundationStoneTemp;
       next["Dim. Vestige"] += dimVestigeTemp;
+      next["Collapsed Dimension Energy"] += dimEnergyTemp;
       next.Gold += goldTemp;
 
       return next;
     },
-    []
+    [isT2]
   );
 
   const tableResource = useEquipmentAccumulator(
@@ -251,8 +361,11 @@ const SpunGoldEqContent = () => {
   );
 
   const getSpunGoldStatsTable = useCallback(
-    (equipment: EQUIPMENT) => getResource(TAB_KEY.eqSpunGold, equipment),
-    []
+    (equipment: EQUIPMENT) =>
+      isT2
+        ? getSpunGoldT2RscTable(equipment)
+        : getResource(TAB_KEY.eqSpunGold, equipment),
+    [isT2]
   );
 
   const statDif = useEquipmentStatDiff(
@@ -268,13 +381,13 @@ const SpunGoldEqContent = () => {
       setSelectedRowKeys={setSelectedRowKeys}
       dataSource={dataSource}
       setDataSource={setDataSource}
-      extraColumns={[
-        makeEquipmentSelectColumn<CommonEquipmentCalculator<{ craft: number }>>(
-          "craft",
-          "Craft",
-          SpunOption
-        ),
-      ]}
+      extraColumns={
+        isT2
+          ? []
+          : [
+              makeEquipmentSelectColumn<SpunRow>("craft", "Craft", SpunOption),
+            ]
+      }
       invalid={invalidEnhanceSteps}
       invalidMessage="To cannot be lower than From"
       allowSameRange
@@ -287,18 +400,34 @@ const SpunGoldEqContent = () => {
         to: selectTo,
         onFromChange: setSelectFrom,
         onToChange: setSelectTo,
-        max: 10,
+        max: tierMax(spunTier),
       }}
       selects={[
         {
-          key: "craft",
-          label: "Craft",
-          value: selectCr,
-          onChange: (val) => setSelectCr(val as number),
-          options: SpunOption[0].option,
+          key: "spunTier",
+          label: "Spun Gold",
+          value: spunTier,
+          onChange: (val) => onTierChange(val as number),
+          options: spunTierOptions,
+          width: 160,
         },
+        ...(isT2
+          ? []
+          : [
+              {
+                key: "craft",
+                label: "Craft",
+                value: selectCr,
+                onChange: (val: string | number) => setSelectCr(val as number),
+                options: SpunOption[0].option,
+              },
+            ]),
       ]}
-      mats={{ data: tableResource, hideZero: true }}
+      mats={{
+        data: tableResource,
+        hideZero: true,
+        footer: isT2 ? T2_FOOTER : undefined,
+      }}
       todo={
         <TodoSaveButton
           tabKey={TAB_KEY.eqSpunGold}
@@ -311,6 +440,7 @@ const SpunGoldEqContent = () => {
             from: selectFrom,
             to: selectTo,
             craftTier: selectCr,
+            spunTier,
           }}
         />
       }
@@ -327,119 +457,38 @@ const SpunGoldEqContent = () => {
   // the stateful "Calculate" panel.
   const statContent = useMemo(
     () => (
-    <StatReferenceTables
-      entries={[
-        {
-          key: "1",
-          label: "Helm",
-          dataSource: SpunGoldStatsHelmTable,
-          flags: {
-            phyMagAtkMinFlag: true,
-            phyMagAtkMaxFlag: true,
-            attAtkPercentFlag: true,
-            defFlag: true,
-            magdefFlag: true,
-            hpFlag: true,
-            hpPercentFlag: true,
-            phyMagAtkPercentFlag: true,
-            crtFlag: true,
-          },
-        },
-        {
-          key: "2",
-          label: "Upper",
-          dataSource: SpunGoldStatsUpperTable,
-          flags: {
-            phyMagAtkMinFlag: true,
-            phyMagAtkMaxFlag: true,
-            fdFlag: true,
-            defFlag: true,
-            magdefFlag: true,
-            hpFlag: true,
-            hpPercentFlag: true,
-            phyMagAtkPercentFlag: true,
-            crtFlag: true,
-            attAtkPercentFlag: true,
-          },
-        },
-        {
-          key: "3",
-          label: "Lower",
-          dataSource: SpunGoldStatsLowerTable,
-          flags: {
-            phyMagAtkMinFlag: true,
-            phyMagAtkMaxFlag: true,
-            cdmFlag: true,
-            defFlag: true,
-            magdefFlag: true,
-            hpFlag: true,
-            hpPercentFlag: true,
-            phyMagAtkPercentFlag: true,
-            crtFlag: true,
-            attAtkPercentFlag: true,
-          },
-        },
-        {
-          key: "4",
-          label: "Glove",
-          dataSource: SpunGoldStatsGlovesTable,
-          flags: {
-            phyMagAtkMinFlag: true,
-            phyMagAtkMaxFlag: true,
-            defFlag: true,
-            magdefFlag: true,
-            hpFlag: true,
-            hpPercentFlag: true,
-            phyMagAtkPercentFlag: true,
-            crtFlag: true,
-            attAtkPercentFlag: true,
-          },
-        },
-        {
-          key: "5",
-          label: "Shoes",
-          dataSource: SpunGoldStatsShoesTable,
-          flags: {
-            phyMagAtkMinFlag: true,
-            phyMagAtkMaxFlag: true,
-            defFlag: true,
-            magdefFlag: true,
-            hpFlag: true,
-            hpPercentFlag: true,
-            phyMagAtkPercentFlag: true,
-            crtFlag: true,
-            attAtkPercentFlag: true,
-            moveSpeedPercentFlag: true,
-          },
-        },
-        {
-          key: "6",
-          label: "Main",
-          dataSource: SpunGoldStatsMainTable,
-          flags: {
-            phyMagAtkMinFlag: true,
-            phyMagAtkMaxFlag: true,
-            phyMagAtkPercentFlag: true,
-            crtFlag: true,
-            cdmFlag: true,
-            fdFlag: true,
-          },
-        },
-        {
-          key: "7",
-          label: "Second",
-          dataSource: SpunGoldStatsSecondTable,
-          flags: {
-            phyMagAtkMinFlag: true,
-            phyMagAtkMaxFlag: true,
-            phyMagAtkPercentFlag: true,
-            crtFlag: true,
-            cdmFlag: true,
-            fdFlag: true,
-          },
-        },
-      ]}
-    />
+      <div>
+        <Divider orientation="left">Tier 1</Divider>
+        <StatReferenceTables
+          entries={statEntries(
+            [
+              SpunGoldStatsHelmTable,
+              SpunGoldStatsUpperTable,
+              SpunGoldStatsLowerTable,
+              SpunGoldStatsGlovesTable,
+              SpunGoldStatsShoesTable,
+              SpunGoldStatsMainTable,
+              SpunGoldStatsSecondTable,
+            ],
+            true
+          )}
+        />
+        <Divider orientation="left">Tier 2</Divider>
+        <StatReferenceTables
+          entries={statEntries(
+            [
+              SpunGoldT2StatsHelmTable,
+              SpunGoldT2StatsUpperTable,
+              SpunGoldT2StatsLowerTable,
+              SpunGoldT2StatsGlovesTable,
+              SpunGoldT2StatsShoesTable,
+              SpunGoldT2StatsMainTable,
+              SpunGoldT2StatsSecondTable,
+            ],
+            false
+          )}
+        />
+      </div>
     ),
     []
   );
@@ -459,6 +508,20 @@ const SpunGoldEqContent = () => {
           label: "Weapon",
           dataSource: SpunGoldEqEnhanceMaterialWeapTable,
           fields: matsFields,
+        },
+        {
+          key: "3",
+          label: "Tier 2 Armor",
+          dataSource: SpunGoldT2EqEnhanceMaterialArmorTable,
+          fields: matsT2Fields,
+          footer: T2_FOOTER,
+        },
+        {
+          key: "4",
+          label: "Tier 2 Weapon",
+          dataSource: SpunGoldT2EqEnhanceMaterialWeapTable,
+          fields: matsT2Fields,
+          footer: T2_FOOTER,
         },
       ]}
     />
