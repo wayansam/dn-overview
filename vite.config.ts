@@ -35,10 +35,44 @@ export default defineConfig({
         "src/testUtils.tsx",
       ],
       reporter: ["text-summary", "html"],
-      // `npm run coverage` fails below these.
+      // `npm run coverage` fails below these. Each is set a little under the
+      // coverage at the time, so a drop fails but run-to-run noise does not:
+      // raise them as coverage grows, never lower them to get a change in.
       thresholds: {
-        lines: 80,
-        statements: 80,
+        lines: 90,
+        statements: 90,
+        branches: 80,
+        functions: 85,
+        // Shared code, used by many screens. `perFile` adds a minimum every
+        // single file must meet, so one weak file cannot hide behind the
+        // folder's total.
+        "src/components/**": {
+          lines: 92,
+          statements: 92,
+          branches: 84,
+          functions: 88,
+          perFile: { lines: 80, statements: 80, branches: 55, functions: 65 },
+        },
+        "src/utils/**": {
+          lines: 93,
+          statements: 92,
+          branches: 90,
+          functions: 88,
+          perFile: { lines: 80, statements: 80, branches: 45, functions: 60 },
+        },
+        "src/hooks/**": {
+          lines: 95,
+          statements: 95,
+          branches: 90,
+          functions: 95,
+          perFile: { lines: 85, statements: 85 },
+        },
+        "src/slice/**": {
+          lines: 95,
+          statements: 94,
+          branches: 80,
+          functions: 95,
+        },
       },
     },
   },
