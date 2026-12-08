@@ -1,0 +1,1 @@
+import{t as e}from"./alert-DGvSzc2B.js";import{F as t}from"./index-HZEMtFfu.js";var n=t(),r=({show:t,message:r,type:i})=>t?(0,n.jsx)(`div`,{children:(0,n.jsx)(e,{banner:!0,message:r,type:i})}):null;export{r as t};
