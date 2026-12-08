@@ -10,7 +10,7 @@ import {
   renderScreen,
 } from "../../../testUtils";
 
-vi.mock("@ant-design/charts", () => ({
+vi.mock("@ant-design/plots", () => ({
   Line: () => <div data-testid="chart" />,
 }));
 

@@ -10,7 +10,7 @@ const { useBreakpoint } = Grid;
 // Rubinart and Conversion draw charts, so it loads when a chart is first
 // shown instead of with the rest of the app.
 const Line = lazy(() =>
-  import("@ant-design/charts").then((module) => ({ default: module.Line }))
+  import("@ant-design/plots").then((module) => ({ default: module.Line }))
 );
 const CHART_HEIGHT = 500;
 

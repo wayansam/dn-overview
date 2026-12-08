@@ -13,7 +13,7 @@ export default defineConfig({
   // Charts load lazily, so Vite would only discover the library on the first
   // chart visit and re-optimise mid-session ("504 Outdated Optimize Dep").
   optimizeDeps: {
-    include: ["@ant-design/charts"],
+    include: ["@ant-design/plots"],
   },
   server: {
     port: 3000,

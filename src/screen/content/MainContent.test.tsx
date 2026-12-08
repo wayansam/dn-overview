@@ -14,7 +14,7 @@ import MainContent from "./MainContent";
 import { preloadAllScreens } from "./screens";
 
 // jsdom has no canvas to draw on, so charts are stubbed out.
-vi.mock("@ant-design/charts", () => ({
+vi.mock("@ant-design/plots", () => ({
   Line: () => <div data-testid="chart" />,
 }));
 
