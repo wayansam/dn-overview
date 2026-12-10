@@ -76,8 +76,8 @@ const AncientHeraldryContent = () => {
       responsive: ["xs"],
       render: (_, { ab, abFrag }) => (
         <div>
-          <p>{ab}</p>
-          <p>{abFrag}</p>
+          <p>{ab.toLocaleString()}</p>
+          <p>{abFrag.toLocaleString()}</p>
         </div>
       ),
     },

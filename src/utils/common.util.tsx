@@ -601,7 +601,7 @@ export const getColumnsStats = ({
               {getTextEmpty({
                 txt:
                   phyMagAtkMin && phyMagAtkMax
-                    ? `${phyMagAtkMin} - ${phyMagAtkMax}`
+                    ? `${phyMagAtkMin.toLocaleString()} - ${phyMagAtkMax.toLocaleString()}`
                     : undefined,
               })}
             </p>

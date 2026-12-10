@@ -60,6 +60,8 @@ const tierOptions = [
   { label: "Tier 2", value: 2 },
 ];
 
+const formatCount = (value: number) => value.toLocaleString();
+
 const columnsT2Mats: ColumnsType<ErosionConquerorT2Material> = [
   {
     title: "Enhancement",
@@ -76,9 +78,9 @@ const columnsT2Mats: ColumnsType<ErosionConquerorT2Material> = [
     responsive: ["xs"],
     render: (_, { concentratedFragment, goldLotusCrown, gold, successRate }) => (
       <div>
-        <p>{concentratedFragment}(Conc. Fragment)</p>
-        <p>{goldLotusCrown}(Crown)</p>
-        <p>{gold}(g)</p>
+        <p>{concentratedFragment.toLocaleString()}(Conc. Fragment)</p>
+        <p>{goldLotusCrown.toLocaleString()}(Crown)</p>
+        <p>{gold.toLocaleString()}(g)</p>
         {successRate !== undefined && <p>{successRate}% success</p>}
       </div>
     ),
@@ -87,16 +89,19 @@ const columnsT2Mats: ColumnsType<ErosionConquerorT2Material> = [
     title: "Concentrated Fragment",
     dataIndex: "concentratedFragment",
     responsive: ["sm"],
+    render: formatCount,
   },
   {
     title: "Gold Lotus Crown",
     dataIndex: "goldLotusCrown",
     responsive: ["sm"],
+    render: formatCount,
   },
   {
     title: "Gold",
     dataIndex: "gold",
     responsive: ["sm"],
+    render: formatCount,
   },
   {
     title: "Success",
@@ -170,9 +175,9 @@ const ErosionJadeContent = () => {
       responsive: ["xs"],
       render: (_, { erosionFragment, goldLotusCrown, gold }) => (
         <div>
-          <p>{erosionFragment}(Fragment)</p>
-          <p>{goldLotusCrown}(Crown)</p>
-          <p>{gold}(g)</p>
+          <p>{erosionFragment.toLocaleString()}(Fragment)</p>
+          <p>{goldLotusCrown.toLocaleString()}(Crown)</p>
+          <p>{gold.toLocaleString()}(g)</p>
         </div>
       ),
     },
@@ -180,16 +185,19 @@ const ErosionJadeContent = () => {
       title: "Erosion Fragment",
       dataIndex: "erosionFragment",
       responsive: ["sm"],
+      render: formatCount,
     },
     {
       title: "Gold Lotus Crown",
       dataIndex: "goldLotusCrown",
       responsive: ["sm"],
+      render: formatCount,
     },
     {
       title: "Gold",
       dataIndex: "gold",
       responsive: ["sm"],
+      render: formatCount,
     },
   ];
 

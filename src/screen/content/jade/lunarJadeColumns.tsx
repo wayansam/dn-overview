@@ -10,6 +10,7 @@ import {
 import { getColor } from "../../../utils/common.util";
 
 const { Text } = Typography;
+const formatCount = (value: number) => value.toLocaleString();
 export interface TableLunarResource {
   lunarFragment: LunarFragmentData;
   amountFragment: number;
@@ -85,12 +86,12 @@ export const getCraftAmountColumns = (
       }
     ) => (
       <div>
-        <p>{quantity}</p>
-        <p>{quantityHg}(hg)</p>
-        <p>{stigmata}(s)</p>
-        <p>{gold}(g)</p>
-        <p>{tigerIntactOrb}(Orb)</p>
-        <p>{concentratedDimensionalEnergy}(Dim)</p>
+        <p>{quantity.toLocaleString()}</p>
+        <p>{quantityHg.toLocaleString()}(hg)</p>
+        <p>{stigmata.toLocaleString()}(s)</p>
+        <p>{gold.toLocaleString()}(g)</p>
+        <p>{tigerIntactOrb.toLocaleString()}(Orb)</p>
+        <p>{concentratedDimensionalEnergy.toLocaleString()}(Dim)</p>
       </div>
     ),
   },
@@ -98,31 +99,37 @@ export const getCraftAmountColumns = (
     title: "Fragment",
     dataIndex: "quantity",
     responsive: ["sm"],
+    render: formatCount,
   },
   {
     title: "High Grade Fragment",
     dataIndex: "quantityHg",
     responsive: ["sm"],
+    render: formatCount,
   },
   {
     title: "Stigmata",
     dataIndex: "stigmata",
     responsive: ["sm"],
+    render: formatCount,
   },
   {
     title: "Gold",
     dataIndex: "gold",
     responsive: ["sm"],
+    render: formatCount,
   },
   {
     title: "Tiger Intact Orb",
     dataIndex: "tigerIntactOrb",
     responsive: ["sm"],
+    render: formatCount,
   },
   {
     title: "Conc. Dim. Energy",
     dataIndex: "concentratedDimensionalEnergy",
     responsive: ["sm"],
+    render: formatCount,
   },
 ];
 

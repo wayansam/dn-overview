@@ -16,6 +16,7 @@ import {
 } from "../../../interface/reward.interface";
 import { formatGold, formatRange } from "../../../utils/reward.util";
 import { NARROW_QUERY, useMediaQuery } from "../../../hooks/useMediaQuery";
+import ScrollableTableRegion from "../../../components/ScrollableTableRegion";
 
 const { Text } = Typography;
 
@@ -254,7 +255,11 @@ const StageFissionMazeContent = () => {
       </div>
 
       <Divider orientation="left">All Floors</Divider>
-      <div style={{ marginBottom: 10, overflowX: "auto" }}>
+      <ScrollableTableRegion
+        label="All floors"
+        scrollable={isNarrow}
+        style={{ marginBottom: 10 }}
+      >
         <Table
           size={"small"}
           rowKey="floor"
@@ -270,7 +275,7 @@ const StageFissionMazeContent = () => {
             style: { cursor: "pointer" },
           })}
         />
-      </div>
+      </ScrollableTableRegion>
 
       <Divider orientation="left">General Info</Divider>
       <div>Total difficulty tiers: {eraData.length}</div>

@@ -101,6 +101,9 @@ const MainPage = () => {
               // 3.37:1 on the help drawer's grey panels. Component tokens skip
               // the algorithm, so links get a lighter blue (5.8:1 there).
               Typography: { colorLink: "#69b1ff", colorLinkHover: "#91caff" },
+              // The purple "Maintenance" release-note tag was #854eca on
+              // #1a1325 (3.38:1); the dark palette's purple-8 is 5.7:1.
+              Tag: { purple7: "#ab7ae0" },
             }
           : {
               Form: { colorError: "#cf1322" },

@@ -8,6 +8,7 @@ import { CommonItemStats } from "../../../interface/ItemStat.interface";
 import { getStatDesc } from "../../../utils/common.util";
 import { getResource } from "../../../utils/resource.util";
 import { NARROW_QUERY, useMediaQuery } from "../../../hooks/useMediaQuery";
+import ScrollableTableRegion from "../../../components/ScrollableTableRegion";
 
 const { Text } = Typography;
 
@@ -296,7 +297,7 @@ const CompareEqContent = () => {
       </div>
 
       <Divider orientation="left">Stats</Divider>
-      <div style={{ overflowX: "auto" }}>
+      <ScrollableTableRegion label="Stats comparison" scrollable={isNarrow}>
         <Table
           size="small"
           rowKey="key"
@@ -308,7 +309,7 @@ const CompareEqContent = () => {
           scroll={isNarrow ? { x: "max-content" } : undefined}
           bordered
         />
-      </div>
+      </ScrollableTableRegion>
       <Text type="secondary" style={{ display: "block", marginTop: 8 }}>
         Base stats per enhancement level only, random add-on stats are not
         included.
