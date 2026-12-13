@@ -163,6 +163,8 @@ const EditableCell = <T extends EquipmentTableCalculator>({
     return cust;
   };
 
+  const selectWidth = compact ? 96 : 120;
+
   if (isSwitch) {
     childNode = (
       <Switch
@@ -179,7 +181,11 @@ const EditableCell = <T extends EquipmentTableCalculator>({
       <Select
         aria-label={controlLabel}
         defaultValue={selectItem}
-        style={{ width: compact ? 96 : 120 }}
+        style={{ width: selectWidth }}
+        // Wide enough for the longest option ("Legend +10") even when the
+        // select is narrow. A number, not false: false turns off antd's
+        // virtual list and with it the themed scrollbar.
+        popupMatchSelectWidth={120}
         onChange={handleChange}
         options={
           rangeKind
@@ -202,7 +208,9 @@ const EditableCell = <T extends EquipmentTableCalculator>({
             rangeKind && isBadRange(findFr, findTo)
               ? token.colorErrorTextActive
               : "unset",
-          minWidth: compact ? 0 : 120,
+          // Same width as the Select it turns into, so opening a cell doesn't
+          // change the column's width and reflow the whole table.
+          minWidth: selectWidth,
           paddingTop: 1,
           paddingBottom: 1,
         }}
