@@ -43,23 +43,27 @@ export const useTodoLoadSection = (tabKey: string) => {
   return section;
 };
 
-// useEffect that skips the values a todo was loaded with. Equipment screens
-// copy their screen-wide From/To into every row whenever it changes, which on
-// mount would overwrite the rows a todo restored. Compares the values rather
-// than counting runs, so StrictMode's repeated mount effect is skipped too.
+// useEffect for copying screen-wide settings (From, To, Craft...) into every
+// row. The effect gets one flag per dep saying whether it changed, so a screen
+// copies only the setting the user just changed and keeps the rows' other
+// values, such as a From set by hand. It skips the values a todo was loaded
+// with, which would otherwise overwrite the restored rows on mount, and runs
+// only when a value changed, so StrictMode's repeated mount effect is skipped.
 export const useEffectUnlessLoaded = (
-  effect: () => void,
+  effect: (changed: boolean[]) => void,
   deps: DependencyList,
   isLoaded: boolean,
 ) => {
-  const loadedDeps = useRef<DependencyList | null>(isLoaded ? deps : null);
+  const prevDeps = useRef<DependencyList | null>(isLoaded ? deps : null);
   useEffect(() => {
-    const skip = loadedDeps.current;
-    if (skip && skip.every((value, idx) => Object.is(value, deps[idx]))) {
-      return;
+    const prev = prevDeps.current;
+    prevDeps.current = deps;
+    const changed = deps.map(
+      (value, idx) => !prev || !Object.is(prev[idx], value),
+    );
+    if (changed.some(Boolean)) {
+      effect(changed);
     }
-    loadedDeps.current = null;
-    effect();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
 };

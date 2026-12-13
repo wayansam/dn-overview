@@ -871,17 +871,14 @@ const ConversionContent = () => {
   }, [selectedRowKeys, dataSource, invalidDtSrc]);
 
   useEffectUnlessLoaded(
-    () => {
+    ([fromChanged, toChanged]) => {
       setDataSource((prev) =>
         prev.map((item) => ({
           ...item,
-          from:
-            selectFrom < item.min
-              ? item.min
-              : selectFrom >= item.max
-                ? item.max
-                : selectFrom,
-          to: selectTo > item.max ? item.max : selectTo,
+          from: fromChanged
+            ? Math.min(Math.max(selectFrom, item.min), item.max)
+            : item.from,
+          to: toChanged ? Math.min(selectTo, item.max) : item.to,
         }))
       );
     },

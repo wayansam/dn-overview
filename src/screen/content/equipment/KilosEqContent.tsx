@@ -218,14 +218,14 @@ const KilosEqContent = () => {
   );
 
   useEffectUnlessLoaded(
-    () => {
+    ([fromChanged, toChanged, craftChanged, evoTier2Changed]) => {
       setDataSource((prev) =>
         prev.map((item) => ({
           ...item,
-          from: selectFrom,
-          to: selectTo,
-          craft: checkedCraft,
-          evoTier2: checkedEvo,
+          from: fromChanged ? selectFrom : item.from,
+          to: toChanged ? selectTo : item.to,
+          craft: craftChanged ? checkedCraft : item.craft,
+          evoTier2: evoTier2Changed ? checkedEvo : item.evoTier2,
         }))
       );
     },

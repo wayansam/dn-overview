@@ -214,7 +214,7 @@ const SpunGoldEqContent = () => {
   );
 
   useEffectUnlessLoaded(
-    () => {
+    ([fromChanged, toChanged, craftChanged]) => {
       const getCraftValue = (
         eq: EQUIPMENT,
         selected: number,
@@ -230,9 +230,11 @@ const SpunGoldEqContent = () => {
       setDataSource((prev) =>
         prev.map((item) => ({
           ...item,
-          from: selectFrom,
-          to: selectTo,
-          craft: getCraftValue(item.equipment, selectCr, item.craft),
+          from: fromChanged ? selectFrom : item.from,
+          to: toChanged ? selectTo : item.to,
+          craft: craftChanged
+            ? getCraftValue(item.equipment, selectCr, item.craft)
+            : item.craft,
         }))
       );
     },

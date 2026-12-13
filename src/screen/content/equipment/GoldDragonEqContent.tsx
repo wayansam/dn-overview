@@ -118,12 +118,12 @@ const GoldDragonEqContent = () => {
   const riskDtSrc = useSelectionFlag(selectedRowKeys, dataSource, (row) => row.to > 3);
 
   useEffectUnlessLoaded(
-    () => {
+    ([fromChanged, toChanged]) => {
       setDataSource((prev) =>
         prev.map((item) => ({
           ...item,
-          from: selectFrom,
-          to: selectTo,
+          from: fromChanged ? selectFrom : item.from,
+          to: toChanged ? selectTo : item.to,
         }))
       );
     },

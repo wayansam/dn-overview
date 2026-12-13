@@ -196,13 +196,13 @@ const GoldDragonJadeContent = () => {
   );
 
   useEffectUnlessLoaded(
-    () => {
+    ([fromChanged, toChanged, craftChanged]) => {
       setDataSource((prev) =>
         prev.map((item) => ({
           ...item,
-          from: selectFrom,
-          to: selectTo,
-          craft: checkedCraft,
+          from: fromChanged ? selectFrom : item.from,
+          to: toChanged ? selectTo : item.to,
+          craft: craftChanged ? checkedCraft : item.craft,
         }))
       );
     },

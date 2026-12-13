@@ -136,12 +136,12 @@ const ParadoxEquipmentContent = () => {
 
   // Armor/weapon stop at Unique +0, so clamp the shared range per row.
   useEffectUnlessLoaded(
-    () => {
+    ([fromChanged, toChanged]) => {
       setDataSource((prev) =>
         prev.map((item) => ({
           ...item,
-          from: Math.min(selectFrom, item.max),
-          to: Math.min(selectTo, item.max),
+          from: fromChanged ? Math.min(selectFrom, item.max) : item.from,
+          to: toChanged ? Math.min(selectTo, item.max) : item.to,
         }))
       );
     },

@@ -642,12 +642,12 @@ const LunarJadeCalculatorContent = () => {
   };
 
   useEffectUnlessLoaded(
-    () => {
+    ([fromChanged, toChanged]) => {
       setDataSource((prev) =>
         prev.map((item) => ({
           ...item,
-          from: selectFrom,
-          to: selectTo,
+          from: fromChanged ? selectFrom : item.from,
+          to: toChanged ? selectTo : item.to,
         }))
       );
     },

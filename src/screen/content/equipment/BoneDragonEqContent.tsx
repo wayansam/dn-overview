@@ -119,12 +119,12 @@ const BoneDragonEqContent = () => {
   const dangerDtSrc = useSelectionFlag(selectedRowKeys, dataSource, (row) => row.to > 5);
 
   useEffectUnlessLoaded(
-    () => {
+    ([fromChanged, toChanged]) => {
       setDataSource((prev) =>
         prev.map((item) => ({
           ...item,
-          from: selectFrom,
-          to: selectTo,
+          from: fromChanged ? selectFrom : item.from,
+          to: toChanged ? selectTo : item.to,
         }))
       );
     },
