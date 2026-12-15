@@ -26,6 +26,7 @@ export const SkillJadeContent = lazyScreen(() => import("./jade/SkillJadeContent
 export const ConversionContent = lazyScreen(() => import("./misc/ConversionContent"));
 export const BoneDragonEqContent = lazyScreen(() => import("./equipment/BoneDragonEqContent"));
 export const GoldDragonEqContent = lazyScreen(() => import("./equipment/GoldDragonEqContent"));
+export const EmpressDragonEqContent = lazyScreen(() => import("./equipment/EmpressDragonEqContent"));
 export const BestieContent = lazyScreen(() => import("./misc/BestieContent"));
 export const IonaAccContent = lazyScreen(() => import("./equipment/IonaAccContent"));
 export const RubinartAccContent = lazyScreen(() => import("./equipment/RubinartAccContent"));
@@ -64,6 +65,7 @@ const ALL_SCREENS = [
   ConversionContent,
   BoneDragonEqContent,
   GoldDragonEqContent,
+  EmpressDragonEqContent,
   BestieContent,
   IonaAccContent,
   RubinartAccContent,

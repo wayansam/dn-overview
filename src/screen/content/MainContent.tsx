@@ -43,6 +43,7 @@ import {
   ConversionContent,
   BoneDragonEqContent,
   GoldDragonEqContent,
+  EmpressDragonEqContent,
   BestieContent,
   IonaAccContent,
   RubinartAccContent,
@@ -138,6 +139,9 @@ const MainContent = () => {
 
       case TAB_KEY.eqGoldDragon:
         return <GoldDragonEqContent />;
+
+      case TAB_KEY.eqEmpressDragon:
+        return <EmpressDragonEqContent />;
 
       case TAB_KEY.eqIonaAcc:
         return <IonaAccContent />;

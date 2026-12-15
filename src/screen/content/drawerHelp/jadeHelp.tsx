@@ -123,6 +123,22 @@ export const jadeHelpItems: HelpItem[] = [
           </b>
         </p>
         <p>To use the calculator, please drag the pointer.</p>
+        <p>
+          [Transcendence] Dreamy Dragon Jade goes up to +15 with Ritual of
+          Dreams and, from +6, Transcendent Reflux Stone, both from High Tide
+          Cloister bosses. It might fail from +6 onward. It enhances the same
+          skill as Dreamy Dragon Jade, so the two can't be equipped together.
+          Every level has Cooldown -20% and All Attribute ATK +10%.
+        </p>
+        <p>
+          A +16 to +20 Dreamy Dragon Jade can be evolved with a Key of
+          Transcendence into a +6 to +10 [Transcendence] Dreamy Dragon Jade of
+          the same class.
+        </p>
+        <p>
+          The 6th Skill Dragon Jade slot costs 250 Tidal Current Stone and
+          100,000 Gold to unlock.
+        </p>
         <PatchNoteSection
           entries={[
             {
@@ -132,6 +148,14 @@ export const jadeHelpItems: HelpItem[] = [
             {
               href: "https://patchnote.dragonnest.com/sea/160/c/4",
               label: "Otherworldly Dragon Jade",
+            },
+            {
+              href: "https://patchnote.dragonnest.com/sea/205/c/6",
+              label: "[Transcendence] Dreamy Dragon Jade",
+            },
+            {
+              href: "https://patchnote.dragonnest.com/sea/205/c/7",
+              label: "High Tide Cloister",
             },
           ]}
         />

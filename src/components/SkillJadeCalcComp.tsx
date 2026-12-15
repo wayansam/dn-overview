@@ -24,23 +24,41 @@ const style: React.CSSProperties = {
   marginBottom: 30,
 };
 
-// +11 onward might fail. No single orange reaches 4.5:1 on both the light
-// and the dark background, so each theme gets its own.
+const MAX_LEVEL = 15;
+const DEFAULT_FIRST_RISKY_LEVEL = 11;
+
+// Levels from `firstRisky` might fail. No single orange reaches 4.5:1 on
+// both the light and the dark background, so each theme gets its own.
 const RISKY_MARK_COLOR = { light: "#d4380d", dark: "#ff7a45" };
 
-const getMarks = (riskyColor: string): SliderMarks => ({
-  0: "+0",
-  5: "+5",
-  10: "+10",
-  ...Object.fromEntries(
-    [11, 12, 13, 14, 15].map((level) => [
-      level,
-      { style: { color: riskyColor }, label: <strong>+{level}</strong> },
-    ])
-  ),
-});
+const getMarks = (riskyColor: string, firstRisky: number): SliderMarks => {
+  // Every risky level gets a mark when there are few of them (+11 to +15);
+  // a long risky stretch only marks its start, +10 and the top so the
+  // labels don't crowd the slider.
+  const risky =
+    MAX_LEVEL - firstRisky < 5
+      ? Array.from(
+          { length: MAX_LEVEL - firstRisky + 1 },
+          (_, idx) => firstRisky + idx
+        )
+      : Array.from(new Set([firstRisky, 10, MAX_LEVEL]));
+  return {
+    ...Object.fromEntries(
+      [0, 5, 10]
+        .filter((level) => level < firstRisky)
+        .map((level) => [level, `+${level}`])
+    ),
+    ...Object.fromEntries(
+      risky.map((level) => [
+        level,
+        { style: { color: riskyColor }, label: <strong>+{level}</strong> },
+      ])
+    ),
+  };
+};
 
-const FAIL_WARNING = "From +11 onward, the enhancement might fail";
+const failWarning = (firstRisky: number) =>
+  `From +${firstRisky} onward, the enhancement might fail`;
 
 const getStatDiff = (arr: SkillJadeStat[], min: number, max: number) => {
   const dt1 = arr.length > min ? arr[min] : undefined;
@@ -64,7 +82,8 @@ const getStatDiff = (arr: SkillJadeStat[], min: number, max: number) => {
 const getChanceDiff = (
   arr: SkillJadeStat[],
   min: number,
-  max: number
+  max: number,
+  firstRisky: number
 ): number[] => {
   const dt1 = arr.length > min ? arr[min] : undefined;
   const dt2 = arr.length > max ? arr[max] : undefined;
@@ -72,7 +91,7 @@ const getChanceDiff = (
     return [];
   }
   const temp: number[] = [];
-  for (let a = Math.max(min + 1, 11); a <= max; a++) {
+  for (let a = Math.max(min + 1, firstRisky); a <= max; a++) {
     temp.push(arr[a].successRate);
   }
   return temp;
@@ -87,6 +106,10 @@ interface SkillJadeCalcCompProps {
   hideTH?: boolean;
   // Which jade this is in the Skill Jade tab's todos, e.g. "Dreamy Dragon Jade".
   todoSection: string;
+  // The first level that might fail (+11 for most skill jades).
+  firstRiskyLevel?: number;
+  // What attackPercent is, e.g. "ATK" or "Skill Final Damage".
+  statLabel?: string;
 }
 
 const SkillJadeCalcComp = ({
@@ -97,18 +120,24 @@ const SkillJadeCalcComp = ({
   hideCD,
   hideTH,
   todoSection,
+  firstRiskyLevel = DEFAULT_FIRST_RISKY_LEVEL,
+  statLabel = "ATK",
 }: SkillJadeCalcCompProps) => {
   const loaded = useTodoLoad(TAB_KEY.jadeSkill, todoSection);
   const isDarkMode = useAppSelector((state) => state.UIState.isDarkMode);
   const riskyColor = RISKY_MARK_COLOR[isDarkMode ? "dark" : "light"];
-  const marks = useMemo(() => getMarks(riskyColor), [riskyColor]);
+  const marks = useMemo(
+    () => getMarks(riskyColor, firstRiskyLevel),
+    [riskyColor, firstRiskyLevel]
+  );
+  const warning = failWarning(firstRiskyLevel);
   const [data, setData] = useState<number[]>(() =>
-    readRange(loaded?.state.range, [0, 10], 0, 15)
+    readRange(loaded?.state.range, [0, 10], 0, MAX_LEVEL)
   );
 
   const showWarning = useMemo(() => {
-    return data.some((dt) => dt > 10);
-  }, [data]);
+    return data.some((dt) => dt >= firstRiskyLevel);
+  }, [data, firstRiskyLevel]);
 
   interface TableMaterialList {
     lFragName: number;
@@ -140,8 +169,8 @@ const SkillJadeCalcComp = ({
   }, [data, statsTable]);
 
   const succRange = useMemo(() => {
-    return getChanceDiff(statsTable, data[0], data[1]);
-  }, [data, statsTable]);
+    return getChanceDiff(statsTable, data[0], data[1], firstRiskyLevel);
+  }, [data, statsTable, firstRiskyLevel]);
 
   const onAfterChange = (value: number[]) => {
     setData(value);
@@ -177,7 +206,7 @@ const SkillJadeCalcComp = ({
             range
             marks={marks}
             defaultValue={data}
-            max={15}
+            max={MAX_LEVEL}
             min={0}
             onChangeComplete={onAfterChange}
             ariaLabelForHandle={["From", "To"]}
@@ -198,7 +227,7 @@ const SkillJadeCalcComp = ({
           }}
         >
           <strong style={{ color: riskyColor }}>
-            +11 to +15
+            +{firstRiskyLevel} to +{MAX_LEVEL}
           </strong>{" "}
           might fail
         </Text>
@@ -217,7 +246,7 @@ const SkillJadeCalcComp = ({
               }}
               state={{ range: data }}
               details={[describeRange(data[0], data[1])]}
-              warnings={showWarning ? [FAIL_WARNING] : []}
+              warnings={showWarning ? [warning] : []}
             />
           }
         />
@@ -225,7 +254,7 @@ const SkillJadeCalcComp = ({
           <div>
             <Alert
               banner
-              message={FAIL_WARNING}
+              message={warning}
               type="warning"
             />
           </div>
@@ -245,7 +274,9 @@ const SkillJadeCalcComp = ({
           <div>
             <Card size="small" style={{ marginTop: 4 }}>
               <Space direction="vertical">
-                <Text>ATK +{statRange.attackPercent}%</Text>
+                <Text>
+                  {statLabel} +{statRange.attackPercent}%
+                </Text>
                 {!hideCD && (
                   <Text>Cooldown Decrease {statRange.cooldownPercent}%</Text>
                 )}

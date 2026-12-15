@@ -202,6 +202,52 @@ export const equipmentHelpItems: HelpItem[] = [
     ),
   },
   {
+    key: TAB_KEY.eqEmpressDragon,
+    label: TAB_KEY.eqEmpressDragon,
+    children: (
+      <div>
+        <p>
+          <b>
+            Empress Dragon Equipment is Legend grade. Evolve +15 or higher Gold
+            Dragon Armor or Weapons with an Empress Dragon Seal: the
+            enhancement level drops by 5 (+15 becomes +10) while seal count and
+            stats are kept. Empress Dragon Nest also drops one armor piece in
+            Stages 1 and 2 and a weapon (or Weapon Selection Pouch) in Stage 3.
+          </b>
+        </p>
+        <p>
+          To use the calculator, please select the equipment you want to
+          calculate, then set From &#38; To &#40;0 to 20&#41;. An evolved
+          +15 Gold Dragon piece starts at +10.
+        </p>
+        <p>
+          Turn on Include Seal craft to add one crafted Empress Dragon Seal per
+          selected piece (25 Crimson Scale Fragment, 150 Violet Gem, 100,000
+          Gold). Leave it off for pieces that dropped from the nest, or weapons
+          evolved with the Sharp Empress Dragon Seal from the Stage 2 first
+          clear.
+        </p>
+        <p>
+          The Jelly shown is the minimum to protect the item from the +6
+          attempt onward. The patch note gives no break rate or level drop, so
+          only the success rate is summarized.
+        </p>
+        <PatchNoteSection
+          entries={[
+            {
+              href: "https://patchnote.dragonnest.com/sea/205/c/3",
+              label: "Empress Dragon Equipment",
+            },
+            {
+              href: "https://patchnote.dragonnest.com/sea/205/c/1",
+              label: "Empress Dragon Nest (drops and shop)",
+            },
+          ]}
+        />
+      </div>
+    ),
+  },
+  {
     key: TAB_KEY.eqIonaAcc,
     label: TAB_KEY.eqIonaAcc,
     children: (

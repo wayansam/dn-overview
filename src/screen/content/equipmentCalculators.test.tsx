@@ -26,6 +26,7 @@ const screens: { key: string; invalidMessage: string | null }[] = [
   { key: TAB_KEY.eqNamedEOD, invalidMessage: null },
   { key: TAB_KEY.eqBoneDragon, invalidMessage: DEFAULT_INVALID },
   { key: TAB_KEY.eqGoldDragon, invalidMessage: DEFAULT_INVALID },
+  { key: TAB_KEY.eqEmpressDragon, invalidMessage: DEFAULT_INVALID },
   { key: TAB_KEY.eqIonaAcc, invalidMessage: DEFAULT_INVALID },
   { key: TAB_KEY.eqRubinartAcc, invalidMessage: DEFAULT_INVALID },
   // From === To is allowed on these two (craft only), hence their own message.

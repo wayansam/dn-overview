@@ -242,6 +242,7 @@ const roundTrips: RoundTrip[] = [
     "Ancient Dragon Jade",
     "Dimensional Dragon Jade",
     "Otherworldly Dragon Jade",
+    "[Transcendence] Dreamy Dragon Jade",
   ].map((section) => ({
     key: TAB_KEY.jadeSkill,
     section,

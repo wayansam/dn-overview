@@ -46,6 +46,7 @@ const SCREENS = [
   TAB_KEY.eqNamedEOD,
   TAB_KEY.eqBoneDragon,
   TAB_KEY.eqGoldDragon,
+  TAB_KEY.eqEmpressDragon,
   TAB_KEY.eqIonaAcc,
   TAB_KEY.eqRubinartAcc,
   TAB_KEY.eqSpunGold,

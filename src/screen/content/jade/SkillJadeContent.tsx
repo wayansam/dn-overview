@@ -10,6 +10,8 @@ import {
   DimeOtherDJSkillStatTable,
   DMFDJSkillMaterialTable,
   DMFDJSkillStatTable,
+  TranscendenceDJSkillMaterialTable,
+  TranscendenceDJSkillStatTable,
 } from "../../../data/jade/SkillJadeData";
 import { TAB_KEY } from "../../../constants/Common.constants";
 import { useAppSelector } from "../../../hooks";
@@ -25,19 +27,23 @@ const SkillJadeContent = () => {
     (state) => state.UIState.selectedSideBar.payload?.skillJadeScreen
   );
   const loadedSection = useTodoLoadSection(TAB_KEY.jadeSkill);
-  const getColumnsStats = (showCd?: boolean): ColumnsType<SkillJadeStat> => {
+  const getColumnsStats = (
+    showCd?: boolean,
+    statTitle = "Attack Percentage",
+    statLabel = "ATK"
+  ): ColumnsType<SkillJadeStat> => {
     const cdData: ColumnsType<SkillJadeStat> = showCd
       ? [
-          {
-            title: "Cooldown Decrease",
-            responsive: ["sm"],
-            render: (_, { cooldownPercent }) => (
-              <div>
-                <Text>Cd -{cooldownPercent}%</Text>
-              </div>
-            ),
-          },
-        ]
+        {
+          title: "Cooldown Decrease",
+          responsive: ["sm"],
+          render: (_, { cooldownPercent }) => (
+            <div>
+              <Text>Cd -{cooldownPercent}%</Text>
+            </div>
+          ),
+        },
+      ]
       : [];
     const dt: ColumnsType<SkillJadeStat> = [
       {
@@ -47,7 +53,7 @@ const SkillJadeContent = () => {
       {
         title: (
           <div>
-            <Text>Attack Percentage</Text>
+            <Text>{statTitle}</Text>
             {showCd && <Text>Cooldown Decrease</Text>}
             <Text>Success Rate</Text>
           </div>
@@ -55,18 +61,22 @@ const SkillJadeContent = () => {
         responsive: ["xs"],
         render: (_, { attackPercent, cooldownPercent, successRate }) => (
           <div>
-            <p>ATK {attackPercent}%</p>
+            <p>
+              {statLabel} {attackPercent}%
+            </p>
             {showCd && <p>Cd -{cooldownPercent}%</p>}
             <p>Success: {successRate}%</p>
           </div>
         ),
       },
       {
-        title: "Attack Percentage",
+        title: statTitle,
         responsive: ["sm"],
         render: (_, { attackPercent }) => (
           <div>
-            <Text style={{ margin: 0 }}>ATK {attackPercent}%</Text>
+            <Text style={{ margin: 0 }}>
+              {statLabel} {attackPercent}%
+            </Text>
           </div>
         ),
       },
@@ -87,7 +97,10 @@ const SkillJadeContent = () => {
     return [...dt, ...cdData, ...sRate];
   };
 
-  const getColumnsMats = (): ColumnsType<SkillJadeEnhanceMaterial> => {
+  const getColumnsMats = (
+    lFragName = "Core",
+    hFragName = "HG Core"
+  ): ColumnsType<SkillJadeEnhanceMaterial> => {
     const dt: ColumnsType<SkillJadeEnhanceMaterial> = [
       {
         title: "Enhancement",
@@ -96,21 +109,21 @@ const SkillJadeContent = () => {
       {
         title: (
           <div>
-            <Text>Core</Text>
+            <Text>{lFragName}</Text>
             <Text>Success Rate</Text>
           </div>
         ),
         responsive: ["xs"],
         render: (_, { lowerFragment, higherFragment, gold }) => (
           <div>
-            <p>{getTextEmpty({ txt: lowerFragment })}(core)</p>
-            <p>{getTextEmpty({ txt: higherFragment })}(hg core)</p>
+            <p>{getTextEmpty({ txt: lowerFragment })}({lFragName.toLowerCase()})</p>
+            <p>{getTextEmpty({ txt: higherFragment })}({hFragName.toLowerCase()})</p>
             <p>{getTextEmpty({ txt: gold })}(g)</p>
           </div>
         ),
       },
       {
-        title: "Core",
+        title: lFragName,
         responsive: ["sm"],
         render: (_, { lowerFragment }) => (
           <Text>
@@ -121,7 +134,7 @@ const SkillJadeContent = () => {
         ),
       },
       {
-        title: "HG Core",
+        title: hFragName,
         responsive: ["sm"],
         render: (_, { higherFragment }) => (
           <Text>
@@ -190,6 +203,17 @@ const SkillJadeContent = () => {
               bordered
             />
           </div>
+          <div style={{ width: 500, marginRight: 30 }}>
+            <Title level={5}>{"[Transcendence] Dreamy Dragon Jade"}</Title>
+            <Table
+              rowKey="encLevel"
+              size={"small"}
+              dataSource={TranscendenceDJSkillStatTable}
+              columns={getColumnsStats(true, "Skill Final Damage", "FD")}
+              pagination={false}
+              bordered
+            />
+          </div>
         </div>
       ),
     },
@@ -231,6 +255,20 @@ const SkillJadeContent = () => {
               size={"small"}
               dataSource={DimeOtherDJSkillMaterialTable}
               columns={getColumnsMats()}
+              pagination={false}
+              bordered
+            />
+          </div>
+          <div style={{ width: 500, marginRight: 30 }}>
+            <Title level={5}>{"[Transcendence] Dreamy Dragon Jade"}</Title>
+            <Table
+              rowKey="encLevel"
+              size={"small"}
+              dataSource={TranscendenceDJSkillMaterialTable}
+              columns={getColumnsMats(
+                "Ritual of Dreams",
+                "Transcendent Reflux Stone"
+              )}
               pagination={false}
               bordered
             />
@@ -318,12 +356,29 @@ const SkillJadeContent = () => {
         />
       ),
     },
+    {
+      key: "9",
+      label: "[Transcendence] Dreamy Dragon Jade",
+      children: (
+        <SkillJadeCalcComp
+          todoSection="[Transcendence] Dreamy Dragon Jade"
+          matsTable={TranscendenceDJSkillMaterialTable}
+          statsTable={TranscendenceDJSkillStatTable}
+          lFragName={"Ritual of Dreams"}
+          hFragName={"Transcendent Reflux Stone"}
+          firstRiskyLevel={6}
+          statLabel="Skill Final Damage"
+          hideCD
+          hideTH
+        />
+      ),
+    },
   ];
 
   // A loaded todo opens its jade's panel.
   const loadedPanel = items.find((it) => it.label === loadedSection)?.key;
   const activeKey = useRef(
-    skillJadeScreen?.tabOpen || [loadedPanel ? String(loadedPanel) : "8"]
+    skillJadeScreen?.tabOpen || [loadedPanel ? String(loadedPanel) : "9"]
   );
 
   return (

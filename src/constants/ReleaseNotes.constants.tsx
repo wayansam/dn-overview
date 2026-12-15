@@ -552,6 +552,19 @@ export const RELEASE_NOTES: ReleaseNote[] = [
     label: "Night Shadow Training Ground Dimension 15F-18F",
     link: tab(TAB_KEY.stageNSTG),
     date: "15-12-2026",
+  },  {
+    type: ReleaseType.N,
+    category: "feature",
+    label: "Empress Dragon Equipment Calculator",
+    link: tab(TAB_KEY.eqEmpressDragon),
+    date: "15-12-2026",
+  },
+  {
+    type: ReleaseType.N,
+    category: "feature",
+    label: "[Transcendence] Dreamy Dragon Jade",
+    link: tab(TAB_KEY.jadeSkill, { skillJadeScreen: { tabOpen: ["9"] } }),
+    date: "15-12-2026",
   },
 ];
 

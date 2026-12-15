@@ -576,3 +576,198 @@ export const DimeOtherDJSkillStatTable: SkillJadeStat[] = [
     successRate: 3,
   },
 ];
+
+// [Transcendence] Dreamy Dragon Jade: Ritual of Dreams (lower) and
+// Transcendent Reflux Stone (higher). attackPercent is Skill Final Damage.
+// Source: https://patchnote.dragonnest.com/sea/205/c/6
+export const TranscendenceDJSkillMaterialTable: SkillJadeEnhanceMaterial[] = [
+  {
+    encLevel: 1,
+    lowerFragment: 600,
+    higherFragment: 0,
+    gold: 1000,
+  },
+  {
+    encLevel: 2,
+    lowerFragment: 800,
+    higherFragment: 0,
+    gold: 1000,
+  },
+  {
+    encLevel: 3,
+    lowerFragment: 800,
+    higherFragment: 0,
+    gold: 1000,
+  },
+  {
+    encLevel: 4,
+    lowerFragment: 1000,
+    higherFragment: 0,
+    gold: 1000,
+  },
+  {
+    encLevel: 5,
+    lowerFragment: 1000,
+    higherFragment: 0,
+    gold: 1000,
+  },
+  {
+    encLevel: 6,
+    lowerFragment: 800,
+    higherFragment: 1,
+    gold: 1000,
+  },
+  {
+    encLevel: 7,
+    lowerFragment: 800,
+    higherFragment: 1,
+    gold: 1000,
+  },
+  {
+    encLevel: 8,
+    lowerFragment: 600,
+    higherFragment: 1,
+    gold: 1000,
+  },
+  {
+    encLevel: 9,
+    lowerFragment: 600,
+    higherFragment: 1,
+    gold: 1000,
+  },
+  {
+    encLevel: 10,
+    lowerFragment: 600,
+    higherFragment: 2,
+    gold: 1000,
+  },
+  {
+    encLevel: 11,
+    lowerFragment: 500,
+    higherFragment: 2,
+    gold: 1000,
+  },
+  {
+    encLevel: 12,
+    lowerFragment: 500,
+    higherFragment: 2,
+    gold: 1000,
+  },
+  {
+    encLevel: 13,
+    lowerFragment: 500,
+    higherFragment: 3,
+    gold: 1000,
+  },
+  {
+    encLevel: 14,
+    lowerFragment: 500,
+    higherFragment: 3,
+    gold: 1000,
+  },
+  {
+    encLevel: 15,
+    lowerFragment: 500,
+    higherFragment: 3,
+    gold: 1000,
+  },
+];
+
+export const TranscendenceDJSkillStatTable: SkillJadeStat[] = [
+  {
+    encLevel: 0,
+    attackPercent: 300,
+    cooldownPercent: 20,
+    successRate: 100,
+  },
+  {
+    encLevel: 1,
+    attackPercent: 425,
+    cooldownPercent: 20,
+    successRate: 100,
+  },
+  {
+    encLevel: 2,
+    attackPercent: 550,
+    cooldownPercent: 20,
+    successRate: 100,
+  },
+  {
+    encLevel: 3,
+    attackPercent: 675,
+    cooldownPercent: 20,
+    successRate: 100,
+  },
+  {
+    encLevel: 4,
+    attackPercent: 800,
+    cooldownPercent: 20,
+    successRate: 100,
+  },
+  {
+    encLevel: 5,
+    attackPercent: 1000,
+    cooldownPercent: 20,
+    successRate: 100,
+  },
+  {
+    encLevel: 6,
+    attackPercent: 1200,
+    cooldownPercent: 20,
+    successRate: 50,
+  },
+  {
+    encLevel: 7,
+    attackPercent: 1425,
+    cooldownPercent: 20,
+    successRate: 30,
+  },
+  {
+    encLevel: 8,
+    attackPercent: 1675,
+    cooldownPercent: 20,
+    successRate: 20,
+  },
+  {
+    encLevel: 9,
+    attackPercent: 1950,
+    cooldownPercent: 20,
+    successRate: 15,
+  },
+  {
+    encLevel: 10,
+    attackPercent: 2250,
+    cooldownPercent: 20,
+    successRate: 10,
+  },
+  {
+    encLevel: 11,
+    attackPercent: 2650,
+    cooldownPercent: 20,
+    successRate: 5,
+  },
+  {
+    encLevel: 12,
+    attackPercent: 3150,
+    cooldownPercent: 20,
+    successRate: 5,
+  },
+  {
+    encLevel: 13,
+    attackPercent: 3750,
+    cooldownPercent: 20,
+    successRate: 4,
+  },
+  {
+    encLevel: 14,
+    attackPercent: 4500,
+    cooldownPercent: 20,
+    successRate: 3,
+  },
+  {
+    encLevel: 15,
+    attackPercent: 5500,
+    cooldownPercent: 20,
+    successRate: 2,
+  },
+];

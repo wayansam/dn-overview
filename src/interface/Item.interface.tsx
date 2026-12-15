@@ -201,6 +201,15 @@ export interface GoldDragonEqEnhanceMaterial {
   enhanceFailDeduction?: number;
 }
 
+export interface EmpressDragonEqEnhanceMaterial {
+  encLevel: string;
+  violetGem: number;
+  dimVestige: number;
+  gold: number;
+  jelly?: number;
+  successRatePercent: number;
+}
+
 export interface BestieGrowthMaterial {
   encLevel: string;
   faded: number;

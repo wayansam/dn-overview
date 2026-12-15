@@ -1,0 +1,532 @@
+import { EQUIPMENT } from "../../constants/InGame.constants";
+import { BoneCalculator } from "../../interface/Common.interface";
+import { EmpressDragonEqEnhanceMaterial } from "../../interface/Item.interface";
+import { CommonItemStats } from "../../interface/ItemStat.interface";
+
+// Source: https://patchnote.dragonnest.com/sea/205/c/3
+
+export const dataEmpressCalculator: BoneCalculator[] = [
+  {
+    key: "1",
+    equipment: EQUIPMENT.HELM,
+    min: 0,
+    max: 20,
+    from: 0,
+    to: 1,
+  },
+  {
+    key: "2",
+    equipment: EQUIPMENT.UPPER,
+    min: 0,
+    max: 20,
+    from: 0,
+    to: 1,
+  },
+  {
+    key: "3",
+    equipment: EQUIPMENT.LOWER,
+    min: 0,
+    max: 20,
+    from: 0,
+    to: 1,
+  },
+  {
+    key: "4",
+    equipment: EQUIPMENT.GLOVE,
+    min: 0,
+    max: 20,
+    from: 0,
+    to: 1,
+  },
+  {
+    key: "5",
+    equipment: EQUIPMENT.SHOES,
+    min: 0,
+    max: 20,
+    from: 0,
+    to: 1,
+  },
+  {
+    key: "6",
+    equipment: EQUIPMENT.MAIN_WEAPON,
+    min: 0,
+    max: 20,
+    from: 0,
+    to: 1,
+  },
+  {
+    key: "7",
+    equipment: EQUIPMENT.SECOND_WEAPON,
+    min: 0,
+    max: 20,
+    from: 0,
+    to: 1,
+  },
+];
+
+// The patch note gives no break rate or level drop, only that the +6 attempt
+// onward can destroy the item unless Jelly is used.
+export const EmpressDragonEqEnhanceMaterialArmorTable: EmpressDragonEqEnhanceMaterial[] =
+  [
+    {
+      encLevel: "1",
+      jelly: 0,
+      gold: 51100,
+      violetGem: 10,
+      dimVestige: 100,
+      successRatePercent: 100,
+    },
+    {
+      encLevel: "2",
+      jelly: 0,
+      gold: 55000,
+      violetGem: 10,
+      dimVestige: 200,
+      successRatePercent: 100,
+    },
+    {
+      encLevel: "3",
+      jelly: 0,
+      gold: 65000,
+      violetGem: 10,
+      dimVestige: 300,
+      successRatePercent: 100,
+    },
+    {
+      encLevel: "4",
+      jelly: 0,
+      gold: 75000,
+      violetGem: 10,
+      dimVestige: 400,
+      successRatePercent: 20,
+    },
+    {
+      encLevel: "5",
+      jelly: 0,
+      gold: 85000,
+      violetGem: 10,
+      dimVestige: 500,
+      successRatePercent: 15,
+    },
+    {
+      encLevel: "6",
+      jelly: 18000,
+      gold: 100000,
+      violetGem: 10,
+      dimVestige: 500,
+      successRatePercent: 10,
+    },
+    {
+      encLevel: "7",
+      jelly: 20000,
+      gold: 112000,
+      violetGem: 10,
+      dimVestige: 500,
+      successRatePercent: 8,
+    },
+    {
+      encLevel: "8",
+      jelly: 21700,
+      gold: 128000,
+      violetGem: 10,
+      dimVestige: 500,
+      successRatePercent: 8,
+    },
+    {
+      encLevel: "9",
+      jelly: 24200,
+      gold: 132000,
+      violetGem: 10,
+      dimVestige: 500,
+      successRatePercent: 6,
+    },
+    {
+      encLevel: "10",
+      jelly: 25500,
+      gold: 135000,
+      violetGem: 10,
+      dimVestige: 1000,
+      successRatePercent: 5,
+    },
+    {
+      encLevel: "11",
+      jelly: 26000,
+      gold: 138000,
+      violetGem: 10,
+      dimVestige: 1000,
+      successRatePercent: 5,
+    },
+    {
+      encLevel: "12",
+      jelly: 26500,
+      gold: 141000,
+      violetGem: 10,
+      dimVestige: 1000,
+      successRatePercent: 5,
+    },
+    {
+      encLevel: "13",
+      jelly: 27000,
+      gold: 144000,
+      violetGem: 10,
+      dimVestige: 1000,
+      successRatePercent: 5,
+    },
+    {
+      encLevel: "14",
+      jelly: 27250,
+      gold: 147000,
+      violetGem: 10,
+      dimVestige: 1000,
+      successRatePercent: 5,
+    },
+    {
+      encLevel: "15",
+      jelly: 27500,
+      gold: 150000,
+      violetGem: 10,
+      dimVestige: 2000,
+      successRatePercent: 5,
+    },
+    {
+      encLevel: "16",
+      jelly: 27500,
+      gold: 150000,
+      violetGem: 10,
+      dimVestige: 2000,
+      successRatePercent: 5,
+    },
+    {
+      encLevel: "17",
+      jelly: 27500,
+      gold: 150000,
+      violetGem: 10,
+      dimVestige: 2000,
+      successRatePercent: 5,
+    },
+    {
+      encLevel: "18",
+      jelly: 27500,
+      gold: 150000,
+      violetGem: 10,
+      dimVestige: 2000,
+      successRatePercent: 5,
+    },
+    {
+      encLevel: "19",
+      jelly: 27500,
+      gold: 150000,
+      violetGem: 10,
+      dimVestige: 2000,
+      successRatePercent: 5,
+    },
+    {
+      encLevel: "20",
+      jelly: 27500,
+      gold: 150000,
+      violetGem: 10,
+      dimVestige: 2500,
+      successRatePercent: 5,
+    },
+  ];
+
+export const EmpressDragonEqEnhanceMaterialWeapTable: EmpressDragonEqEnhanceMaterial[] =
+  [
+    {
+      encLevel: "1",
+      jelly: 0,
+      gold: 57904,
+      violetGem: 10,
+      dimVestige: 100,
+      successRatePercent: 100,
+    },
+    {
+      encLevel: "2",
+      jelly: 0,
+      gold: 68880,
+      violetGem: 10,
+      dimVestige: 200,
+      successRatePercent: 100,
+    },
+    {
+      encLevel: "3",
+      jelly: 0,
+      gold: 90972,
+      violetGem: 10,
+      dimVestige: 300,
+      successRatePercent: 100,
+    },
+    {
+      encLevel: "4",
+      jelly: 0,
+      gold: 105462,
+      violetGem: 10,
+      dimVestige: 400,
+      successRatePercent: 20,
+    },
+    {
+      encLevel: "5",
+      jelly: 0,
+      gold: 117813,
+      violetGem: 10,
+      dimVestige: 500,
+      successRatePercent: 15,
+    },
+    {
+      encLevel: "6",
+      jelly: 50200,
+      gold: 125000,
+      violetGem: 10,
+      dimVestige: 500,
+      successRatePercent: 10,
+    },
+    {
+      encLevel: "7",
+      jelly: 60200,
+      gold: 130000,
+      violetGem: 10,
+      dimVestige: 500,
+      successRatePercent: 8,
+    },
+    {
+      encLevel: "8",
+      jelly: 71400,
+      gold: 135000,
+      violetGem: 10,
+      dimVestige: 500,
+      successRatePercent: 8,
+    },
+    {
+      encLevel: "9",
+      jelly: 84000,
+      gold: 140000,
+      violetGem: 10,
+      dimVestige: 500,
+      successRatePercent: 6,
+    },
+    {
+      encLevel: "10",
+      jelly: 90000,
+      gold: 140000,
+      violetGem: 10,
+      dimVestige: 1000,
+      successRatePercent: 5,
+    },
+    {
+      encLevel: "11",
+      jelly: 92000,
+      gold: 145000,
+      violetGem: 10,
+      dimVestige: 1000,
+      successRatePercent: 5,
+    },
+    {
+      encLevel: "12",
+      jelly: 94000,
+      gold: 147000,
+      violetGem: 10,
+      dimVestige: 1000,
+      successRatePercent: 5,
+    },
+    {
+      encLevel: "13",
+      jelly: 96000,
+      gold: 148000,
+      violetGem: 10,
+      dimVestige: 1000,
+      successRatePercent: 5,
+    },
+    {
+      encLevel: "14",
+      jelly: 98000,
+      gold: 149000,
+      violetGem: 10,
+      dimVestige: 1000,
+      successRatePercent: 5,
+    },
+    {
+      encLevel: "15",
+      jelly: 100000,
+      gold: 150000,
+      violetGem: 10,
+      dimVestige: 2000,
+      successRatePercent: 5,
+    },
+    {
+      encLevel: "16",
+      jelly: 100000,
+      gold: 150000,
+      violetGem: 10,
+      dimVestige: 2000,
+      successRatePercent: 5,
+    },
+    {
+      encLevel: "17",
+      jelly: 100000,
+      gold: 150000,
+      violetGem: 10,
+      dimVestige: 2000,
+      successRatePercent: 5,
+    },
+    {
+      encLevel: "18",
+      jelly: 100000,
+      gold: 150000,
+      violetGem: 10,
+      dimVestige: 2000,
+      successRatePercent: 5,
+    },
+    {
+      encLevel: "19",
+      jelly: 100000,
+      gold: 150000,
+      violetGem: 10,
+      dimVestige: 2000,
+      successRatePercent: 5,
+    },
+    {
+      encLevel: "20",
+      jelly: 100000,
+      gold: 150000,
+      violetGem: 10,
+      dimVestige: 2500,
+      successRatePercent: 5,
+    },
+  ];
+
+// Untradeable Empress Dragon Seal, crafted at a Blacksmith (100%).
+export const EmpressDragonSealCraft = {
+  crimsonScale: 25,
+  violetGem: 150,
+  gold: 100000,
+};
+
+export const EmpressDragonStatResetTable = [
+  { method: "Normal Reset", violetGem: 3, gold: 1000 },
+  {
+    method: "Choose Old/New Stats",
+    violetGem: 3,
+    gold: 1000,
+    partsArmor: 15,
+    partsWeapon: 25,
+  },
+  {
+    method: "Lock 1 Stat",
+    violetGem: 5,
+    gold: 10000,
+    partsArmor: 30,
+    partsWeapon: 50,
+  },
+  {
+    method: "Lock 2 Stats",
+    violetGem: 10,
+    gold: 20000,
+    partsArmor: 50,
+    partsWeapon: 200,
+  },
+];
+
+// Only the unenhanced (+0) stats are published so far.
+export const EmpressDragonStatsHelmTable: CommonItemStats[] = [
+  {
+    encLevel: "0",
+    phyMagAtkMin: 2934557,
+    phyMagAtkMax: 4192226,
+    phyMagAtkPercent: 15,
+    attAtkPercent: 55.6,
+    crt: -50000,
+    hp: 26093000,
+    hpPercent: 20.2,
+    def: 53340,
+    magdef: 53340,
+  },
+];
+
+export const EmpressDragonStatsUpperTable: CommonItemStats[] = [
+  {
+    encLevel: "0",
+    phyMagAtkMin: 3153781,
+    phyMagAtkMax: 4505403,
+    phyMagAtkPercent: 15,
+    attAtkPercent: 11,
+    crt: -50000,
+    hp: 32449000,
+    hpPercent: 25.2,
+    def: 59481,
+    magdef: 59481,
+    fd: 4129,
+  },
+];
+
+export const EmpressDragonStatsLowerTable: CommonItemStats[] = [
+  {
+    encLevel: "0",
+    phyMagAtkMin: 3048441,
+    phyMagAtkMax: 4354908,
+    phyMagAtkPercent: 15,
+    attAtkPercent: 11,
+    crt: -50000,
+    hp: 31178000,
+    hpPercent: 23.9,
+    def: 58252,
+    magdef: 58252,
+    cdm: 2028000,
+  },
+];
+
+export const EmpressDragonStatsGlovesTable: CommonItemStats[] = [
+  {
+    encLevel: "0",
+    phyMagAtkMin: 2714834,
+    phyMagAtkMax: 3878341,
+    phyMagAtkPercent: 15,
+    attAtkPercent: 11,
+    crt: -50000,
+    hp: 23560000,
+    hpPercent: 17.9,
+    def: 212323,
+    magdef: 50883,
+  },
+];
+
+export const EmpressDragonStatsShoesTable: CommonItemStats[] = [
+  {
+    encLevel: "0",
+    phyMagAtkMin: 2714834,
+    phyMagAtkMax: 3878341,
+    phyMagAtkPercent: 15,
+    attAtkPercent: 11,
+    crt: -50000,
+    hp: 23560000,
+    hpPercent: 17.9,
+    def: 50883,
+    magdef: 212323,
+    moveSpeedPercent: 3.5,
+  },
+];
+
+export const EmpressDragonStatsMainTable: CommonItemStats[] = [
+  {
+    encLevel: "0",
+    phyMagAtkMin: 6953916,
+    phyMagAtkMax: 9934169,
+    phyMagAtkPercent: 21,
+    attAtkPercent: 10,
+    crt: 272000,
+    cdm: 1548000,
+    fd: 800,
+  },
+];
+
+export const EmpressDragonStatsSecondTable: CommonItemStats[] = [
+  {
+    encLevel: "0",
+    phyMagAtkMin: 6863517,
+    phyMagAtkMax: 9805026,
+    phyMagAtkPercent: 21,
+    attAtkPercent: 10,
+    crt: 272000,
+    cdm: 1548000,
+    fd: 800,
+  },
+];

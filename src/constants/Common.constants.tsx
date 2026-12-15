@@ -21,6 +21,7 @@ export const TAB_KEY = {
   eqNamedEOD: "Named EOD",
   eqBoneDragon: "Bone Dragon",
   eqGoldDragon: "Gold Dragon",
+  eqEmpressDragon: "Empress Dragon",
   eqIonaAcc: "Iona Accessories",
   eqRubinartAcc: "Rubinart Accessories",
   eqSpunGold: "Spun Gold",
@@ -129,6 +130,10 @@ export const TAB_GROUP_LIST: SideBarGroupTab[] = [
       {
         key: TAB_KEY.eqGoldDragon,
         name: TAB_KEY.eqGoldDragon,
+      },
+      {
+        key: TAB_KEY.eqEmpressDragon,
+        name: TAB_KEY.eqEmpressDragon,
       },
     ],
   },
