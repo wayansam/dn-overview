@@ -1,4 +1,5 @@
 import { AncientArmorCraftMaterial } from "../../interface/Item.interface";
+import { TableVersion } from "../../utils/tableVersion.util";
 
 export const AncientArmorCraftMaterialTable: AncientArmorCraftMaterial[] = [
   {
@@ -859,3 +860,31 @@ export const AncientAccessoryCraftMaterialTableV2: AncientArmorCraftMaterial[] =
       ancInsignia: 100,
     },
   ];
+
+// Values stay "old"/"new" because todos saved before versioning used them;
+// add the next adjustment as a new entry at the end with a patch value.
+export const AncientTableVersions: TableVersion<{
+  armor: AncientArmorCraftMaterial[];
+  weapon: AncientArmorCraftMaterial[];
+  accessory: AncientArmorCraftMaterial[];
+}>[] = [
+  {
+    value: "old",
+    label: "1st release",
+    data: {
+      armor: AncientArmorCraftMaterialTable,
+      weapon: AncientWeaponT2CraftMaterialTable,
+      accessory: AncientAccessoryCraftMaterialTable,
+    },
+  },
+  {
+    // https://patchnote.dragonnest.com/sea/156/c/2 (05-08-2025)
+    value: "new",
+    label: "Aug 2025",
+    data: {
+      armor: AncientArmorCraftMaterialTableV2,
+      weapon: AncientWeaponT2CraftMaterialTableV2,
+      accessory: AncientAccessoryCraftMaterialTableV2,
+    },
+  },
+];

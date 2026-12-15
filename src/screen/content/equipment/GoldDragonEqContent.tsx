@@ -10,8 +10,7 @@ import StatReferenceTables from "../../../components/StatReferenceTables";
 import { TAB_KEY } from "../../../constants/Common.constants";
 import { EQUIPMENT } from "../../../constants/InGame.constants";
 import {
-  GoldDragonEqEnhanceMaterialArmorTable,
-  GoldDragonEqEnhanceMaterialWeapTable,
+  GoldDragonEqTableVersions,
   GoldDragonStatsGlovesTable,
   GoldDragonStatsHelmTable,
   GoldDragonStatsLowerTable,
@@ -44,8 +43,15 @@ import {
   pickRows,
   readKeys,
   readNumber,
+  readOption,
   restoreRows,
 } from "../../../utils/todoState.util";
+import {
+  latestVersion,
+  pickVersion,
+  versionOptions,
+  versionValues,
+} from "../../../utils/tableVersion.util";
 
 const { Text } = Typography;
 
@@ -113,6 +119,14 @@ const GoldDragonEqContent = () => {
   const [selectTo, setSelectTo] = useState<number>(() =>
     readNumber(saved.to, 1, 0, 20)
   );
+  const [selectVersion, setSelectVersion] = useState<string>(() =>
+    readOption(
+      saved.version,
+      versionValues(GoldDragonEqTableVersions),
+      latestVersion(GoldDragonEqTableVersions)
+    )
+  );
+  const matsTables = pickVersion(GoldDragonEqTableVersions, selectVersion);
 
   const invalidDtSrc = useInvalidRange(selectedRowKeys, dataSource);
   const riskDtSrc = useSelectionFlag(selectedRowKeys, dataSource, (row) => row.to > 3);
@@ -144,17 +158,17 @@ const GoldDragonEqContent = () => {
         case EQUIPMENT.LOWER:
         case EQUIPMENT.GLOVE:
         case EQUIPMENT.SHOES:
-          return GoldDragonEqEnhanceMaterialArmorTable;
+          return matsTables.armor;
 
         case EQUIPMENT.MAIN_WEAPON:
         case EQUIPMENT.SECOND_WEAPON:
-          return GoldDragonEqEnhanceMaterialWeapTable;
+          return matsTables.weapon;
 
         default:
           return [];
       }
     },
-    []
+    [matsTables]
   );
 
   const reduceGoldDragonRow = useCallback(
@@ -268,6 +282,16 @@ const GoldDragonEqContent = () => {
         onToChange: setSelectTo,
         max: 20,
       }}
+      selects={[
+        {
+          key: "version",
+          label: "Version",
+          value: selectVersion,
+          onChange: (val) => setSelectVersion(val as string),
+          options: versionOptions(GoldDragonEqTableVersions),
+          width: 160,
+        },
+      ]}
       flags={[
         {
           show: riskDtSrc,
@@ -286,6 +310,7 @@ const GoldDragonEqContent = () => {
           state={{
             selectedRowKeys,
             rows: pickRows(dataSource, ["from", "to"]),
+            version: selectVersion,
             from: selectFrom,
             to: selectTo,
           }}
@@ -406,14 +431,14 @@ const GoldDragonEqContent = () => {
                 unless Jelly is used.
               </Text>
               <Text>
-                * Beyond +6, there are downgrade intervals every 2 levels.
+                * Since patch 205 (Dec 2026), a failed +7, +9, +11 or +13
+                attempt keeps the current level. Failed +15, +17 and +19
+                attempts can still drop 1 level (e.g. +14 to +15 fails, becomes
+                +13).
               </Text>
               <Text>
-                ** E.g. Enhance +7 to +8, failure dont have level downgrade.
-              </Text>
-              <Text>
-                ** E.g. Enhance +6 to +7, failure have level downgrade with
-                certain probability (become +5).
+                ** Before patch 205, every odd level from +7 could drop 1
+                level on failure. Use Version in Calculate to compare.
               </Text>
               <Text>
                 * Scale Powder: Gold Dragon Nest Zero. Plate Powder: Gold
@@ -423,18 +448,20 @@ const GoldDragonEqContent = () => {
             </div>
           ),
         },
-        {
-          key: "2",
-          label: "Armor",
-          dataSource: GoldDragonEqEnhanceMaterialArmorTable,
-          fields: matsFields,
-        },
-        {
-          key: "3",
-          label: "Weapon",
-          dataSource: GoldDragonEqEnhanceMaterialWeapTable,
-          fields: matsFields,
-        },
+        ...[...GoldDragonEqTableVersions].reverse().flatMap(({ value, label, data }) => [
+          {
+            key: `armor-${value}`,
+            label: `Armor (${label})`,
+            dataSource: data.armor,
+            fields: matsFields,
+          },
+          {
+            key: `weapon-${value}`,
+            label: `Weapon (${label})`,
+            dataSource: data.weapon,
+            fields: matsFields,
+          },
+        ]),
       ]}
     />
   ), []);

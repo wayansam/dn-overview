@@ -20,8 +20,7 @@ import {
   useTodoLoad,
 } from "../../../hooks/useTodoCalculator";
 import {
-  BoneDragonEqEnhanceMaterialArmorTable,
-  BoneDragonEqEnhanceMaterialWeapTable,
+  BoneDragonEqTableVersions,
   BoneDragonStatsGlovesTable,
   BoneDragonStatsHelmTable,
   BoneDragonStatsLowerTable,
@@ -44,8 +43,16 @@ import {
   pickRows,
   readKeys,
   readNumber,
+  readOption,
   restoreRows,
 } from "../../../utils/todoState.util";
+import {
+  lastLevelBefore,
+  latestVersion,
+  pickVersion,
+  versionOptions,
+  versionValues,
+} from "../../../utils/tableVersion.util";
 
 const { Text } = Typography;
 
@@ -113,10 +120,37 @@ const BoneDragonEqContent = () => {
   const [selectTo, setSelectTo] = useState<number>(() =>
     readNumber(saved.to, 1, 0, 20)
   );
+  const [selectVersion, setSelectVersion] = useState<string>(() =>
+    readOption(
+      saved.version,
+      versionValues(BoneDragonEqTableVersions),
+      latestVersion(BoneDragonEqTableVersions)
+    )
+  );
+  const matsTables = pickVersion(BoneDragonEqTableVersions, selectVersion);
+
+  // The alerts follow the selected version: the patch 205 table is
+  // guaranteed up to +5, the original only up to +3.
+  const lastSafeLevel = lastLevelBefore(
+    matsTables.armor,
+    (row) => row.successRatePercent < 100
+  );
+  const lastUnbreakableLevel = lastLevelBefore(
+    matsTables.armor,
+    (row) => row.breakNoJellyPercent > 0
+  );
 
   const invalidDtSrc = useInvalidRange(selectedRowKeys, dataSource);
-  const warnDtSrc = useSelectionFlag(selectedRowKeys, dataSource, (row) => row.to > 3);
-  const dangerDtSrc = useSelectionFlag(selectedRowKeys, dataSource, (row) => row.to > 5);
+  const warnDtSrc = useSelectionFlag(
+    selectedRowKeys,
+    dataSource,
+    (row) => row.to > lastSafeLevel
+  );
+  const dangerDtSrc = useSelectionFlag(
+    selectedRowKeys,
+    dataSource,
+    (row) => row.to > lastUnbreakableLevel
+  );
 
   useEffectUnlessLoaded(
     ([fromChanged, toChanged]) => {
@@ -145,17 +179,17 @@ const BoneDragonEqContent = () => {
         case EQUIPMENT.LOWER:
         case EQUIPMENT.GLOVE:
         case EQUIPMENT.SHOES:
-          return BoneDragonEqEnhanceMaterialArmorTable;
+          return matsTables.armor;
 
         case EQUIPMENT.MAIN_WEAPON:
         case EQUIPMENT.SECOND_WEAPON:
-          return BoneDragonEqEnhanceMaterialWeapTable;
+          return matsTables.weapon;
 
         default:
           return [];
       }
     },
-    []
+    [matsTables]
   );
 
   const reduceBoneDragonRow = useCallback(
@@ -269,15 +303,25 @@ const BoneDragonEqContent = () => {
         onToChange: setSelectTo,
         max: 20,
       }}
+      selects={[
+        {
+          key: "version",
+          label: "Version",
+          value: selectVersion,
+          onChange: (val) => setSelectVersion(val as string),
+          options: versionOptions(BoneDragonEqTableVersions),
+          width: 160,
+        },
+      ]}
       flags={[
         {
           show: warnDtSrc,
-          message: "Above +3, the enhancement might fail.",
+          message: `Above +${lastSafeLevel}, the enhancement might fail.`,
           type: "info",
         },
         {
           show: dangerDtSrc,
-          message: "Above +5 even can break your item.",
+          message: `Above +${lastUnbreakableLevel}, a failure can even break your item without Jelly.`,
           type: "warning",
         },
       ]}
@@ -291,6 +335,7 @@ const BoneDragonEqContent = () => {
           state={{
             selectedRowKeys,
             rows: pickRows(dataSource, ["from", "to"]),
+            version: selectVersion,
             from: selectFrom,
             to: selectTo,
           }}
@@ -444,6 +489,12 @@ const BoneDragonEqContent = () => {
               }}
             >
               <Text>
+                * Patch 205 (Dec 2026) cut +1 to +15 Gold by 60%, raised the
+                +4 to +10 success rates (guaranteed up to +5) and lowered the
+                Jelly for +6 to +15. Use Version in Calculate to compare with
+                the previous table.
+              </Text>
+              <Text>
                 * Beyond +10, there are downgrade intervals every 2 levels.
               </Text>
               <Text>
@@ -456,18 +507,20 @@ const BoneDragonEqContent = () => {
             </div>
           ),
         },
-        {
-          key: "2",
-          label: "Armor",
-          dataSource: BoneDragonEqEnhanceMaterialArmorTable,
-          fields: matsFields,
-        },
-        {
-          key: "3",
-          label: "Weapon",
-          dataSource: BoneDragonEqEnhanceMaterialWeapTable,
-          fields: matsFields,
-        },
+        ...[...BoneDragonEqTableVersions].reverse().flatMap(({ value, label, data }) => [
+          {
+            key: `armor-${value}`,
+            label: `Armor (${label})`,
+            dataSource: data.armor,
+            fields: matsFields,
+          },
+          {
+            key: `weapon-${value}`,
+            label: `Weapon (${label})`,
+            dataSource: data.weapon,
+            fields: matsFields,
+          },
+        ]),
       ]}
     />
   ), []);

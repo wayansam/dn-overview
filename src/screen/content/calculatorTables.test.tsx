@@ -56,7 +56,15 @@ const SCREENS = [
 
 // Settings that switch a screen to other tables; each option is tried too.
 const TABLE_SETTINGS: Record<string, { label: string; options: string[] }> = {
-  [TAB_KEY.eqAncient]: { label: "Version", options: ["Old", "New"] },
+  [TAB_KEY.eqAncient]: { label: "Version", options: ["1st release", "Aug 2025"] },
+  [TAB_KEY.eqBoneDragon]: {
+    label: "Version",
+    options: ["1st release", "Dec 2026"],
+  },
+  [TAB_KEY.eqGoldDragon]: {
+    label: "Version",
+    options: ["1st release", "Dec 2026"],
+  },
   [TAB_KEY.eqSpunGold]: {
     label: "Spun Gold",
     options: ["Tier 2 (+0 ~ +5)", "Tier 1 (+0 ~ +10)"],

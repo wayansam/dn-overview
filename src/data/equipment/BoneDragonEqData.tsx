@@ -2,6 +2,10 @@ import { EQUIPMENT } from "../../constants/InGame.constants";
 import { BoneCalculator } from "../../interface/Common.interface";
 import { BoneDragonEqEnhanceMaterial } from "../../interface/Item.interface";
 import { CommonItemStats } from "../../interface/ItemStat.interface";
+import {
+  applyLevelChanges,
+  TableVersion,
+} from "../../utils/tableVersion.util";
 
 export const dataBoneCalculator: BoneCalculator[] = [
   {
@@ -508,6 +512,89 @@ export const BoneDragonEqEnhanceMaterialWeapTable: BoneDragonEqEnhanceMaterial[]
       enhanceFailDeduction: 1,
     },
   ];
+// Patch 205 (Dec 2026) "Ancient/Gold Dragon Equipment Enhancement
+// Adjustments": +1 to +15 Gold -60%, higher +4 to +10 success rates (+5 is
+// now guaranteed) and less Jelly for +6 to +15. +16 to +20 are unchanged.
+// Source: https://patchnote.dragonnest.com/sea/205/c/11
+const boneV205Rate: Record<string, number> = {
+  "4": 100,
+  "5": 100,
+  "6": 65,
+  "7": 55,
+  "8": 45,
+  "9": 30,
+  "10": 15,
+};
+const boneV205 = (
+  gold: number[],
+  jelly: number[]
+): Record<string, Partial<BoneDragonEqEnhanceMaterial>> =>
+  Object.fromEntries(
+    gold.map((g, idx) => {
+      const level = String(idx + 1);
+      return [
+        level,
+        {
+          gold: g,
+          jelly: jelly[idx],
+          ...(boneV205Rate[level] !== undefined
+            ? { successRatePercent: boneV205Rate[level] }
+            : {}),
+        },
+      ];
+    })
+  );
+
+export const BoneDragonEqEnhanceMaterialArmorTableV205 = applyLevelChanges(
+  BoneDragonEqEnhanceMaterialArmorTable,
+  boneV205(
+    [
+      240, 960, 2160, 3840, 6040, 8680, 11800, 15440, 19520, 24120, 29200,
+      34720, 40760, 47280, 54280,
+    ],
+    [
+      0, 0, 0, 0, 0, 800, 1150, 1500, 1900, 2250, 2300, 2450, 2600, 2800,
+      3000,
+    ]
+  )
+);
+
+export const BoneDragonEqEnhanceMaterialWeapTableV205 = applyLevelChanges(
+  BoneDragonEqEnhanceMaterialWeapTable,
+  boneV205(
+    [
+      360, 1360, 3080, 5480, 8560, 12320, 16760, 21880, 27680, 34160, 41360,
+      49200, 57760, 66960, 76880,
+    ],
+    [
+      0, 0, 0, 0, 0, 850, 1450, 2200, 3100, 4100, 4300, 4600, 4900, 5200,
+      5500,
+    ]
+  )
+);
+
+export const BoneDragonEqTableVersions: TableVersion<{
+  armor: BoneDragonEqEnhanceMaterial[];
+  weapon: BoneDragonEqEnhanceMaterial[];
+}>[] = [
+  {
+    value: "original",
+    label: "1st release",
+    data: {
+      armor: BoneDragonEqEnhanceMaterialArmorTable,
+      weapon: BoneDragonEqEnhanceMaterialWeapTable,
+    },
+  },
+  {
+    value: "v205",
+    label: "Dec 2026",
+    data: {
+      armor: BoneDragonEqEnhanceMaterialArmorTableV205,
+      weapon: BoneDragonEqEnhanceMaterialWeapTableV205,
+    },
+  },
+];
+
 export const BoneDragonStatsMainTable: CommonItemStats[] = [
   {
     encLevel: "0",

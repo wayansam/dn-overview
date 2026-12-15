@@ -96,6 +96,10 @@ export const miscHelpItems: HelpItem[] = [
               href: "https://patchnote.dragonnest.com/sea/199/c/4",
               label: "Enhancement Legend Conversion Accessories (+7)",
             },
+            {
+              href: "https://patchnote.dragonnest.com/sea/205/c/10",
+              label: "Enhancement Legend Conversion WTD (+7)",
+            },
           ]}
         />
 

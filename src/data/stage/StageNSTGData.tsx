@@ -76,7 +76,9 @@ const ascensionSplitFloors = [
 // Nightshade Reward Chest, Ascension era
 // 1F-3F and Dimension 1F-4F are the v150 floors via the v160 reward mapping
 // (19F -> 1F, 22F -> 2F, 24F -> 3F); 3-1F to 6-2F are from the v180
-// "Difficulty Split" and Dimension 5F-14F from the v180 Starlight Key rewards
+// "Difficulty Split" and Dimension 5F-14F from the v180 Starlight Key rewards.
+// Dimension 15F-18F (v205) give the same Starlight Key rewards as 14F:
+// https://patchnote.dragonnest.com/sea/205/c/11
 export const nstgChestAscension: NSTGChestReward[] = [
   fromLabyrinth("Ascension 1F", "Labyrinth 19F"),
   fromLabyrinth("Ascension 2F", "Labyrinth 22F"),
@@ -92,7 +94,7 @@ export const nstgChestAscension: NSTGChestReward[] = [
   ...[1, 2, 3, 4].map((dim) =>
     fromLabyrinth(`Dimension ${dim}F`, `Dimension Labyrinth ${dim}F`)
   ),
-  ...[5, 6, 7, 8, 9, 10, 11, 12, 13, 14].map(
+  ...[5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18].map(
     (dim): NSTGChestReward => ({
       floor: `Dimension ${dim}F`,
       shinyHeroCoins: 6,

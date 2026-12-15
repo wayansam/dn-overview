@@ -523,6 +523,36 @@ export const RELEASE_NOTES: ReleaseNote[] = [
     link: tab(TAB_KEY.miscBestie),
     date: "07-12-2026",
   },
+  {
+    type: ReleaseType.U,
+    category: "feature",
+    label:
+      "Bone Dragon Equipment Dec 2026 enhancement table, with Version to compare the previous one",
+    link: tab(TAB_KEY.eqBoneDragon),
+    date: "15-12-2026",
+  },
+  {
+    type: ReleaseType.U,
+    category: "feature",
+    label:
+      "Gold Dragon Equipment Dec 2026 fail deduction, with Version to compare the previous one",
+    link: tab(TAB_KEY.eqGoldDragon),
+    date: "15-12-2026",
+  },
+  {
+    type: ReleaseType.U,
+    category: "feature",
+    label: "Legend Conversion WTD up to +7",
+    link: tab(TAB_KEY.miscConversion),
+    date: "15-12-2026",
+  },
+  {
+    type: ReleaseType.U,
+    category: "feature",
+    label: "Night Shadow Training Ground Dimension 15F-18F",
+    link: tab(TAB_KEY.stageNSTG),
+    date: "15-12-2026",
+  },
 ];
 
 export const PLANNED_NOTES: PlannedNote[] = [

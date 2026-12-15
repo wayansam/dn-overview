@@ -95,7 +95,7 @@ export const dataConversionCalculator: CommonEquipmentCalculator[] = [
     key: "12",
     equipment: EQUIPMENT.WING,
     min: 0,
-    max: 18,
+    max: 19,
     from: 0,
     to: 1,
   },
@@ -103,7 +103,7 @@ export const dataConversionCalculator: CommonEquipmentCalculator[] = [
     key: "13",
     equipment: EQUIPMENT.TAIL,
     min: 0,
-    max: 18,
+    max: 19,
     from: 0,
     to: 1,
   },
@@ -111,7 +111,7 @@ export const dataConversionCalculator: CommonEquipmentCalculator[] = [
     key: "14",
     equipment: EQUIPMENT.DECAL,
     min: 0,
-    max: 18,
+    max: 19,
     from: 0,
     to: 1,
   },
@@ -2575,6 +2575,18 @@ export const conversionWingStats: CommonItemStats[] = [
     moveSpeedPercent: 15.0,
     moveSpeedPercentTown: 20.0,
   },
+  // Patch 205: https://patchnote.dragonnest.com/sea/205/c/10
+  {
+    encLevel: "Legend +7",
+    phyMagAtk: 1930000,
+    phyMagAtkPercent: 59.0,
+    crt: 275000,
+    cdm: 2075000,
+    fd: 3450,
+    vit: 0,
+    moveSpeedPercent: 15.0,
+    moveSpeedPercentTown: 20.0,
+  },
 ];
 export const conversionTailStats: CommonItemStats[] = [
   {
@@ -2811,6 +2823,20 @@ export const conversionTailStats: CommonItemStats[] = [
     defPercent: 16.0,
     magdefPercent: 16.0,
   },
+  // Patch 205: https://patchnote.dragonnest.com/sea/205/c/10
+  {
+    encLevel: "Legend +7",
+    phyMagAtk: 1000000,
+    phyMagAtkPercent: 49.5,
+    attAtkPercent: 31.5,
+    fd: 2750,
+    str: 0,
+    agi: 0,
+    int: 0,
+    vit: 0,
+    defPercent: 16.0,
+    magdefPercent: 16.0,
+  },
 ];
 export const conversionDecalStats: CommonItemStats[] = [
   {
@@ -3009,6 +3035,20 @@ export const conversionDecalStats: CommonItemStats[] = [
     crtPercent: 13.0,
     cdm: 1375000,
     fd: 2700,
+    def: 0,
+    magdef: 0,
+    defPercent: 16.0,
+    magdefPercent: 16.0,
+  },
+  // Patch 205: https://patchnote.dragonnest.com/sea/205/c/10
+  {
+    encLevel: "Legend +7",
+    phyMagAtk: 1780000,
+    attAtkPercent: 65.0,
+    crt: 225000,
+    crtPercent: 13.0,
+    cdm: 2050000,
+    fd: 2850,
     def: 0,
     magdef: 0,
     defPercent: 16.0,

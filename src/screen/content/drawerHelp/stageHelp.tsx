@@ -47,6 +47,10 @@ export const stageHelpItems: HelpItem[] = [
               href: "https://patchnote.dragonnest.com/sea/197/c/1",
               label: "Resonance Mission - Paradox Frozen Dragon Nest",
             },
+            {
+              href: "https://patchnote.dragonnest.com/sea/205/c/11",
+              label: "Night Shadow Training Ground (Dimension 15F-18F)",
+            },
           ]}
         />
       </div>

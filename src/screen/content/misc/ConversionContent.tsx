@@ -70,8 +70,9 @@ const EV_AST_POW_WTD = 1300;
 const WEAP_ENH_SUC_RATE = [50, 40, 35, 20, 10, 7, 5, 5, 3, 3];
 
 // Legend-tier enhancement (Legend -> +1 -> +2 ... ) material cost, per tap.
-// Rate increases past +3, and the final +6 -> +7 tap (armor & accessories)
-// switches entirely from Astral Stone to the new Astral Jewel material.
+// Rate increases past +3, and the final +6 -> +7 tap switches entirely from
+// Astral Stone to the new Astral Jewel material. Weapons stop at +6; WTD
+// reaches +7 since patch 205 (https://patchnote.dragonnest.com/sea/205/c/10).
 const ENC_AST_POW_ARMOR = 450;
 const ENC_AST_STONE_ARMOR = 1;
 const ENC_AST_STONE_ARMOR_MID = 3; // +4, +5, +6
@@ -91,12 +92,14 @@ const ENC_AST_STONE_WEAP_MID = 5; // +4, +5, +6
 const ENC_AST_POW_WTD = 550;
 const ENC_AST_STONE_WTD = 3;
 const ENC_AST_STONE_WTD_MID = 5; // +4, +5, +6
+const ENC_AST_POW_WTD_TOP = 1500; // +6 -> +7
+const ENC_AST_JEWEL_WTD_TOP = 30; // +6 -> +7
 
 // encLevel index boundaries within the Legend chain (Legend = 12).
 const LEGEND_START = 12; // Legend +0, first level that costs Legend-rate mats
 const LEGEND_OLD_CAP = 15; // Legend +3, last level at the original rate
 const LEGEND_MID_CAP = 18; // Legend +6, last level shared by every category
-const LEGEND_TOP_MAX = 19; // Legend +7, armor & accessories only
+const LEGEND_TOP_MAX = 19; // Legend +7, everything except weapons
 
 interface LegendRate {
   powder: number;
@@ -271,12 +274,14 @@ const computeConversionMats = (
         const cost = getLegendMatsCost(
           from,
           to,
-          LEGEND_MID_CAP,
+          LEGEND_TOP_MAX,
           { powder: ENC_AST_POW_WTD, stone: ENC_AST_STONE_WTD },
-          { powder: ENC_AST_POW_WTD, stone: ENC_AST_STONE_WTD_MID }
+          { powder: ENC_AST_POW_WTD, stone: ENC_AST_STONE_WTD_MID },
+          { powder: ENC_AST_POW_WTD_TOP, jewel: ENC_AST_JEWEL_WTD_TOP }
         );
         lgFrag += cost.powder;
         lgStone += cost.stone;
+        lgJewel += cost.jewel;
       }
       break;
 
@@ -1507,6 +1512,13 @@ const ConversionContent = () => {
               data: {
                 "Astral Powder": ENC_AST_POW_WTD,
                 "Astral Stone": ENC_AST_STONE_WTD_MID,
+              },
+            },
+            {
+              title: "Enhancement Legend (+7)",
+              data: {
+                "Astral Powder": ENC_AST_POW_WTD_TOP,
+                "Astral Jewel": ENC_AST_JEWEL_WTD_TOP,
               },
             },
           ],

@@ -95,7 +95,7 @@ test("widget is a plain list of what's new, newest first, with links", () => {
   const items = document.querySelectorAll(".ant-list-item");
   expect(items.length).toBeGreaterThanOrEqual(5);
   expect(
-    within(items[0] as HTMLElement).getByText(/Spun Gold Equipment Tier 2/),
+    within(items[0] as HTMLElement).getByText(/Bone Dragon Equipment Dec 2026/),
   ).toBeInTheDocument();
 
   fireEvent.click(screen.getByText("Rubinart Accessories Calculator"));
@@ -108,7 +108,7 @@ test("release history search filters the table", () => {
   renderNotes();
   const tabPanel = screen.getByRole("tabpanel");
   fireEvent.change(within(tabPanel).getByPlaceholderText(/Search/), {
-    target: { value: "bone dragon" },
+    target: { value: "bone dragon armor" },
   });
   const rows = within(tabPanel).getAllByRole("row").slice(1);
   expect(rows).toHaveLength(1);

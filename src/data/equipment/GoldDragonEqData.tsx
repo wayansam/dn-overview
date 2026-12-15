@@ -2,6 +2,10 @@ import { EQUIPMENT } from "../../constants/InGame.constants";
 import { BoneCalculator } from "../../interface/Common.interface";
 import { GoldDragonEqEnhanceMaterial } from "../../interface/Item.interface";
 import { CommonItemStats } from "../../interface/ItemStat.interface";
+import {
+  applyLevelChanges,
+  TableVersion,
+} from "../../utils/tableVersion.util";
 
 // Source: https://patchnote.dragonnest.com/sea/187/c/2
 
@@ -511,6 +515,47 @@ export const GoldDragonEqEnhanceMaterialWeapTable: GoldDragonEqEnhanceMaterial[]
       enhanceFailDeduction: 0,
     },
   ];
+
+// Patch 205 (Dec 2026): failed +7, +9, +11 and +13 attempts no longer drop
+// the enhancement level. +15, +17 and +19 can still drop 1, as before.
+// Source: https://patchnote.dragonnest.com/sea/205/c/11
+const goldV205Changes: Record<string, Partial<GoldDragonEqEnhanceMaterial>> = {
+  "7": { enhanceFailDeduction: 0 },
+  "9": { enhanceFailDeduction: 0 },
+  "11": { enhanceFailDeduction: 0 },
+  "13": { enhanceFailDeduction: 0 },
+};
+
+export const GoldDragonEqEnhanceMaterialArmorTableV205 = applyLevelChanges(
+  GoldDragonEqEnhanceMaterialArmorTable,
+  goldV205Changes
+);
+export const GoldDragonEqEnhanceMaterialWeapTableV205 = applyLevelChanges(
+  GoldDragonEqEnhanceMaterialWeapTable,
+  goldV205Changes
+);
+
+export const GoldDragonEqTableVersions: TableVersion<{
+  armor: GoldDragonEqEnhanceMaterial[];
+  weapon: GoldDragonEqEnhanceMaterial[];
+}>[] = [
+  {
+    value: "original",
+    label: "1st release",
+    data: {
+      armor: GoldDragonEqEnhanceMaterialArmorTable,
+      weapon: GoldDragonEqEnhanceMaterialWeapTable,
+    },
+  },
+  {
+    value: "v205",
+    label: "Dec 2026",
+    data: {
+      armor: GoldDragonEqEnhanceMaterialArmorTableV205,
+      weapon: GoldDragonEqEnhanceMaterialWeapTableV205,
+    },
+  },
+];
 
 export const GoldDragonStatsMainTable: CommonItemStats[] = [
   {

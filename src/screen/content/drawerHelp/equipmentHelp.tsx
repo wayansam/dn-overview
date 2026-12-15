@@ -43,6 +43,10 @@ export const equipmentHelpItems: HelpItem[] = [
             then adjust things you needed.
           </i>
         </p>
+        <p>
+          Version picks the craft table: 1st release, or Aug 2025 (the
+          current one, selected by default) for comparison.
+        </p>
         <PatchNoteSection
           entries={[
             {
@@ -94,6 +98,10 @@ export const equipmentHelpItems: HelpItem[] = [
           equipment &#40;0 to 20&#41;.
         </p>
         <p>
+          Version picks the enhancement table: 1st release, or Dec 2026 (the
+          current one, selected by default) for comparison.
+        </p>
+        <p>
           Calculated material only shown when you input the correct From, To
           and select the equipment.
         </p>
@@ -115,6 +123,10 @@ export const equipmentHelpItems: HelpItem[] = [
             {
               href: "https://patchnote.dragonnest.com/sea/126/c/1",
               label: "Bone Dragon Nest Equipment",
+            },
+            {
+              href: "https://patchnote.dragonnest.com/sea/205/c/11",
+              label: "Ancient Dragon Equipment enhancement adjustment",
             },
           ]}
         />
@@ -154,6 +166,10 @@ export const equipmentHelpItems: HelpItem[] = [
           equipment &#40;0 to 20&#41;.
         </p>
         <p>
+          Version picks the enhancement table: 1st release, or Dec 2026 (the
+          current one, selected by default) for comparison.
+        </p>
+        <p>
           Calculated material only shown when you input the correct From, To
           and select the equipment.
         </p>
@@ -175,6 +191,10 @@ export const equipmentHelpItems: HelpItem[] = [
             {
               href: "https://patchnote.dragonnest.com/sea/187/c/2",
               label: "Gold Dragon Equipment",
+            },
+            {
+              href: "https://patchnote.dragonnest.com/sea/205/c/11",
+              label: "Gold Dragon Equipment fail deduction adjustment",
             },
           ]}
         />

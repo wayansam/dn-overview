@@ -15,14 +15,7 @@ import {
   useTodoLoad,
 } from "../../../hooks/useTodoCalculator";
 import { dataAncCalculator } from "../../../data/equipment/AncientCalculatorData";
-import {
-  AncientAccessoryCraftMaterialTable,
-  AncientAccessoryCraftMaterialTableV2,
-  AncientArmorCraftMaterialTable,
-  AncientArmorCraftMaterialTableV2,
-  AncientWeaponT2CraftMaterialTable,
-  AncientWeaponT2CraftMaterialTableV2,
-} from "../../../data/equipment/AncientData";
+import { AncientTableVersions } from "../../../data/equipment/AncientData";
 import { AncientCalculator } from "../../../interface/Common.interface";
 import { AncientArmorCraftMaterial } from "../../../interface/Item.interface";
 import {
@@ -32,6 +25,12 @@ import {
   readOption,
   restoreRows,
 } from "../../../utils/todoState.util";
+import {
+  latestVersion,
+  pickVersion,
+  versionOptions,
+  versionValues,
+} from "../../../utils/tableVersion.util";
 
 interface TableMaterialList {
   "Helm Fragment": number;
@@ -45,17 +44,6 @@ interface TableMaterialList {
   "Ancient Insignia": number;
   Gold: number;
 }
-
-const versionOpt = [
-  {
-    label: "New",
-    value: "new",
-  },
-  {
-    label: "Old",
-    value: "old",
-  },
-];
 
 const AncientEqContent = () => {
   const loaded = useTodoLoad(TAB_KEY.eqAncient);
@@ -72,10 +60,11 @@ const AncientEqContent = () => {
   const [selectVersion, setSelectVersion] = useState<string>(() =>
     readOption(
       saved.version,
-      versionOpt.map((it) => it.value),
-      versionOpt[0].value
+      versionValues(AncientTableVersions),
+      latestVersion(AncientTableVersions)
     )
   );
+  const matsTables = pickVersion(AncientTableVersions, selectVersion);
   const [selectFrom, setSelectFrom] = useState<number>(() =>
     readNumber(saved.from, 0, 0, 20)
   );
@@ -104,26 +93,20 @@ const AncientEqContent = () => {
         case EQUIPMENT.LOWER:
         case EQUIPMENT.GLOVE:
         case EQUIPMENT.SHOES:
-          return selectVersion === versionOpt[0].value
-            ? AncientArmorCraftMaterialTableV2
-            : AncientArmorCraftMaterialTable;
+          return matsTables.armor;
         case EQUIPMENT.MAIN_WEAPON:
         case EQUIPMENT.SECOND_WEAPON:
-          return selectVersion === versionOpt[0].value
-            ? AncientWeaponT2CraftMaterialTableV2
-            : AncientWeaponT2CraftMaterialTable;
+          return matsTables.weapon;
         case EQUIPMENT.NECKLACE:
         case EQUIPMENT.EARRING:
         case EQUIPMENT.RING1:
         case EQUIPMENT.RING2:
-          return selectVersion === versionOpt[0].value
-            ? AncientAccessoryCraftMaterialTableV2
-            : AncientAccessoryCraftMaterialTable;
+          return matsTables.accessory;
         default:
           return [];
       }
     },
-    [selectVersion]
+    [matsTables]
   );
 
   const emptyAncientMats: TableMaterialList = {
@@ -255,7 +238,8 @@ const AncientEqContent = () => {
           label: "Version",
           value: selectVersion,
           onChange: (val) => setSelectVersion(val as string),
-          options: versionOpt,
+          options: versionOptions(AncientTableVersions),
+          width: 160,
         },
       ]}
       mats={{ data: tableResource }}
@@ -311,28 +295,19 @@ const AncientEqContent = () => {
         <div
           style={{ display: "flex", flexDirection: "row", flexWrap: "wrap" }}
         >
-          <div style={{ marginRight: 10, marginBottom: 10 }}>
-            <Table
-              title={() => "New table"}
-              rowKey="encLevel"
-              size={"small"}
-              dataSource={AncientArmorCraftMaterialTableV2}
-              columns={columnsArmor}
-              pagination={false}
-              bordered
-            />
-          </div>
-          <div style={{ marginRight: 10, marginBottom: 10 }}>
-            <Table
-              title={() => "Old table"}
-              rowKey="encLevel"
-              size={"small"}
-              dataSource={AncientArmorCraftMaterialTable}
-              columns={columnsArmor}
-              pagination={false}
-              bordered
-            />
-          </div>
+          {[...AncientTableVersions].reverse().map(({ value, label, data }) => (
+            <div key={value} style={{ marginRight: 10, marginBottom: 10 }}>
+              <Table
+                title={() => label}
+                rowKey="encLevel"
+                size={"small"}
+                dataSource={data.armor}
+                columns={columnsArmor}
+                pagination={false}
+                bordered
+              />
+            </div>
+          ))}
         </div>
       ),
     },
@@ -343,28 +318,19 @@ const AncientEqContent = () => {
         <div
           style={{ display: "flex", flexDirection: "row", flexWrap: "wrap" }}
         >
-          <div style={{ marginRight: 10, marginBottom: 10 }}>
-            <Table
-              title={() => "New table"}
-              rowKey="encLevel"
-              size={"small"}
-              dataSource={AncientWeaponT2CraftMaterialTableV2}
-              columns={columnsWeapon}
-              pagination={false}
-              bordered
-            />
-          </div>
-          <div style={{ marginRight: 10, marginBottom: 10 }}>
-            <Table
-              title={() => "Old table"}
-              rowKey="encLevel"
-              size={"small"}
-              dataSource={AncientWeaponT2CraftMaterialTable}
-              columns={columnsWeapon}
-              pagination={false}
-              bordered
-            />
-          </div>
+          {[...AncientTableVersions].reverse().map(({ value, label, data }) => (
+            <div key={value} style={{ marginRight: 10, marginBottom: 10 }}>
+              <Table
+                title={() => label}
+                rowKey="encLevel"
+                size={"small"}
+                dataSource={data.weapon}
+                columns={columnsWeapon}
+                pagination={false}
+                bordered
+              />
+            </div>
+          ))}
         </div>
       ),
     },
@@ -375,28 +341,19 @@ const AncientEqContent = () => {
         <div
           style={{ display: "flex", flexDirection: "row", flexWrap: "wrap" }}
         >
-          <div style={{ marginRight: 10, marginBottom: 10 }}>
-            <Table
-              title={() => "New table"}
-              rowKey="encLevel"
-              size={"small"}
-              dataSource={AncientAccessoryCraftMaterialTableV2}
-              columns={columnsAccessory}
-              pagination={false}
-              bordered
-            />
-          </div>
-          <div style={{ marginRight: 10, marginBottom: 10 }}>
-            <Table
-              title={() => "Old table"}
-              rowKey="encLevel"
-              size={"small"}
-              dataSource={AncientAccessoryCraftMaterialTable}
-              columns={columnsAccessory}
-              pagination={false}
-              bordered
-            />
-          </div>
+          {[...AncientTableVersions].reverse().map(({ value, label, data }) => (
+            <div key={value} style={{ marginRight: 10, marginBottom: 10 }}>
+              <Table
+                title={() => label}
+                rowKey="encLevel"
+                size={"small"}
+                dataSource={data.accessory}
+                columns={columnsAccessory}
+                pagination={false}
+                bordered
+              />
+            </div>
+          ))}
         </div>
       ),
     },
