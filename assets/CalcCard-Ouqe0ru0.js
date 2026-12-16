@@ -1,0 +1,1 @@
+import{B as e}from"./index-TvBX6xgl.js";var t=e(),n=({children:e,style:n})=>(0,t.jsx)(`div`,{style:{marginRight:10,marginBottom:10,overflowX:`auto`,...n},children:e});export{n as t};
