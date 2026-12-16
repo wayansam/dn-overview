@@ -10,6 +10,7 @@ import {
   setIsKeepScreen,
 } from "../../../slice/UIState.reducer";
 import DataTransfer from "../../../components/DataTransfer";
+import StorageUsageBar from "../../../components/StorageUsageBar";
 import ReleaseNotes from "../../../components/ReleaseNotes";
 import { TAB_KEY } from "../../../constants/Common.constants";
 
@@ -139,6 +140,9 @@ const SettingContent = () => {
             </Form>
           </Card>
         </Space>
+
+        <Divider orientation="left">Storage</Divider>
+        <StorageUsageBar />
 
         <Divider orientation="left">Backup & Transfer</Divider>
         <DataTransfer />

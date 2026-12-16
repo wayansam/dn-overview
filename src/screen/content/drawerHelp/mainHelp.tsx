@@ -18,6 +18,10 @@ export const mainHelpItems: HelpItem[] = [
           widgets fill in as you add characters, IDs and tasks in their
           screens.
         </p>
+        <p>
+          Storage shows how full this browser&apos;s saved data is. Click it
+          for the details in Setting.
+        </p>
       </div>
     ),
   },

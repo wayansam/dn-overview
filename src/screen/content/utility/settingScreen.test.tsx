@@ -93,3 +93,16 @@ test("Import text explains what is wrong with bad text", () => {
     screen.getByText("This is not a DN Overview backup.")
   ).toBeInTheDocument();
 });
+
+test("Storage shows a warning only when nearly full", () => {
+  const { unmount } = renderScreen(TAB_KEY.setting);
+  expect(
+    screen.getByRole("progressbar", { name: "Storage used" })
+  ).toBeInTheDocument();
+  expect(screen.queryByText(/Storage is/)).not.toBeInTheDocument();
+  unmount();
+
+  localStorage.setItem(LS_KEYS.todos, "x".repeat(4_300_000));
+  renderScreen(TAB_KEY.setting);
+  expect(screen.getByText("Storage is getting full")).toBeInTheDocument();
+});

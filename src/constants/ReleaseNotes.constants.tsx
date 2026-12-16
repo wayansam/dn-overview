@@ -566,6 +566,13 @@ export const RELEASE_NOTES: ReleaseNote[] = [
     link: tab(TAB_KEY.jadeSkill, { skillJadeScreen: { tabOpen: ["9"] } }),
     date: "15-12-2026",
   },
+  {
+    type: ReleaseType.N,
+    category: "app",
+    label: "Storage bar in Setting and General: see how full this browser's saved data is",
+    link: tab(TAB_KEY.setting),
+    date: "16-12-2026",
+  },
 ];
 
 export const PLANNED_NOTES: PlannedNote[] = [
