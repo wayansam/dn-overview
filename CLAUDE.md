@@ -24,7 +24,7 @@ Cloud sync uses Supabase. Develop against the local stack, never the hosted proj
 - `supabase/config.jsonc` turns off what sync doesn't use (Realtime, Storage, Edge Functions, log analytics). Sign-in redirects allow `http://localhost:3000/dn-overview/`.
 - Studio (dashboard) is at http://localhost:54323, the API at http://localhost:54321, test emails at http://localhost:54324.
 - `npm run db:reset` wipes the local database and rebuilds it from `supabase/migrations/` and the seed: use it whenever local data gets odd.
-- Local URL and publishable key go in `.env.development.local` (git-ignored, values from `npm run db:status`). Only `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` may have the `VITE_` prefix: anything with it ends up in the public bundle. Secret / service_role keys, the database password and access tokens never go in the repo.
+- Local URL and publishable key go in `.env.development.local` (git-ignored, key from `npm run db:status`). The local URL is `/supabase`, which the dev server proxies to port 54321, because the browser may not run on this machine (Codespaces). Only `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` may have the `VITE_` prefix: anything with it ends up in the public bundle. Secret / service_role keys, the database password and access tokens never go in the repo.
 - Schema changes are SQL files in `supabase/migrations/`, never dashboard edits.
   Once a migration has been applied to a hosted project, add a new file instead of editing it.
 - Tables live in the `private` schema, which the API does not expose. The app only calls the functions `sync_pull`, `sync_push` and `delete_my_account`. They are `security definer`, so every query in them must filter on the signed-in user.
@@ -32,6 +32,13 @@ Cloud sync uses Supabase. Develop against the local stack, never the hosted proj
 - A deleted key stays as a row with a null value, so other devices learn about the deletion.
 - A new synced `LS_KEYS` value also needs a migration inserting it into `private.sync_keys` (`src/utils/syncKeys.test.ts` fails without it).
 - `npm run db:test` runs the pgTAP tests in `supabase/tests/`: extend them with every change to the SQL.
+
+App side (Cloud Sync in Setting, hidden when the two `VITE_` values are missing):
+- `src/utils/syncClient.util.ts` is the only file that talks to Supabase. It loads the library on first use; tests spy on `syncClient` methods.
+- `src/utils/syncState.util.ts` keeps the revision and a hash of each key as last synced (`LS_KEYS.sync_state`, device-only). A key whose hash differs has changed, so writers of localStorage don't report anything. What the app writes by itself (empty stores, the weekly reset) must not count as a change: see `DEFAULTS` and `settleTasks` there.
+- `src/utils/sync.util.ts` (`syncNow`) pulls, asks about keys changed on both sides, pushes, and replaces local data last. The page then reloads so the loaders read it.
+- The dev server's sign-in dialog has a "Use test account" field, as Discord and Google aren't set up locally.
+- Send analytics with `trackEvent()`, never with personal details.
 
 ## Architecture
 
@@ -54,7 +61,7 @@ There is no URL routing. The current screen is `UIState.selectedSideBar` (a `Sid
 - `src/store.tsx` subscribes to the store and saves the `Character`, `Task`, and `Todo` slices to localStorage whenever their reference changes, via `src/utils/{character,task,todo}Storage.util`.
 - The loaders validate and migrate stored data defensively, with versioned stores such as `CHARACTER_STORE_VERSION`.
 - All keys are in `LS_KEYS` (`src/constants/localStorage.constants.tsx`).
-- Backup export/import (`src/utils/backup.util.ts`) covers every `LS_KEYS` value except `last_screen`. A new key is included automatically, so make sure its loader tolerates bad or old data.
+- Backup export/import (`src/utils/backup.util.ts`) and cloud sync cover every `LS_KEYS` value except the `DEVICE_KEYS` listed there. A new key is included automatically, so make sure its loader tolerates bad or old data, or add it to `DEVICE_KEYS` if it belongs to the device.
 
 ### Todos (saved calculator state)
 Calculator screens can save their inputs as a todo (`TodoSaveButton`) and restore them when opened from the Todo tab.

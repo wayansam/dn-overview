@@ -11,11 +11,12 @@ import {
   backupToText,
   createBackup,
   describeBackup,
+  downloadBackup,
   page,
   parseBackup,
   restoreBackup,
 } from "../utils/backup.util";
-import { formatDate, getToday } from "../utils/taskStorage.util";
+import { formatDate } from "../utils/taskStorage.util";
 const { Text } = Typography;
 
 // Export / import of everything saved in this browser, to move it to another
@@ -28,18 +29,6 @@ const DataTransfer = () => {
   const [isPasteOpen, setIsPasteOpen] = useState(false);
   const [pasteText, setPasteText] = useState("");
   const [pasteError, setPasteError] = useState<string>();
-
-  const downloadFile = () => {
-    const blob = new Blob([backupToText(createBackup())], {
-      type: "application/json",
-    });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `dn-overview-backup-${getToday()}.json`;
-    link.click();
-    URL.revokeObjectURL(url);
-  };
 
   const copyText = async (text: string) => {
     try {
@@ -111,7 +100,7 @@ const DataTransfer = () => {
         <Button
           type="primary"
           icon={<DownloadOutlined />}
-          onClick={downloadFile}
+          onClick={downloadBackup}
         >
           Export file
         </Button>

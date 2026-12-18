@@ -11,4 +11,6 @@ export enum LS_KEYS {
   general_widgets = "GENERAL_WIDGETS_DN",
   tasks = "TASKS_DN",
   todos = "TODOS_DN",
+  // What this browser last synced with the cloud (src/utils/syncState.util.ts).
+  sync_state = "SYNC_STATE_DN",
 }

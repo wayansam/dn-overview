@@ -16,6 +16,7 @@ import HelpButton from "./HelpButton";
 import { PHONE_QUERY, useMediaQuery } from "../hooks/useMediaQuery";
 import MainContent from "./content/MainContent";
 import { TAB_GROUP_LIST, TAB_KEY } from "../constants/Common.constants";
+import { syncClient } from "../utils/syncClient.util";
 
 const { Header, Content, Footer } = Layout;
 
@@ -50,6 +51,12 @@ const MainPage = () => {
         dt.name = renamed;
       }
       dispatch(setSelectedSideBar(dt));
+    }
+    // Back from signing in: Setting's sync panel finishes it.
+    if (syncClient.isConfigured() && syncClient.isSignInReturn()) {
+      dispatch(
+        setSelectedSideBar({ key: TAB_KEY.setting, name: TAB_KEY.setting })
+      );
     }
   }, [dispatch]);
 

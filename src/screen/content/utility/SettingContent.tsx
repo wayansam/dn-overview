@@ -10,9 +10,11 @@ import {
   setIsKeepScreen,
 } from "../../../slice/UIState.reducer";
 import DataTransfer from "../../../components/DataTransfer";
+import SyncPanel from "../../../components/SyncPanel";
 import StorageUsageBar from "../../../components/StorageUsageBar";
 import ReleaseNotes from "../../../components/ReleaseNotes";
 import { TAB_KEY } from "../../../constants/Common.constants";
+import { syncClient } from "../../../utils/syncClient.util";
 
 const SettingContent = () => {
   const dispatch = useAppDispatch();
@@ -143,6 +145,14 @@ const SettingContent = () => {
 
         <Divider orientation="left">Storage</Divider>
         <StorageUsageBar />
+
+        {/* Hidden in builds without Supabase settings. */}
+        {syncClient.isConfigured() && (
+          <>
+            <Divider orientation="left">Cloud Sync</Divider>
+            <SyncPanel />
+          </>
+        )}
 
         <Divider orientation="left">Backup & Transfer</Divider>
         <DataTransfer />

@@ -18,6 +18,16 @@ export default defineConfig({
   server: {
     port: 3000,
     open: true,
+    // Local Supabase through the app's own address, so sync also works where
+    // the browser can't reach this machine's port 54321 (Codespaces opened in
+    // a browser, a phone). Used by VITE_SUPABASE_URL=/supabase.
+    proxy: {
+      "/supabase": {
+        target: "http://127.0.0.1:54321",
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/supabase/, ""),
+      },
+    },
   },
   test: {
     globals: true,

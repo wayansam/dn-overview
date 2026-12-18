@@ -21,6 +21,7 @@ import { getUnseenNotes, latestNoteDate } from "../../components/ReleaseNotes";
 import { useAppSelector } from "../../hooks";
 import { PHONE_QUERY, useMediaQuery } from "../../hooks/useMediaQuery";
 import ScreenErrorBoundary from "../../components/ScreenErrorBoundary";
+import { trackEvent } from "../../utils/trackEvent.util";
 import {
   AncientEqContent,
   AncientHeraldryContent,
@@ -63,12 +64,6 @@ import {
 const { useBreakpoint } = Grid;
 const { Text } = Typography;
 
-declare global {
-  interface Window {
-    gtag: (...args: any[]) => void;
-  }
-}
-
 const MainContent = () => {
   const {
     token: { colorBgContainer },
@@ -86,14 +81,12 @@ const MainContent = () => {
   const isShowingImg = !!(isImgEnabled && imgData);
 
   useEffect(() => {
-    if (typeof window?.gtag === "function") {
-      window?.gtag("event", "screen_view", {
-        app_name: "dn-overview",
-        screen_name: selectedSideBar.key,
-        page_path: "/dn-overview",
-        page_title: selectedSideBar.key,
-      });
-    }
+    trackEvent("screen_view", {
+      app_name: "dn-overview",
+      screen_name: selectedSideBar.key,
+      page_path: "/dn-overview",
+      page_title: selectedSideBar.key,
+    });
   }, [selectedSideBar]);
 
   const content = useMemo(() => {

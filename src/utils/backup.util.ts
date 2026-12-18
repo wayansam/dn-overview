@@ -1,4 +1,5 @@
 import { LS_KEYS } from "../constants/localStorage.constants";
+import { getToday } from "./taskStorage.util";
 import { getServerTimestamp } from "./weeklyReset.util";
 
 // Marks a file as one of ours; bump the version when the format changes.
@@ -6,8 +7,14 @@ const BACKUP_APP = "dn-overview";
 const BACKUP_VERSION = 1;
 
 // Everything saved in this browser except what belongs to the device: the
-// last opened screen and the newest release note seen here.
-const DEVICE_KEYS: string[] = [LS_KEYS.last_screen, LS_KEYS.last_seen_release];
+// last opened screen, the newest release note seen here and what this browser
+// last synced (another device's copy would hide conflicts).
+// Cloud sync covers the same keys.
+const DEVICE_KEYS: string[] = [
+  LS_KEYS.last_screen,
+  LS_KEYS.last_seen_release,
+  LS_KEYS.sync_state,
+];
 
 export const BACKUP_KEYS: string[] = Object.values(LS_KEYS).filter(
   (key) => !DEVICE_KEYS.includes(key),
@@ -38,6 +45,18 @@ export const createBackup = (): Backup => {
 };
 
 export const backupToText = (backup: Backup) => JSON.stringify(backup);
+
+export const downloadBackup = () => {
+  const blob = new Blob([backupToText(createBackup())], {
+    type: "application/json",
+  });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `dn-overview-backup-${getToday()}.json`;
+  link.click();
+  URL.revokeObjectURL(url);
+};
 
 // Throws an Error with a message for the user when the text is not a backup.
 export const parseBackup = (text: string): Backup => {
