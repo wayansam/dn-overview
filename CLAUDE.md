@@ -19,7 +19,7 @@ DN Overview: client-only utility tools for Dragon Nest SEA (material/cost calcul
 
 ## Local Supabase (cloud sync, in progress)
 
-Cloud sync uses Supabase. Develop against the local stack, never the hosted projects.
+Cloud sync uses Supabase. Develop against the local stack, never the hosted projects. Decisions, progress and next steps are in `docs/cloud-sync-plan.md`: read it before working on sync, and update it after each phase.
 - `npm run db:start` runs it in Docker through the pinned Supabase CLI (`supabase` dev dependency). The first run downloads images. Stop it with `npm run db:stop` when not needed: the Codespace has little memory.
 - `supabase/config.jsonc` turns off what sync doesn't use (Realtime, Storage, Edge Functions, log analytics). Sign-in redirects allow `http://localhost:3000/dn-overview/`.
 - Studio (dashboard) is at http://localhost:54323, the API at http://localhost:54321, test emails at http://localhost:54324.
