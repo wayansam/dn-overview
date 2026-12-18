@@ -1,0 +1,2 @@
+-- Local test data, loaded by `npm run db:reset` after the migrations.
+-- Only for the local stack: never run against a hosted project.

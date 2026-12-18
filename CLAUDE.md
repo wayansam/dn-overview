@@ -15,6 +15,17 @@ DN Overview: client-only utility tools for Dragon Nest SEA (material/cost calcul
 - `npm run lint`: ESLint over `src` with `--max-warnings=0`, so any warning (including `react-hooks/exhaustive-deps` and unused vars) fails
 - `npm run build`: `tsc --noEmit` then `vite build` into `build/`
 - `npm run deploy`: builds and publishes `build/` to GitHub Pages
+- `npm run db:start` / `db:stop` / `db:reset` / `db:test` / `db:status`: local Supabase for cloud sync (see below)
+
+## Local Supabase (cloud sync, in progress)
+
+Cloud sync uses Supabase. Develop against the local stack, never the hosted projects.
+- `npm run db:start` runs it in Docker through the pinned Supabase CLI (`supabase` dev dependency). The first run downloads images. Stop it with `npm run db:stop` when not needed: the Codespace has little memory.
+- `supabase/config.jsonc` turns off what sync doesn't use (Realtime, Storage, Edge Functions, log analytics). Sign-in redirects allow `http://localhost:3000/dn-overview/`.
+- Studio (dashboard) is at http://localhost:54323, the API at http://localhost:54321, test emails at http://localhost:54324.
+- `npm run db:reset` wipes the local database and rebuilds it from `supabase/migrations/` and the seed: use it whenever local data gets odd.
+- Local URL and publishable key go in `.env.development.local` (git-ignored, values from `npm run db:status`). Only `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` may have the `VITE_` prefix: anything with it ends up in the public bundle. Secret / service_role keys, the database password and access tokens never go in the repo.
+- Schema changes are SQL files in `supabase/migrations/`, never dashboard edits.
 
 ## Architecture
 

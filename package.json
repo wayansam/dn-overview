@@ -22,7 +22,13 @@
     "preview": "vite preview",
     "test": "vitest",
     "coverage": "vitest run --coverage",
-    "lint": "eslint src --max-warnings=0"
+    "lint": "eslint src --max-warnings=0",
+    "predb:start": "sh scripts/fix-docker-network.sh",
+    "db:start": "supabase start",
+    "db:stop": "supabase stop",
+    "db:reset": "supabase db reset",
+    "db:test": "supabase test db",
+    "db:status": "supabase status"
   },
   "devDependencies": {
     "@testing-library/dom": "^10.4.2",
@@ -40,6 +46,7 @@
     "gh-pages": "^6.0.0",
     "globals": "^17.13.0",
     "jsdom": "^30.1.1",
+    "supabase": "^3.7.0",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.71.0",
     "vite": "^8.3.2",
