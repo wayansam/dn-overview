@@ -26,6 +26,12 @@ Cloud sync uses Supabase. Develop against the local stack, never the hosted proj
 - `npm run db:reset` wipes the local database and rebuilds it from `supabase/migrations/` and the seed: use it whenever local data gets odd.
 - Local URL and publishable key go in `.env.development.local` (git-ignored, values from `npm run db:status`). Only `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` may have the `VITE_` prefix: anything with it ends up in the public bundle. Secret / service_role keys, the database password and access tokens never go in the repo.
 - Schema changes are SQL files in `supabase/migrations/`, never dashboard edits.
+  Once a migration has been applied to a hosted project, add a new file instead of editing it.
+- Tables live in the `private` schema, which the API does not expose. The app only calls the functions `sync_pull`, `sync_push` and `delete_my_account`. They are `security definer`, so every query in them must filter on the signed-in user.
+- Every table with user data references `auth.users` with `on delete cascade`.
+- A deleted key stays as a row with a null value, so other devices learn about the deletion.
+- A new synced `LS_KEYS` value also needs a migration inserting it into `private.sync_keys` (`src/utils/syncKeys.test.ts` fails without it).
+- `npm run db:test` runs the pgTAP tests in `supabase/tests/`: extend them with every change to the SQL.
 
 ## Architecture
 
