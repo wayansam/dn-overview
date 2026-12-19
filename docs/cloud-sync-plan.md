@@ -21,6 +21,12 @@ How the existing code works is in [CLAUDE.md](../CLAUDE.md) ("Local Supabase"). 
 
 For two devices, use a normal and a private window with the same test email.
 
+On Windows:
+- Install Docker Desktop with the WSL 2 backend. If WSL is missing, run `wsl --install --no-distribution` in an administrator PowerShell and restart. An all-users install may be needed for WSL features.
+- Start Docker Desktop before `npm run db:start`, and restart VS Code after installing it so the terminal finds `docker`.
+- Create `.env.development.local` in VS Code: PowerShell can save it with a BOM, which breaks the first variable.
+- Ignore the CLI's suggestion to switch to the experimental local stack: the `/supabase` proxy and sign-in redirects rely on the fixed ports in `supabase/config.jsonc`.
+
 ## Working agreements
 
 - Sync work is committed to `supabase`. Everything else goes straight to `main`, so other releases don't wait for sync.

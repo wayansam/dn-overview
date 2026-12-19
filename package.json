@@ -24,7 +24,7 @@
     "test": "vitest",
     "coverage": "vitest run --coverage",
     "lint": "eslint src --max-warnings=0",
-    "predb:start": "sh scripts/fix-docker-network.sh",
+    "predb:start": "node -e \"process.platform === 'linux' && require('child_process').execFileSync('sh', ['scripts/fix-docker-network.sh'], { stdio: 'inherit' })\"",
     "db:start": "supabase start",
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
