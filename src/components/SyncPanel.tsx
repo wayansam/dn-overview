@@ -1,24 +1,21 @@
 import {
   CloudSyncOutlined,
   DiscordOutlined,
-  DownloadOutlined,
   GoogleOutlined,
   LogoutOutlined,
 } from "@ant-design/icons";
 import { Alert, Button, Input, Modal, Space, Spin, Typography } from "antd";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useAppSelector } from "../hooks";
-import { downloadBackup, page } from "../utils/backup.util";
-import { ConflictChoice, describeKeys, syncNow } from "../utils/sync.util";
+import { describeKeys } from "../utils/sync.util";
 import {
-  SyncError,
   SyncErrorCode,
   SyncProvider,
   SyncUser,
   syncClient,
 } from "../utils/syncClient.util";
 import { getChangedKeys, loadSyncState } from "../utils/syncState.util";
-import { trackEvent } from "../utils/trackEvent.util";
+import { useCloudSync } from "./CloudSync";
 const { Text, Paragraph } = Typography;
 
 const ERROR_TEXT: Record<SyncErrorCode, string> = {
@@ -32,116 +29,17 @@ const ERROR_TEXT: Record<SyncErrorCode, string> = {
   unavailable: "Sync is unavailable right now. Try again later.",
 };
 
-const toErrorCode = (error: unknown): SyncErrorCode =>
-  error instanceof SyncError ? error.code : "unavailable";
-
-interface Conflict {
-  keys: string[];
-  answer: (choice: ConflictChoice) => void;
-}
-
+// Setting's view of cloud sync, which runs app-wide (CloudSync.tsx).
 const SyncPanel = () => {
-  const [isLoading, setIsLoading] = useState(syncClient.mayBeSignedIn);
-  const [user, setUser] = useState<SyncUser | null>(null);
-  const [isBusy, setIsBusy] = useState(false);
+  const cloud = useCloudSync();
+  const { user, error, refused, pending } = cloud;
   // The provider being opened, until the browser leaves the page.
   const [leavingFor, setLeavingFor] = useState<SyncProvider>();
-  const [error, setError] = useState<SyncErrorCode>();
-  const [refused, setRefused] = useState<string[]>([]);
   const [isSignInOpen, setIsSignInOpen] = useState(false);
   const [testEmail, setTestEmail] = useState("test@example.com");
-  const [conflict, setConflict] = useState<Conflict>();
-  const isMounted = useRef(false);
-  const hasStarted = useRef(false);
 
-  // Settings changed on this same screen show up under "Not synced yet".
+  // Changes made on this same screen show up under "Not synced yet".
   useAppSelector((state) => state.UIState);
-
-  const fail = useCallback((reason: unknown) => {
-    const code = toErrorCode(reason);
-    setError(code);
-    if (code === "signed_out") setUser(null);
-    trackEvent("sync_error", { code });
-  }, []);
-
-  const sync = useCallback(
-    async (userId: string, reason: "manual" | "first_device") => {
-      setIsBusy(true);
-      setError(undefined);
-      setRefused([]);
-      try {
-        const result = await syncNow({
-          userId,
-          canApply: () => isMounted.current,
-          askConflict: (keys) =>
-            new Promise((resolve) =>
-              setConflict({
-                keys,
-                answer: (choice) => {
-                  trackEvent("sync_conflict", { choice });
-                  setConflict(undefined);
-                  resolve(choice);
-                },
-              }),
-            ),
-        });
-        const toKb = (size: number) => Math.ceil(size / 1024);
-        if (result.uploaded.length) {
-          trackEvent("sync_upload", {
-            trigger: "manual",
-            size_kb: toKb(result.uploadedSize),
-          });
-        }
-        setRefused(result.refused);
-        if (result.downloaded.length) {
-          trackEvent("sync_download", {
-            reason,
-            size_kb: toKb(result.downloadedSize),
-          });
-          // Every screen then reads the new data through its loader.
-          page.reload();
-        }
-      } catch (reason) {
-        fail(reason);
-      } finally {
-        setIsBusy(false);
-      }
-    },
-    [fail],
-  );
-
-  // Finds the signed-in user. The first sync on a device starts by itself.
-  const connect = useCallback(
-    async (isNewSignIn: boolean) => {
-      setIsLoading(true);
-      try {
-        const found = await syncClient.getUser();
-        setUser(found);
-        if (!found) return;
-        if (isNewSignIn) trackEvent("login", { method: found.provider });
-        if (!loadSyncState(found.id).lastSyncedAt) {
-          void sync(found.id, "first_device");
-        }
-      } catch (reason) {
-        fail(reason);
-      } finally {
-        setIsLoading(false);
-      }
-    },
-    [fail, sync],
-  );
-
-  useEffect(() => {
-    isMounted.current = true;
-    // StrictMode mounts twice: look for the user once.
-    if (!hasStarted.current && syncClient.mayBeSignedIn()) {
-      hasStarted.current = true;
-      void connect(syncClient.isSignInReturn());
-    }
-    return () => {
-      isMounted.current = false;
-    };
-  }, [connect]);
 
   // Going back from the provider's page can restore this one as it was left.
   useEffect(() => {
@@ -151,43 +49,20 @@ const SyncPanel = () => {
   }, []);
 
   const signIn = async (provider: SyncProvider) => {
-    setError(undefined);
+    cloud.clearError();
     setLeavingFor(provider);
     try {
       await syncClient.signIn(provider);
     } catch (reason) {
       setLeavingFor(undefined);
       setIsSignInOpen(false);
-      fail(reason);
+      cloud.fail(reason);
     }
   };
 
-  const signInWithTestEmail = async () => {
-    setError(undefined);
+  const signInWithTestEmail = () => {
     setIsSignInOpen(false);
-    setIsLoading(true);
-    try {
-      await syncClient.signInWithTestEmail(testEmail.trim());
-      await connect(true);
-    } catch (reason) {
-      setIsLoading(false);
-      fail(reason);
-    }
-  };
-
-  const signOut = async () => {
-    setError(undefined);
-    setIsBusy(true);
-    try {
-      await syncClient.signOut();
-      setUser(null);
-      setRefused([]);
-      trackEvent("logout");
-    } catch (reason) {
-      fail(reason);
-    } finally {
-      setIsBusy(false);
-    }
+    void cloud.signInWithTestEmail(testEmail.trim());
   };
 
   const renderSignedIn = ({ id, name }: SyncUser) => {
@@ -197,6 +72,9 @@ const SyncPanel = () => {
       <>
         <Text style={{ display: "block" }}>
           Signed in as <Text strong>{name}</Text>
+        </Text>
+        <Text type="secondary" style={{ display: "block" }}>
+          Changes sync by themselves while the app is open.
         </Text>
         <Text type="secondary" style={{ display: "block", marginBottom: 8 }}>
           {state.lastSyncedAt
@@ -213,15 +91,15 @@ const SyncPanel = () => {
           <Button
             type="primary"
             icon={<CloudSyncOutlined />}
-            loading={isBusy}
-            onClick={() => sync(id, "manual")}
+            loading={cloud.isBusy}
+            onClick={cloud.syncNow}
           >
             Sync now
           </Button>
           <Button
             icon={<LogoutOutlined />}
-            disabled={isBusy}
-            onClick={signOut}
+            disabled={cloud.isBusy}
+            onClick={cloud.signOut}
           >
             Sign out
           </Button>
@@ -232,7 +110,7 @@ const SyncPanel = () => {
 
   return (
     <div style={{ maxWidth: 600 }}>
-      {isLoading ? (
+      {cloud.isLoading ? (
         <Space role="status">
           <Spin size="small" />
           <Text>Signing in…</Text>
@@ -262,6 +140,20 @@ const SyncPanel = () => {
           style={{ marginTop: 8 }}
           message={ERROR_TEXT[error]}
           description="Your data is safe in this browser."
+        />
+      )}
+      {user && pending.length > 0 && (
+        <Alert
+          type="warning"
+          showIcon
+          style={{ marginTop: 8 }}
+          message={`Waiting for your choice: ${describeKeys(pending)}`}
+          description="Changed on this device and on another one. Everything else keeps syncing."
+          action={
+            <Button size="small" onClick={cloud.syncNow}>
+              Choose
+            </Button>
+          }
         />
       )}
       {refused.length > 0 && (
@@ -322,35 +214,6 @@ const SyncPanel = () => {
             </Space.Compact>
           </div>
         )}
-      </Modal>
-
-      <Modal
-        open={!!conflict}
-        title="Which data do you want to keep?"
-        maskClosable={false}
-        onCancel={() => conflict?.answer("cancel")}
-        footer={
-          <Space wrap style={{ justifyContent: "flex-end" }}>
-            <Button onClick={() => conflict?.answer("cloud")}>
-              Keep cloud
-            </Button>
-            <Button type="primary" onClick={() => conflict?.answer("device")}>
-              Keep this device
-            </Button>
-          </Space>
-        }
-      >
-        <Paragraph>
-          This device and the cloud have different versions of:{" "}
-          <Text strong>{describeKeys(conflict?.keys ?? [])}</Text>.
-        </Paragraph>
-        <Paragraph>
-          The version you don't keep is replaced on all your devices. Close
-          this to decide later.
-        </Paragraph>
-        <Button icon={<DownloadOutlined />} onClick={downloadBackup}>
-          Export this device's data first
-        </Button>
       </Modal>
     </div>
   );

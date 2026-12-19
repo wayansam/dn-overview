@@ -95,6 +95,16 @@ test("does not push when nothing changed", async () => {
   expect(syncClient.pull).toHaveBeenLastCalledWith({ [tasks]: 1 });
 });
 
+test("uploading without a pull is one request", async () => {
+  localStorage.setItem(tasks, "1");
+  await sync();
+  vi.mocked(syncClient.pull).mockClear();
+  localStorage.setItem(tasks, "2");
+  const result = await syncNow({ userId: USER, askConflict, pull: false });
+  expect(result.uploaded).toEqual([tasks]);
+  expect(syncClient.pull).not.toHaveBeenCalled();
+});
+
 test("a deleted key is deleted on the other device too", async () => {
   localStorage.setItem(LS_KEYS.img_data, "{}");
   await sync();
@@ -130,13 +140,38 @@ describe("the same key changed on both sides", () => {
     expect(cloud[tasks].revision).toBe(2);
   });
 
-  test("cancel changes nothing and asks again next time", async () => {
-    askConflict.mockResolvedValue("cancel");
-    expect((await sync()).cancelled).toBe(true);
+  test("later changes nothing and asks again next time", async () => {
+    askConflict.mockResolvedValue("later");
+    expect((await sync()).skipped).toEqual([tasks]);
     expect(localStorage.getItem(tasks)).toBe("2");
     expect(cloud[tasks].value).toBe("99");
     await sync();
     expect(askConflict).toHaveBeenCalledTimes(2);
+  });
+
+  test("later still syncs the other keys", async () => {
+    askConflict.mockResolvedValue("later");
+    localStorage.setItem(todos, "1");
+    cloud[dark] = { value: "true", revision: 1 };
+    expect(await sync()).toMatchObject({
+      uploaded: [todos],
+      downloaded: [dark],
+      skipped: [tasks],
+    });
+    expect(syncClient.push).toHaveBeenLastCalledWith([
+      { key: todos, value: "1", base_revision: 0 },
+    ]);
+  });
+
+  test("an upload without a pull finds the conflict too", async () => {
+    askConflict.mockResolvedValue("device");
+    vi.mocked(syncClient.pull).mockClear();
+    expect(
+      await syncNow({ userId: USER, askConflict, pull: false }),
+    ).toMatchObject({ uploaded: [tasks] });
+    expect(askConflict).toHaveBeenCalledWith([tasks]);
+    expect(syncClient.pull).toHaveBeenCalledTimes(1);
+    expect(cloud[tasks]).toEqual({ value: "2", revision: 3 });
   });
 
   test("the same change on both sides is not a conflict", async () => {
@@ -234,7 +269,7 @@ test("another account starts over instead of reusing revisions", async () => {
   await sync();
   cloud = { [tasks]: { value: "theirs", revision: 1 } };
   cloud[tasks].value = "5";
-  askConflict.mockResolvedValue("cancel");
+  askConflict.mockResolvedValue("later");
   await sync("user-2");
   expect(askConflict).toHaveBeenCalledWith([tasks]);
 });
@@ -318,7 +353,7 @@ test("keeps an edit made while the request was running", async () => {
   );
 });
 
-test("does not replace data when the screen is gone", async () => {
+test("does not replace data while downloads must wait", async () => {
   cloud[tasks] = { value: "1", revision: 1 };
   const result = await syncNow({
     userId: USER,

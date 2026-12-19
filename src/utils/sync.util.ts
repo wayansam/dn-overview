@@ -9,15 +9,19 @@ import {
   saveSyncState,
 } from "./syncState.util";
 
-export type ConflictChoice = "device" | "cloud" | "cancel";
+// "later" leaves those keys as they are on both sides and syncs the rest.
+export type ConflictChoice = "device" | "cloud" | "later";
 
 export interface SyncResult {
+  // Downloads were held back because canApply said no.
   cancelled: boolean;
-  // Keys replaced in this browser: the page must reload to show them.
+  // Keys replaced in this browser's localStorage, for the app to read again.
   downloaded: string[];
   uploaded: string[];
   // Changed here but refused by the cloud, e.g. too large.
   refused: string[];
+  // Changed on both sides and left for later.
+  skipped: string[];
   downloadedSize: number;
   uploadedSize: number;
 }
@@ -26,8 +30,11 @@ interface SyncOptions {
   userId: string;
   // The same data changed here and in the cloud: which one to keep.
   askConflict: (keys: string[]) => Promise<ConflictChoice>;
-  // False when the screen is gone, so data isn't replaced behind the user.
+  // False when downloads must wait, e.g. while the user is editing.
   canApply?: () => boolean;
+  // False to start with the upload, which saves a request when nothing
+  // changed elsewhere. A rejected upload then pulls anyway.
+  pull?: boolean;
 }
 
 // Another device can save between our pull and push: then start over.
@@ -61,28 +68,33 @@ export const syncNow = async ({
   userId,
   askConflict,
   canApply = () => true,
+  pull = true,
 }: SyncOptions): Promise<SyncResult> => {
   const result: SyncResult = {
     cancelled: false,
     downloaded: [],
     uploaded: [],
     refused: [],
+    skipped: [],
     downloadedSize: 0,
     uploadedSize: 0,
   };
 
   for (let round = 0; round < MAX_ROUNDS; round++) {
     const state = loadSyncState(userId);
-    const incoming = (
-      await syncClient.pull(
-        Object.fromEntries(
-          Object.entries(state.keys).map(([key, { revision }]) => [
-            key,
-            revision,
-          ]),
-        ),
-      )
-    ).filter(isUsable);
+    const incoming =
+      round === 0 && !pull
+        ? []
+        : (
+            await syncClient.pull(
+              Object.fromEntries(
+                Object.entries(state.keys).map(([key, { revision }]) => [
+                  key,
+                  revision,
+                ]),
+              ),
+            )
+          ).filter(isUsable);
 
     // 1. Sort what the cloud sent. Nothing in this browser is replaced yet.
     const seen: Record<string, string | null> = {};
@@ -101,23 +113,26 @@ export const syncNow = async ({
       }
     });
 
+    result.skipped = [];
     if (conflicts.length) {
-      const choice = await askConflict(conflicts.map(({ key }) => key));
-      if (choice === "cancel") return { ...result, cancelled: true };
+      const keys = conflicts.map(({ key }) => key);
+      const choice = await askConflict(keys);
       if (choice === "cloud") {
         toApply.push(...conflicts);
-      } else {
+      } else if (choice === "device") {
         // Now based on the cloud's revision, so the push below replaces it.
         conflicts.forEach(({ key, value, revision }) =>
           markSynced(state, key, value, revision),
         );
+      } else {
+        result.skipped = keys;
       }
     }
 
     // 2. Upload what changed here.
     const replaced = toApply.map(({ key }) => key);
     const outgoing = getChangedKeys(state)
-      .filter((key) => !replaced.includes(key))
+      .filter((key) => !replaced.includes(key) && !result.skipped.includes(key))
       .map((key) => ({
         key,
         value: localStorage.getItem(key),
@@ -141,8 +156,8 @@ export const syncNow = async ({
       }
     });
 
-    // 3. Replace this browser's copy last and in one go, so the page can
-    // reload before anything still in memory is saved over it.
+    // 3. Replace this browser's copy last and in one go, so the app can read
+    // it again before anything still in memory is saved over it.
     if (toApply.length && !canApply()) {
       saveSyncState(state);
       return { ...result, cancelled: true };
@@ -164,7 +179,8 @@ export const syncNow = async ({
       throw new SyncError("storage_full");
     }
 
-    // After a download, reload first: the next sync handles the rest.
+    // After a download, let the app read it first: the next sync handles the
+    // rest.
     if (!retry || result.downloaded.length) return result;
     result.refused = [];
   }

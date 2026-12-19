@@ -4,13 +4,9 @@ import { useEffect } from "react";
 import { LS_KEYS } from "../constants/localStorage.constants";
 import { useAppDispatch, useAppSelector } from "../hooks";
 import useWeeklyReset from "../hooks/useWeeklyReset";
-import {
-  setImgData,
-  setIsDarkMode,
-  setIsImgEnabled,
-  setIsKeepScreen,
-  setSelectedSideBar,
-} from "../slice/UIState.reducer";
+import { applySettings, setSelectedSideBar } from "../slice/UIState.reducer";
+import { readSettings } from "../utils/storedState.util";
+import { CloudSyncProvider } from "../components/CloudSync";
 import SideBar from "./SideBar";
 import HelpButton from "./HelpButton";
 import { PHONE_QUERY, useMediaQuery } from "../hooks/useMediaQuery";
@@ -32,18 +28,11 @@ const MainPage = () => {
   const isPhone = useMediaQuery(PHONE_QUERY);
 
   useEffect(() => {
-    const dm = localStorage.getItem(LS_KEYS.dark_mode);
-    const imgEn = localStorage.getItem(LS_KEYS.img_enabled);
-    const imgDt = localStorage.getItem(LS_KEYS.img_data);
-    const imgDtJson = imgDt ? JSON.parse(imgDt) : null;
-    const ks = localStorage.getItem(LS_KEYS.keep_screen);
+    const settings = readSettings();
     const ls = localStorage.getItem(LS_KEYS.last_screen);
 
-    dispatch(setIsDarkMode(dm === "true"));
-    dispatch(setIsImgEnabled(imgEn === "true"));
-    dispatch(setImgData(imgDtJson));
-    dispatch(setIsKeepScreen(ks === "true"));
-    if (ks === "true") {
+    dispatch(applySettings(settings));
+    if (settings.isKeepScreen) {
       const dt = ls ? JSON.parse(ls) : TAB_GROUP_LIST[0].children[0];
       const renamed = RENAMED_TABS[dt?.key];
       if (renamed) {
@@ -52,7 +41,7 @@ const MainPage = () => {
       }
       dispatch(setSelectedSideBar(dt));
     }
-    // Back from signing in: Setting's sync panel finishes it.
+    // Back from signing in: show the result in Setting's sync panel.
     if (syncClient.isConfigured() && syncClient.isSignInReturn()) {
       dispatch(
         setSelectedSideBar({ key: TAB_KEY.setting, name: TAB_KEY.setting })
@@ -128,58 +117,60 @@ const MainPage = () => {
             },
       }}
     >
-      <Layout
-        hasSider
-        style={{
-          height: "100vh",
-          scrollbarColor: isDarkMode
-            ? `rgba(200,200,200,0.3) ${colorText}`
-            : `rgba(200,200,200,0.9) ${colorBgContainer}`,
-        }}
-      >
-        <SideBar />
-        <Layout>
-          <Header
-            style={{
-              padding: 0,
-              background: isDarkMode ? colorText : colorBgContainer,
-              // Room for the sidebar's menu button on phones.
-              paddingLeft: isPhone ? 52 : 20,
-              paddingRight: isPhone ? 12 : 24,
-              boxShadow: "5px 5px 5px 0px rgba(200,200,200,0.1)",
-              zIndex: 2,
-              height: "auto",
-            }}
-          >
-            <div
+      <CloudSyncProvider>
+        <Layout
+          hasSider
+          style={{
+            height: "100vh",
+            scrollbarColor: isDarkMode
+              ? `rgba(200,200,200,0.3) ${colorText}`
+              : `rgba(200,200,200,0.9) ${colorBgContainer}`,
+          }}
+        >
+          <SideBar />
+          <Layout>
+            <Header
               style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: 12,
+                padding: 0,
+                background: isDarkMode ? colorText : colorBgContainer,
+                // Room for the sidebar's menu button on phones.
+                paddingLeft: isPhone ? 52 : 20,
+                paddingRight: isPhone ? 12 : 24,
+                boxShadow: "5px 5px 5px 0px rgba(200,200,200,0.1)",
+                zIndex: 2,
+                height: "auto",
               }}
             >
-              {/* Smaller on phones, so long names stay on one line beside the
-                  Help button instead of wrapping under the menu button. */}
-              <Title level={isPhone ? 4 : 3}>{selectedSideBar.name}</Title>
-              <HelpButton compact={isPhone} />
-            </div>
-          </Header>
-          <Content style={{ padding: "24px 16px 0", overflow: "auto" }}>
-            <MainContent />
-          </Content>
-          <Footer
-            style={{
-              textAlign: "center",
-              boxShadow: "5px -5px 5px 0px rgba(200,200,200,0.1)",
-              padding: isPhone ? "6px 12px" : "6px 50px",
-              zIndex: 2,
-            }}
-          >
-            DN Overview ©2023–{new Date().getFullYear()} · Created by sam
-          </Footer>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 12,
+                }}
+              >
+                {/* Smaller on phones, so long names stay on one line beside the
+                    Help button instead of wrapping under the menu button. */}
+                <Title level={isPhone ? 4 : 3}>{selectedSideBar.name}</Title>
+                <HelpButton compact={isPhone} />
+              </div>
+            </Header>
+            <Content style={{ padding: "24px 16px 0", overflow: "auto" }}>
+              <MainContent />
+            </Content>
+            <Footer
+              style={{
+                textAlign: "center",
+                boxShadow: "5px -5px 5px 0px rgba(200,200,200,0.1)",
+                padding: isPhone ? "6px 12px" : "6px 50px",
+                zIndex: 2,
+              }}
+            >
+              DN Overview ©2023–{new Date().getFullYear()} · Created by sam
+            </Footer>
+          </Layout>
         </Layout>
-      </Layout>
+      </CloudSyncProvider>
     </ConfigProvider>
   );
 };

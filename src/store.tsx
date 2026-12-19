@@ -5,6 +5,7 @@ import rootSaga from "./sagas";
 import { saveCharacterStore } from "./utils/characterStorage.util";
 import { saveTaskStore } from "./utils/taskStorage.util";
 import { saveTodoStore } from "./utils/todoStorage.util";
+import { isFromStorage } from "./utils/storageEvents.util";
 
 const rootReducer = combineReducers(allReducers);
 const sagaMiddleware = createSagaMiddleware();
@@ -17,7 +18,8 @@ const store = configureStore({
 sagaMiddleware.run(rootSaga);
 
 // Persist character, task and todo data whenever their slice changes (immutable
-// updates mean a reference check is enough).
+// updates mean a reference check is enough). Data just read from storage is
+// already there.
 let lastCharacterState = store.getState().Character;
 let lastTaskState = store.getState().Task;
 let lastTodoState = store.getState().Todo;
@@ -25,15 +27,15 @@ store.subscribe(() => {
   const { Character, Task, Todo } = store.getState();
   if (Character !== lastCharacterState) {
     lastCharacterState = Character;
-    saveCharacterStore(Character);
+    if (!isFromStorage(Character)) saveCharacterStore(Character);
   }
   if (Task !== lastTaskState) {
     lastTaskState = Task;
-    saveTaskStore(Task);
+    if (!isFromStorage(Task)) saveTaskStore(Task);
   }
   if (Todo !== lastTodoState) {
     lastTodoState = Todo;
-    saveTodoStore(Todo);
+    if (!isFromStorage(Todo)) saveTodoStore(Todo);
   }
 });
 

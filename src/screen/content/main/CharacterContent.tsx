@@ -28,11 +28,7 @@ import { getClassById } from "../../../data/character/ClassData";
 import { useAppDispatch, useAppSelector } from "../../../hooks";
 import { Character } from "../../../interface/Account.interface";
 import { reorderCharacters } from "../../../slice/Character.reducer";
-import {
-  OrderSetting,
-  loadOrderSetting,
-  saveOrderSetting,
-} from "../../../utils/orderSetting.util";
+import useOrderSetting from "../../../hooks/useOrderSetting";
 const { Text } = Typography;
 const { useBreakpoint } = Grid;
 
@@ -66,8 +62,9 @@ const CharacterContent = () => {
   const [classIds, setClassIds] = useState<string[]>([]);
   const [baseClasses, setBaseClasses] = useState<string[]>([]);
   const [groupIds, setGroupIds] = useState<string[]>([]);
-  const [columnSetting, setColumnSetting] = useState<OrderSetting>(() =>
-    loadOrderSetting(LS_KEYS.character_columns, OPTIONAL_COLUMN_KEYS),
+  const [columnSetting, changeColumnSetting] = useOrderSetting(
+    LS_KEYS.character_columns,
+    OPTIONAL_COLUMN_KEYS,
   );
   const isFull = characters.length >= CHARACTER_LIMIT;
   const payload = useAppSelector(
@@ -87,11 +84,6 @@ const CharacterContent = () => {
   const [isReorderOpen, setIsReorderOpen] = useState(false);
   const hasFilter =
     !!search || !!classIds.length || !!baseClasses.length || !!groupIds.length;
-
-  const changeColumnSetting = (setting: OrderSetting) => {
-    setColumnSetting(setting);
-    saveOrderSetting(LS_KEYS.character_columns, setting);
-  };
 
   const clearFilters = () => {
     setSearch("");

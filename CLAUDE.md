@@ -36,7 +36,10 @@ Cloud sync uses Supabase. Develop against the local stack, never the hosted proj
 App side (Cloud Sync in Setting, hidden when the two `VITE_` values are missing):
 - `src/utils/syncClient.util.ts` is the only file that talks to Supabase. It loads the library on first use; tests spy on `syncClient` methods.
 - `src/utils/syncState.util.ts` keeps the revision and a hash of each key as last synced (`LS_KEYS.sync_state`, device-only). A key whose hash differs has changed, so writers of localStorage don't report anything. What the app writes by itself (empty stores, the weekly reset) must not count as a change: see `DEFAULTS` and `settleTasks` there.
-- `src/utils/sync.util.ts` (`syncNow`) pulls, asks about keys changed on both sides, pushes, and replaces local data last. The page then reloads so the loaders read it.
+- `src/utils/sync.util.ts` (`syncNow`) pulls (optional), asks about keys changed on both sides ("later" skips just those), pushes, and replaces local data last.
+- `src/components/CloudSync.tsx` (`CloudSyncProvider`, mounted in `MainPage`) runs sync app-wide: uploads a few seconds after a change, full sync on start and on focus (throttled), quiet retry when offline. Setting's `SyncPanel` only shows its state (`useCloudSync()`).
+- Downloads and other tabs' writes (`storage` event) reach the running app through `applyStoredKeys` (`src/utils/storedState.util.ts`): `replace*Store` / `applySettings` actions, and the `STORAGE_REPLACED` event for screens with their own copy (`useOrderSetting`). State marked with `markFromStorage` is not saved back by `store.tsx`.
+- A writer of a synced key outside the Redux store must call `notifyLocalChange()` so the upload is scheduled, and a screen that keeps its own copy of one must listen for `STORAGE_REPLACED`.
 - The dev server's sign-in dialog has a "Use test account" field, as Discord and Google aren't set up locally.
 - Send analytics with `trackEvent()`, never with personal details.
 

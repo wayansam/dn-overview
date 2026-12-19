@@ -1,6 +1,6 @@
 import { PayloadAction, createSlice } from "@reduxjs/toolkit";
 import { TODO_LIMIT } from "../constants/Todo.constants";
-import { TodoEntry } from "../interface/Todo.interface";
+import { TodoEntry, TodoStore } from "../interface/Todo.interface";
 import { generateId } from "../utils/characterStorage.util";
 import { loadTodoStore } from "../utils/todoStorage.util";
 import { getServerTimestamp } from "../utils/weeklyReset.util";
@@ -79,9 +79,12 @@ const TodoSlice = createSlice({
         ...state.entries.filter((item) => !importedIds.has(item.id)),
       ].slice(0, TODO_LIMIT);
     },
+    // Data replaced in storage (cloud sync, another tab), already loaded.
+    replaceTodoStore: (_state, action: PayloadAction<TodoStore>) =>
+      action.payload,
   },
 });
 
 export const TodoReducer = TodoSlice.reducer;
-export const { addTodo, updateTodo, deleteTodo, importTodos } =
+export const { addTodo, updateTodo, deleteTodo, importTodos, replaceTodoStore } =
   TodoSlice.actions;

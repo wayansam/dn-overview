@@ -2,7 +2,7 @@
 
 Optional sign-in that syncs the app's localStorage data between devices, using Supabase. The app must keep working fully without it.
 
-**Status (18 Dec 2026):** phases 1–3 are done on the `supabase` branch. **Phase 4 is next.** Nothing is on `main` or hosted yet.
+**Status (19 Dec 2026):** phases 1–3 are done on the `supabase` branch; phase 4 is built and waiting for the owner's review. Nothing is on `main` or hosted yet.
 
 How the existing code works is in [CLAUDE.md](../CLAUDE.md) ("Local Supabase"). This file holds the decisions and what is left.
 
@@ -55,23 +55,28 @@ Accepted gap: a blocked user can delete their account and sign up again.
 
 - **Phase 1:** local Supabase, `db:*` scripts.
 - **Phase 2:** tables, functions, limits, pgTAP tests.
-- **Phase 3:** Cloud Sync section in Setting with sign-in, "Sync now", the conflict dialog and analytics events. One button replaced the planned Upload and Download, so nobody can press the wrong one. The page reloads after a download.
+- **Phase 3:** Cloud Sync section in Setting with sign-in, "Sync now", the conflict dialog and analytics events. One button replaced the planned Upload and Download, so nobody can press the wrong one. (Phase 4 removed the reload after a download.)
 
 Not tested yet: real Discord and Google sign-in (phase 5).
 
-## Phase 4: automatic sync (next)
+## Phase 4: automatic sync (built, in review)
 
-- **Upload** a few seconds after the last change, grouped into one request.
-- **Download** on start and when the tab regains focus, at most once every few minutes. Requests are the main cost on the free plan (5 GB of traffic a month).
-- **No reload:** apply downloads through "replace" actions in the slices and the existing loaders. Settings (`UIState`, widget order, character columns) need the same.
-- **Move sync out of `SyncPanel`** to app level. It now only runs while Setting is open, and stops if the user leaves it (`canApply`). The panel should show status and keep "Sync now".
-- **Two tabs in one browser:** an old tab can save its outdated data over newer data, which then uploads as a change. Use the `storage` event to refresh other tabs.
-- **Don't overwrite open work:** decide what happens when a download arrives while a form or dialog is open.
-- **Conflicts:** ask without interrupting, e.g. a notice that opens the dialog.
-- **Backup import while signed in:** warn that it also replaces the synced data on all devices. The upload itself already works, since imports count as changes.
-- **Errors:** stay quiet when offline and retry later. Stop retrying on `blocked` and `limit`.
-- **Events:** `sync_upload` gets `trigger: "auto"`, `sync_download` gets `reason: "focus"`.
-- **Done when:** tests pass and two browsers stay in step without pressing anything.
+What was built (`src/components/CloudSync.tsx` holds the logic):
+
+- **Upload** 3 s after the last change (`SYNC_TIMING`), or at once when the tab is hidden. Push first without a pull: one request. A rejected push pulls and sorts it out.
+- **Download** on start, when the tab is focused or shown again (at most every 5 minutes) and when the connection is back.
+- **No reload:** `applyStoredKeys` reads downloaded keys through the loaders into `replace*Store` / `applySettings`; widget order and character columns follow through `useOrderSetting`. Loaded state is not saved back, so normalizing never looks like a change.
+- **Sync is app-wide** (`CloudSyncProvider` in `MainPage`); `SyncPanel` shows status and keeps "Sync now".
+- **Two tabs:** the `storage` event applies the other tab's writes; a Web Lock (`navigator.locks`) lets one tab sync at a time.
+- **Open work:** downloads wait while `hasUnsavedChanges` is set (the character form), then apply. Other dialogs edit by id, so a replaced store only loses an edit to something deleted elsewhere.
+- **Conflicts:** automatic syncs skip the conflicting keys, sync the rest, and show a notice (and a panel alert) whose "Choose" opens the dialog. Closing the dialog also means "later" now.
+- **Backup import while signed in:** the confirm dialog warns that it replaces the synced data on all devices.
+- **Errors:** automatic syncs stay quiet on `offline` / `unavailable` and retry on the next change, focus or `online`. `blocked` and `limit` stop automatic syncs until "Sync now".
+- **Events:** `sync_upload` `trigger: "auto" | "manual"`; `sync_download` `reason: "first_device" | "start" | "focus" | "change" | "manual"`.
+
+Left for the owner: try two browsers (normal + private window) with the same test account and check they stay in step without pressing anything.
+
+Known limits: an upload started while the tab closes may be cut off; it goes on the next start. The image form in Setting is refilled if its saved value is downloaded while being edited.
 
 ## Phase 5: hosted dev project and real sign-in
 

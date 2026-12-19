@@ -123,6 +123,9 @@ const TaskSlice = createSlice({
     setShownRewards: (state, action: PayloadAction<string[]>) => {
       state.shownRewards = action.payload;
     },
+    // Data replaced in storage (cloud sync, another tab), already loaded.
+    replaceTaskStore: (_state, action: PayloadAction<TaskStore>) =>
+      action.payload,
   },
 });
 
@@ -138,4 +141,5 @@ export const {
   resetCharacterActivities,
   saveWeeklyCharacterSetting,
   setShownRewards,
+  replaceTaskStore,
 } = TaskSlice.actions;

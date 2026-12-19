@@ -93,6 +93,9 @@ const CharacterSlice = createSlice({
         if (item.groupId === action.payload) item.groupId = undefined;
       });
     },
+    // Data replaced in storage (cloud sync, another tab), already loaded.
+    replaceCharacterStore: (_state, action: PayloadAction<CharacterStore>) =>
+      action.payload,
   },
 });
 
@@ -106,4 +109,5 @@ export const {
   updateCharacterGroup,
   reorderCharacterGroups,
   deleteCharacterGroup,
+  replaceCharacterStore,
 } = CharacterSlice.actions;

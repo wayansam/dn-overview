@@ -1,5 +1,7 @@
 // Order and visibility of a fixed set of items (table columns, widgets),
 // saved in localStorage.
+import { notifyLocalChange } from "./storageEvents.util";
+
 export interface OrderSetting {
   order: string[];
   visible: string[];
@@ -40,5 +42,7 @@ export const loadOrderSetting = (
   }
 };
 
-export const saveOrderSetting = (storageKey: string, setting: OrderSetting) =>
+export const saveOrderSetting = (storageKey: string, setting: OrderSetting) => {
   localStorage.setItem(storageKey, JSON.stringify(setting));
+  notifyLocalChange();
+};

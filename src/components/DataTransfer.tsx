@@ -17,6 +17,7 @@ import {
   restoreBackup,
 } from "../utils/backup.util";
 import { formatDate } from "../utils/taskStorage.util";
+import { useCloudSync } from "./CloudSync";
 const { Text } = Typography;
 
 // Export / import of everything saved in this browser, to move it to another
@@ -29,6 +30,7 @@ const DataTransfer = () => {
   const [isPasteOpen, setIsPasteOpen] = useState(false);
   const [pasteText, setPasteText] = useState("");
   const [pasteError, setPasteError] = useState<string>();
+  const isSignedIn = !!useCloudSync().user;
 
   const copyText = async (text: string) => {
     try {
@@ -56,6 +58,12 @@ const DataTransfer = () => {
           <Text type="secondary">
             Everything currently saved here is replaced, then the page reloads.
           </Text>
+          {isSignedIn && (
+            <Text type="warning">
+              You're signed in to Cloud Sync, so this also replaces the synced
+              data on all your devices.
+            </Text>
+          )}
         </Space>
       ),
       okText: "Import",

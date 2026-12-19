@@ -67,6 +67,13 @@ const UIStateSlice = createSlice({
     ) => {
       state.hasUnsavedChanges = action.payload;
     },
+    // The saved display settings, read on start and after they're replaced.
+    applySettings: (
+      state,
+      action: PayloadAction<
+        Pick<UIState, "isDarkMode" | "isImgEnabled" | "imgData" | "isKeepScreen">
+      >
+    ) => ({ ...state, ...action.payload }),
   },
 });
 
@@ -79,4 +86,5 @@ export const {
   setIsCollapsedSideBar,
   setIsKeepScreen,
   setHasUnsavedChanges,
+  applySettings,
 } = UIStateSlice.actions;
