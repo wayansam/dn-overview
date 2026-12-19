@@ -64,9 +64,10 @@ Not tested yet: real Discord and Google sign-in (phase 5).
 What was built (`src/components/CloudSync.tsx` holds the logic):
 
 - **Upload** 3 s after the last change (`SYNC_TIMING`), or at once when the tab is hidden. Push first without a pull: one request. A rejected push pulls and sorts it out.
-- **Download** on start, when the tab is focused or shown again (at most every 5 minutes) and when the connection is back.
+- **Download** on start, when the tab is focused or shown again (at most every 30 seconds; 5 minutes was too slow when switching between two windows) and when the connection is back.
 - **No reload:** `applyStoredKeys` reads downloaded keys through the loaders into `replace*Store` / `applySettings`; widget order and character columns follow through `useOrderSetting`. Loaded state is not saved back, so normalizing never looks like a change.
 - **Sync is app-wide** (`CloudSyncProvider` in `MainPage`); `SyncPanel` shows status and keeps "Sync now".
+- **Feedback:** a message at the top, which doesn't block anything: "Syncing with the cloud…" for syncs longer than 0.3 s, then "Saved to the cloud" or "Updated from the cloud: …". Checks that find nothing show nothing.
 - **Two tabs:** the `storage` event applies the other tab's writes; a Web Lock (`navigator.locks`) lets one tab sync at a time.
 - **Open work:** downloads wait while `hasUnsavedChanges` is set (the character form), then apply. Other dialogs edit by id, so a replaced store only loses an edit to something deleted elsewhere.
 - **Conflicts:** automatic syncs skip the conflicting keys, sync the rest, and show a notice (and a panel alert) whose "Choose" opens the dialog. Closing the dialog also means "later" now.

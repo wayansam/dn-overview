@@ -127,6 +127,33 @@ describe("signed in", () => {
       trigger: "auto",
       size_kb: 1,
     });
+    expect(await screen.findByText("Saved to the cloud")).toBeInTheDocument();
+  });
+
+  test("says so while a slow sync runs", async () => {
+    SYNC_TIMING.progressDelayMs = 0;
+    const store = await renderSignedIn();
+    let answer = () => {};
+    vi.mocked(syncClient.push).mockReturnValue(
+      new Promise((resolve) => {
+        answer = () =>
+          resolve([{ key: LS_KEYS.dark_mode, status: "ok", revision: 1 }]);
+      }),
+    );
+    act(() => {
+      localStorage.setItem(LS_KEYS.dark_mode, "true");
+      store.dispatch(setIsDarkMode(true));
+    });
+    expect(
+      await screen.findByText("Syncing with the cloud…"),
+    ).toBeInTheDocument();
+    await act(async () => answer());
+    expect(await screen.findByText("Saved to the cloud")).toBeInTheDocument();
+  });
+
+  test("a check that finds nothing shows nothing", async () => {
+    await renderSignedIn();
+    expect(screen.queryByText(/the cloud/)).not.toBeInTheDocument();
   });
 
   test("uploads at once when the tab is hidden", async () => {
@@ -169,6 +196,9 @@ describe("signed in", () => {
       reason: "start",
       size_kb: 1,
     });
+    expect(
+      await screen.findByText("Updated from the cloud: Tasks, Settings"),
+    ).toBeInTheDocument();
   });
 
   test("looks for changes when the tab is opened again", async () => {

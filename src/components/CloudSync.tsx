@@ -2,7 +2,14 @@
 // changes, on start and when the tab is opened again. Setting's SyncPanel shows
 // it and offers "Sync now".
 import { DownloadOutlined } from "@ant-design/icons";
-import { Button, Modal, Space, Typography, notification } from "antd";
+import {
+  Button,
+  Modal,
+  Space,
+  Typography,
+  message,
+  notification,
+} from "antd";
 import {
   ReactNode,
   createContext,
@@ -38,8 +45,11 @@ const RANK: Record<Trigger, number> = { change: 0, focus: 1, start: 2, manual: 3
 export const SYNC_TIMING = {
   // Waits for the user to stop changing things before uploading.
   uploadDelayMs: 3000,
-  // At most one download check this often when the tab is opened again.
-  focusGapMs: 5 * 60 * 1000,
+  // At most one download check this often when the tab is opened again. A
+  // check that finds nothing is small and doesn't count toward the limit.
+  focusGapMs: 30 * 1000,
+  // "Syncing…" only shows for syncs that take longer than this.
+  progressDelayMs: 300,
 };
 
 // Only one tab syncs at a time; the next one then finds nothing left to do.
@@ -95,12 +105,14 @@ interface Conflict {
 }
 
 const CONFLICT_NOTICE = "sync-conflict";
+const PROGRESS = "sync-progress";
 
 export const CloudSyncProvider = ({ children }: { children: ReactNode }) => {
   const isConfigured = syncClient.isConfigured();
   const dispatch = useAppDispatch();
   const store = useStore<RootState>();
   const [notice, noticeHolder] = notification.useNotification();
+  const [toast, toastHolder] = message.useMessage();
   const [isLoading, setIsLoading] = useState(
     () => isConfigured && syncClient.mayBeSignedIn(),
   );
@@ -171,6 +183,17 @@ export const CloudSyncProvider = ({ children }: { children: ReactNode }) => {
     }
     const isFirst = !loadSyncState(current.id).lastSyncedAt;
     const pull = trigger !== "change";
+    // Shown at the top without blocking anything; quick checks don't flash it.
+    const progress = setTimeout(
+      () =>
+        toast.open({
+          key: PROGRESS,
+          type: "loading",
+          content: "Syncing with the cloud…",
+          duration: 0,
+        }),
+      SYNC_TIMING.progressDelayMs,
+    );
     try {
       const result = await withLock(() =>
         syncNow({
@@ -187,6 +210,24 @@ export const CloudSyncProvider = ({ children }: { children: ReactNode }) => {
       setRefused(result.refused);
       setPending(result.skipped);
       applyStoredKeys(dispatch, result.downloaded);
+      clearTimeout(progress);
+      if (result.downloaded.length) {
+        toast.open({
+          key: PROGRESS,
+          type: "success",
+          content: `Updated from the cloud: ${describeKeys(result.downloaded)}`,
+          duration: 3,
+        });
+      } else if (result.uploaded.length) {
+        toast.open({
+          key: PROGRESS,
+          type: "success",
+          content: "Saved to the cloud",
+          duration: 2,
+        });
+      } else {
+        toast.destroy(PROGRESS);
+      }
 
       const toKb = (size: number) => Math.ceil(size / 1024);
       if (result.uploaded.length) {
@@ -202,6 +243,8 @@ export const CloudSyncProvider = ({ children }: { children: ReactNode }) => {
         });
       }
     } catch (reason) {
+      clearTimeout(progress);
+      toast.destroy(PROGRESS);
       const code = toErrorCode(reason);
       if (code === "blocked" || code === "limit") isStopped.current = true;
       // Offline or a server hiccup: the next change or visit tries again.
@@ -419,6 +462,7 @@ export const CloudSyncProvider = ({ children }: { children: ReactNode }) => {
   return (
     <CloudSyncContext.Provider value={value}>
       {noticeHolder}
+      {toastHolder}
       {children}
       <Modal
         open={!!conflict}
